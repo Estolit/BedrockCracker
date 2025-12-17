@@ -2,6 +2,8 @@ package com.cracker;
 
 public final class Random {
     private static final long MASK = (1L << 48) - 1;
+    private static final long MULTIPLIER = 0x5deece66dL;
+    private static final long ADDEND = 0xb;
     private long seed;
 
     public Random() { }
@@ -15,11 +17,11 @@ public final class Random {
     }
 
     public void setSeed(long seed) {
-        this.seed = seed ^ 0x5deece66dL;
+        this.seed = seed ^ MULTIPLIER;
     }
 
     protected int next(int bits) {
-        return (int) ((seed = (seed * 0x5deece66dL + 0xb) & MASK) >>> (48 - bits));
+        return (int) ((seed = (seed * MULTIPLIER + ADDEND) & MASK) >>> (48 - bits));
     }
 
     public int nextIntPowerOf2(int bound) {
@@ -36,7 +38,7 @@ public final class Random {
     }
 
     public void skip() {
-        seed = (seed * 0x5deece66dL + 0xb) & MASK;
+        seed = (seed * MULTIPLIER + ADDEND) & MASK;
     }
 
     public void skipSteps(long steps) {
