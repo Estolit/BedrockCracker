@@ -35,15 +35,17 @@ subgraph SeedCracker
 end
 
 subgraph SpikeCracker
-    crackSpikeButton --> crackSpike
+    crackSpikeButton --> simulate
 end
 
 subgraph TickCracker
-    crackSpike --> simulate
+    simulate --> crackSpike
 end
 
-crackSpike --o|curernt seed| crackSeed
+simulate --o|curernt seed| crackSeed
 crackSeed --> findSeed
-simulate --> findSeed
-versionSelect --> crackSpike & simulate
+crackSpike --> findSeed
+versionSelect ~~~ simulate
+simulate --o versionSelect
+
 ```
