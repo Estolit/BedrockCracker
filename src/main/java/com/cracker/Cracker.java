@@ -19,16 +19,16 @@ public class Cracker {
         long targetSeed = random.getSeed();
         System.out.println("Cracked: 0x" + Long.toHexString(crackedSeed) + ", target: 0x" + Long.toHexString(targetSeed)); // Delete eventually
         
-        
+        // We can now use Simulation.advanceTimes to know how many calls and which ones to make in our world
 	}
 
     public static long crackSeed(List<Integer> readings) {
+    	
         DynamicProgram dp = DynamicProgram.create(LCG.JAVA);
-
+        
         for (int reading : readings) {
             dp.add(JavaCalls.nextInt(16).equalTo(reading));
         }
-
         return dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
     }
     
