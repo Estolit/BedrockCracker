@@ -1,38 +1,14 @@
 package com.cracker;
 
+import com.cracker.Cracker.pillarData;
+
 public class Simulation {
-
-    public static final class pillarData {
-        private final int x;
-        private final int y;
-        private final int z;
-        private final int height;
-
-        public pillarData(int x, int y, int z, int height) {
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.height = height;
-        }
-
-        public int x() { return x; }
-        public int y() { return y; }
-        public int z() { return z; }
-        public int height() { return height; }
-
-        @Override
-        public String toString() {
-            return "pillarData{" +
-                    "x=" + x +
-                    ", y=" + y +
-                    ", z=" + z +
-                    ", height=" + height +
-                    '}';
-        }
-    }
-
-    public static long Simulate(Random random, long seed, int inputgameticks) {
+	
+	public static int advanceTimes;
+	
+    public static void simulate(Random random, int inputgameticks, pillarData pillar) {
         for (int gametick = 0; gametick < inputgameticks; gametick++) {
+
             /* TICK PHASES
             biomeSourceSim(random);
             timeOfDaySim(random);
@@ -50,6 +26,38 @@ public class Simulation {
             tickEntitiesSim(random);      
              */
         }
-        return random.getSeed();
+
+        simulateMachine(random);
+
+        // We might need to simulate some extra gametick phases here
+
+        long baseSeed = random.getSeed();
+        boolean success = false;
+        int advance = 0;
+
+        while (!success) {
+
+            random.setSeed(baseSeed);
+            random.skipSteps(advance);
+
+            simulatePopulation(random);
+
+            if (random.nextIntNonPowerOf2(5) == 0 
+                && random.nextIntPowerOf2(16) == pillar.x()
+                && random.nextIntPowerOf2(16) == pillar.z()
+                && random.nextIntPowerOf2(32) == pillar.height()) {
+            	if (!pillar.forceWidth() || random.nextIntPowerOf2(4) == pillar.width()) {
+            		success = true;
+            	}
+            }
+            advance++;
+        }
+        advanceTimes = advance;
+    }
+
+    private static void simulatePopulation(Random random) {
+    }
+
+    private static void simulateMachine(Random random) {
     }
 }
