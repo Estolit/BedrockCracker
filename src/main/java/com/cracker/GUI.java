@@ -1,12 +1,16 @@
 package com.cracker;
 
+import com.cracker.Cracker.pillarData;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -17,12 +21,11 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.cracker.SpikeCracker.SpikeData;
-
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -46,11 +49,13 @@ public class GUI {
     private JLabel resultLabel;
 
     private JTextField gameticksField;
-    private JTextField pillarHeightField;
-    private JTextField pillarRadiusField;
+    private JTextField endstoneField;
+    private JTextField widthField;
     private JTextField bedrockXField;
     private JTextField bedrockYField;
     private JTextField bedrockZField;
+    
+    private JCheckBox widthEnabledCheck;
 
     public void show() {
         frame = new JFrame("Bedrock Item RNG");
@@ -67,6 +72,9 @@ public class GUI {
         createSetupPanel();
         createCrackerPanel();
 
+        tabs.setEnabledAt(tabs.indexOfTab("Setup"), false);
+        tabs.setEnabledAt(tabs.indexOfTab("Cracker"), false);
+
         resultLabel = new JLabel(" ");
         resultLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -79,6 +87,7 @@ public class GUI {
 
         frame.setContentPane(mainPanel);
         frame.pack();
+        frame.setResizable(false);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
@@ -130,6 +139,8 @@ public class GUI {
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setPreferredSize(new Dimension(400, 360));
+
 
         JLabel welcome = new JLabel("Welcome!");
         content.add(welcome);
@@ -137,7 +148,7 @@ public class GUI {
 
         content.add(createLinkLabel(
                 "In depth tutorial",
-                "https://youtu.be/dQw4w9WgXcQ"
+                "https://shattereddisk.github.io/rickroll/rickroll.mp4"
         ));
 
         content.add(Box.createRigidArea(new Dimension(0, 4)));
@@ -168,7 +179,7 @@ public class GUI {
                 "https://github.com/Estolit/"
         ));
                 credits.add(createLinkLabel(
-                "Kittycat7J - Logger and development",
+                "Kitty - Logger and development",
                 "https://github.com/Kittycat7J"
         ));
                 credits.add(createLinkLabel(
@@ -192,10 +203,19 @@ public class GUI {
         panel.add(label);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        versionBox = new JComboBox<>(new String[]{"1.5", "1.6","1.7","1.8"});
+        versionBox = new JComboBox<>(new String[]{"1.5", "1.6", "1.7", "1.8"});
+        versionBox.setSelectedIndex(-1);
         versionBox.setMaximumSize(new Dimension(50, 25));
         versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         panel.add(versionBox);
+
+        versionBox.addActionListener(e -> {
+            String selected = (String) versionBox.getSelectedItem();
+            boolean enabled = selected != null && !selected.trim().isEmpty();
+
+            tabs.setEnabledAt(tabs.indexOfTab("Setup"), enabled);
+            tabs.setEnabledAt(tabs.indexOfTab("Cracker"), enabled);
+        });
 
         tabs.addTab("Version", panel);
     }
@@ -207,63 +227,63 @@ public class GUI {
 
         panel.add(centeredLabel("Gameticks (Cracking → End Pillar)"));
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
-
-        gameticksField = createNumberField(10);
+        gameticksField = createNumberField(5);
         panel.add(gameticksField);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
 
-        panel.add(centeredLabel("Pillar size"));
+        panel.add(centeredLabel("Endstone platform height"));
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        endstoneField = createNumberField(5);
+        panel.add(endstoneField);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
 
-        JPanel pillarRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 2, 1));
-        pillarHeightField = createNumberField(4);
-        pillarRadiusField = createNumberField(4);
 
-        pillarRow.add(new JLabel("Height"));
-        pillarRow.add(pillarHeightField);
-        pillarRow.add(new JLabel("Radius"));
-        pillarRow.add(pillarRadiusField);
-
-        panel.add(pillarRow);
+        panel.add(centeredLabel("Pillar width"));
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        widthEnabledCheck = new JCheckBox();
+        widthField = createNumberField(5);
+        widthField.setEnabled(false);
+        widthEnabledCheck.addActionListener(e ->
+                widthField.setEnabled(widthEnabledCheck.isSelected())
+        );
+        widthRow.add(widthEnabledCheck);
+        widthRow.add(widthField);
+        panel.add(widthRow);
+        panel.add(Box.createRigidArea(new Dimension(0, 12)));
 
         panel.add(centeredLabel("Bedrock position"));
-
-        JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 1, 0));
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         bedrockXField = createNumberField(4);
         bedrockYField = createNumberField(4);
         bedrockZField = createNumberField(4);
-
         bedrockRow.add(new JLabel("X"));
         bedrockRow.add(bedrockXField);
         bedrockRow.add(new JLabel("Y"));
         bedrockRow.add(bedrockYField);
         bedrockRow.add(new JLabel("Z"));
         bedrockRow.add(bedrockZField);
-
-        panel.add(Box.createRigidArea(new Dimension(0, 2)));
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(bedrockRow);
 
         tabs.addTab("Setup", panel);
-
-        JPanel buttonPanel = new JPanel();
-        JButton crackButton = new JButton("Crack");
-        JButton clearButton = new JButton("Clear");
-        crackButton.addActionListener(e -> crackSpike());
-        clearButton.addActionListener(e -> clear("Setup"));
-        buttonPanel.add(crackButton);
-        buttonPanel.add(clearButton);
-
-        panel.add(buttonPanel, BorderLayout.SOUTH);
     }
 
     private void createCrackerPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        JPanel grid = new JPanel(new GridLayout(4, 4, 10, 10));
-        hopperFields.clear();
+        JPanel grid = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(3, 3, 3, 3);
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.CENTER;
 
         for (int i = 0; i < 16; i++) {
+            gbc.gridx = i % 4;
+            gbc.gridy = i / 4;
+
             JPanel cell = new JPanel();
             cell.setLayout(new BoxLayout(cell, BoxLayout.Y_AXIS));
             JLabel label = new JLabel("Hopper " + (i + 1));
@@ -276,14 +296,14 @@ public class GUI {
             cell.add(label);
             cell.add(Box.createRigidArea(new Dimension(0, 5)));
             cell.add(field);
-            grid.add(cell);
+            grid.add(cell, gbc);
         }
 
         JPanel buttonPanel = new JPanel();
         JButton crackButton = new JButton("Crack");
         JButton clearButton = new JButton("Clear");
-        crackButton.addActionListener(e -> crackHopper());
-        clearButton.addActionListener(e -> clear("Cracker"));
+        crackButton.addActionListener(e -> crackClicked());
+        clearButton.addActionListener(e -> clearClicked());
         buttonPanel.add(crackButton);
         buttonPanel.add(clearButton);
 
@@ -293,122 +313,57 @@ public class GUI {
         tabs.addTab("Cracker", panel);
     }
 
-    private static long crackSeed(List<Integer> hopperReadings) {
-        if (hopperReadings.size() != 16) {
-            throw new IllegalArgumentException("Must provide exactly 16 hopper readings");
-        }
-
-        DynamicProgram dp = DynamicProgram.create(LCG.JAVA);
-
-        for (int reading : hopperReadings) {
-            dp.add(JavaCalls.nextInt(16).equalTo(reading));
-        }
-
-        return dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
-    }
-
-    private void crackSpike() {
+    private void crackClicked() {
         try {
-            int x = Integer.parseInt(bedrockXField.getText());
-            int y = Integer.parseInt(bedrockYField.getText());
-            int z = Integer.parseInt(bedrockZField.getText());
+            int gameticks = Integer.parseInt(gameticksField.getText().trim());
+            int platformHeight = Integer.parseInt(endstoneField.getText().trim());
+            int pillarWidth = -1;
+            int x = Integer.parseInt(bedrockXField.getText().trim());
+            int y = Integer.parseInt(bedrockYField.getText().trim());
+            int z = Integer.parseInt(bedrockZField.getText().trim());
+            
+            boolean forceWidth = widthEnabledCheck.isSelected();
+            
+            if (forceWidth) {
+            	pillarWidth = Integer.parseInt(widthField.getText().trim());
+            }
+            		
+            int pillarHeight = y - platformHeight;
 
-            int height = y - Integer.parseInt(pillarHeightField.getText());
-            int radius = Integer.parseInt(pillarRadiusField.getText());
+            String version = (String) versionBox.getSelectedItem();
+            System.out.println("Minecraft version: " + version);
 
-            SpikeCracker.SpikeData pillar = new SpikeData(x, z, y, height, radius);
-            java.util.stream.LongStream validSeeds = SpikeCracker.crackEndSpikeSeed(pillar);
-            System.out.println(pillar);
-
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(
-                    frame,
-                    "Please enter valid numbers in all fields",
-                    "Invalid Input",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-
-    private void crackHopper() {
-//        try {
-//            int x = Integer.parseInt(bedrockXField.getText());
-//            int y = Integer.parseInt(bedrockYField.getText());
-//            int z = Integer.parseInt(bedrockZField.getText());
-//
-//            int height = y - Integer.parseInt(pillarHeightField.getText());
-//            int radius = Integer.parseInt(pillarRadiusField.getText());
-//
-//            SpikeCracker.SpikeData pillar = new SpikeData(x, z, y, height, radius);
-//            java.util.stream.LongStream validSeeds = SpikeCracker.crackEndSpikeSeed(pillar);
-//            System.out.println(pillar);
-//
-//        } catch (NumberFormatException ex) {
-//            JOptionPane.showMessageDialog(
-//                frame,
-//                "Please enter valid numbers in all fields",
-//                "Invalid Input",
-//                JOptionPane.ERROR_MESSAGE
-//            );
-//        }
-
-        try {
             List<Integer> readings = new ArrayList<>();
             for (JTextField field : hopperFields) {
                 readings.add(Integer.valueOf(field.getText().trim()));
             }
 
-            int gameticks = Integer.parseInt(gameticksField.getText().trim());
-            String version = (String) versionBox.getSelectedItem();
+            Cracker.pillarData pData = new Cracker.pillarData(x, z, pillarHeight, pillarWidth, forceWidth);
 
-            System.out.println("Selected version: " + version);
+            Cracker.run(readings, gameticks, pData);
 
-            try {
-                long seed = crackSeed(readings);
-                Random random = new Random();
-                long expected = Simulation.Simulate(random, seed, gameticks);
+            resultLabel.setText("Advance " + Simulation.advanceTimes + " times."); // Change eventually
 
-                resultLabel.setText("Cracked seed: " + seed);
-                System.out.println("Expected seed: " + expected);
-            } catch (RuntimeException e) {
-                if (e.getMessage().equals("No seed found")) {
-                    resultLabel.setText("No seed found");
-                } else {
-                    throw e;
-                }
-            }
-
-
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
-                    frame,
-                    ex.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
+                frame,
+                "Please enter valid numbers in all fields",
+                "Invalid Input",
+                JOptionPane.ERROR_MESSAGE
             );
+        } catch (RuntimeException e) {
+            if ("No seed found".equals(e.getMessage())) {
+                resultLabel.setText("No seed found");
+            } else {
+                throw e;
+            }
         }
     }
 
-    private void clear(String tab) {
-        if (tab == null) return;
-
-        switch (tab) {
-            case "Cracker":
-                for (JTextField field : hopperFields) {
-                    field.setText("");
-                }
-                resultLabel.setText("Cleared Cracker tab");
-                break;
-
-            case "Setup":
-                gameticksField.setText("");
-                if (pillarHeightField != null) pillarHeightField.setText("");
-                if (pillarRadiusField != null) pillarRadiusField.setText("");
-                if (bedrockXField != null) bedrockXField.setText("");
-                if (bedrockYField != null) bedrockYField.setText("");
-                if (bedrockZField != null) bedrockZField.setText("");
-                resultLabel.setText("Cleared Setup tab");
-                break;
-        }
+        private void clearClicked() {
+            for (JTextField field : hopperFields) {
+                field.setText("");
+            }
+            resultLabel.setText("Cleared");
     }
 }

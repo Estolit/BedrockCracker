@@ -1,6 +1,7 @@
 package com.cracker;
 
 public final class Random {
+	
     private static final long MASK = (1L << 48) - 1;
     private static final long MULTIPLIER = 0x5deece66dL;
     private static final long ADDEND = 0xb;
@@ -45,9 +46,5 @@ public final class Random {
         for (int i = 0; i < steps; i++) {
             this.skip();
         }
-    }
-
-    public void skipN(long n) {
-        skipSteps(n);
     }
 }
