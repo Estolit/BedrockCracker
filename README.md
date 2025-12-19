@@ -21,10 +21,10 @@ subgraph GUI
     show --> createCrackerPanel
     
     subgraph Events
-        createVersionPanel --> versionSelect
-        createSetupPanel --> crackSpikeButton
-        createCrackerPanel --> crackHopperButton
-        createCrackerPanel & createSetupPanel --> clear
+        versionSelect
+        crackSpikeButton
+        crackHopperButton
+        clear
     end
     
 end
@@ -42,6 +42,10 @@ subgraph TickCracker
     simulate --> crackSpike
 end
 
+createVersionPanel --> versionSelect
+createSetupPanel --> crackSpikeButton
+createCrackerPanel --> crackHopperButton
+createCrackerPanel & createSetupPanel --> clear
 simulate --o|curernt seed| crackSeed
 crackSeed --> findSeed
 crackSpike --> findSeed
