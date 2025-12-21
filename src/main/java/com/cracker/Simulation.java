@@ -31,14 +31,14 @@ public class Simulation {
 
         // We might need to simulate some extra gametick phases here
 
-        long baseSeed = random.getSeed();
         boolean success = false;
         int advance = 0;
+        
+        Random helper = new Random(random.getSeed() ^ 0x5DEECE66DL);
 
         while (!success) {
 
-            random.setSeed(baseSeed);
-            random.skipSteps(advance);
+            random.setSeed(helper.getSeed() ^ 0x5DEECE66DL);
 
             simulatePopulation(random);
 
@@ -51,6 +51,8 @@ public class Simulation {
             	}
             }
             advance++;
+            helper.skip();
+            
         }
         advanceTimes = advance;
     }

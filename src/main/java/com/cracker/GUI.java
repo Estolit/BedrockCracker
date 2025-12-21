@@ -1,7 +1,5 @@
 package com.cracker;
 
-import com.cracker.Cracker.pillarData;
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -35,22 +33,20 @@ import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 
-import com.seedfinding.latticg.reversal.DynamicProgram;
-import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;
-import com.seedfinding.latticg.util.LCG;
-
 public class GUI {
 
     private JFrame frame;
     private JTabbedPane tabs;
 
     private JComboBox<String> versionBox;
+    private JComboBox<String> widthBox;
+    
     private final List<JTextField> hopperFields = new ArrayList<>();
+    
     private JLabel resultLabel;
 
     private JTextField gameticksField;
     private JTextField endstoneField;
-    private JTextField widthField;
     private JTextField bedrockXField;
     private JTextField bedrockYField;
     private JTextField bedrockZField;
@@ -237,18 +233,21 @@ public class GUI {
         panel.add(endstoneField);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
 
-
         panel.add(centeredLabel("Pillar width"));
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         widthEnabledCheck = new JCheckBox();
-        widthField = createNumberField(5);
-        widthField.setEnabled(false);
+        widthBox = new JComboBox<>(new String[]{"3", "5", "7", "9"});
+        widthBox.setSelectedIndex(-1);
+        widthBox.setMaximumSize(new Dimension(50, 25));
+        widthBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
+        panel.add(widthBox);
+        widthBox.setEnabled(false);
         widthEnabledCheck.addActionListener(e ->
-                widthField.setEnabled(widthEnabledCheck.isSelected())
+        		widthBox.setEnabled(widthEnabledCheck.isSelected())
         );
         widthRow.add(widthEnabledCheck);
-        widthRow.add(widthField);
+        widthRow.add(widthBox);
         panel.add(widthRow);
         panel.add(Box.createRigidArea(new Dimension(0, 12)));
 
@@ -315,20 +314,38 @@ public class GUI {
 
     private void crackClicked() {
         try {
-            int gameticks = Integer.parseInt(gameticksField.getText().trim());
-            int platformHeight = Integer.parseInt(endstoneField.getText().trim());
-            int pillarWidth = -1;
-            int x = Integer.parseInt(bedrockXField.getText().trim());
-            int y = Integer.parseInt(bedrockYField.getText().trim());
-            int z = Integer.parseInt(bedrockZField.getText().trim());
+            String xText = bedrockXField.getText().trim();
+            int x;
+            if (xText.equals("-0")) {
+                x = -16;
+            } else {
+                x = Integer.parseInt(xText);
+            }String zText = bedrockZField.getText().trim();
             
-            boolean forceWidth = widthEnabledCheck.isSelected();
-            
-            if (forceWidth) {
-            	pillarWidth = Integer.parseInt(widthField.getText().trim());
+            int z;
+            if (zText.equals("-0")) {
+                z = -16;
+            } else {
+                z = Integer.parseInt(zText);
             }
-            		
+            
+            int y = Integer.parseInt(bedrockYField.getText().trim());
+            int platformHeight = Integer.parseInt(endstoneField.getText().trim());
             int pillarHeight = y - platformHeight;
+            if (pillarHeight < 7) {
+                throw new IllegalArgumentException("End Pillar can't be that short.");
+            }
+            if (pillarHeight > 38) {
+                throw new IllegalArgumentException("End Pillar can't be that tall.");
+            }
+            
+            int pillarWidth = -1;
+            boolean forceWidth = widthEnabledCheck.isSelected();
+            if (forceWidth) {
+            	pillarWidth = Integer.parseInt((String) widthBox.getSelectedItem());
+            }
+            
+            int gameticks = Integer.parseInt(gameticksField.getText().trim());
 
             String version = (String) versionBox.getSelectedItem();
             System.out.println("Minecraft version: " + version);
@@ -355,7 +372,12 @@ public class GUI {
             if ("No seed found".equals(e.getMessage())) {
                 resultLabel.setText("No seed found");
             } else {
-                throw e;
+                JOptionPane.showMessageDialog(
+                    frame,
+                    e.getMessage(),
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE
+                );
             }
         }
     }

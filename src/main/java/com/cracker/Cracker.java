@@ -11,10 +11,12 @@ public class Cracker {
 	public static void run(List<Integer> readings, int gameticks, pillarData pData) {
 		long crackedSeed = crackSeed(readings);
 		
+		pillarData pillar = validData(pData);
+		
         Random random = new Random();
         random.setSeed(crackedSeed);
         
-        Simulation.simulate(random, gameticks, pData);
+        Simulation.simulate(random, gameticks, pillar);
         
         long targetSeed = random.getSeed();
         System.out.println("Cracked: 0x" + Long.toHexString(crackedSeed) + ", target: 0x" + Long.toHexString(targetSeed)); // Delete eventually
@@ -23,13 +25,26 @@ public class Cracker {
 	}
 
     public static long crackSeed(List<Integer> readings) {
-    	
         DynamicProgram dp = DynamicProgram.create(LCG.JAVA);
-        
         for (int reading : readings) {
             dp.add(JavaCalls.nextInt(16).equalTo(reading));
         }
         return dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
+    }
+    
+    public static pillarData validData(pillarData pData) {
+    	int chunkX;
+    	int chunkZ;
+    	if (pData.x >= 0) { chunkX = pData.x % 16; } else { chunkX = 15 + (pData.x % -16); }
+    	if (pData.z >= 0) { chunkZ = pData.z % 16; } else { chunkZ = 15 + (pData.z % -16); }
+    	int randXoffset = chunkX;
+    	int randZoffset = chunkZ;
+    	if (chunkX > 7) { randXoffset += -8; } else { randXoffset += 8; }
+    	if (chunkZ > 7) { randZoffset += -8; } else { randZoffset += 8; }
+    	int randHeight = pData.height - 7;
+    	int randRadius = (pData.width - 1) / 2 - 1;
+    	pillarData updated = new pillarData(randXoffset, randZoffset, randHeight, randRadius, pData.forceWidth);
+    	return updated;
     }
     
     public static final class pillarData {
@@ -39,7 +54,7 @@ public class Cracker {
         private final int height;
         private final int width;
         private final boolean forceWidth;
-
+        
         public pillarData(int x, int z, int height, int width, boolean forceWidth) {
             this.x = x;
             this.z = z;
