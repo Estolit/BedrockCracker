@@ -265,7 +265,17 @@ public class GUI {
         bedrockRow.add(bedrockZField);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(bedrockRow);
+        
+        JPanel buttonPanel = new JPanel();
+        JButton crackButton = new JButton("Crack");
+        JButton clearButton = new JButton("Clear");
+        crackButton.addActionListener(e -> crackClicked());
+        clearButton.addActionListener(e -> clearClicked("setupTab"));
+        buttonPanel.add(crackButton);
+        buttonPanel.add(clearButton);
 
+        panel.add(buttonPanel, BorderLayout.SOUTH);
+        
         tabs.addTab("Setup", panel);
     }
 
@@ -302,7 +312,7 @@ public class GUI {
         JButton crackButton = new JButton("Crack");
         JButton clearButton = new JButton("Clear");
         crackButton.addActionListener(e -> crackClicked());
-        clearButton.addActionListener(e -> clearClicked());
+        clearButton.addActionListener(e -> clearClicked("crackerTab"));
         buttonPanel.add(crackButton);
         buttonPanel.add(clearButton);
 
@@ -381,11 +391,20 @@ public class GUI {
             }
         }
     }
-
-        private void clearClicked() {
+    private void clearClicked(String tab) {
+        if (tab == "crackerTab") {
             for (JTextField field : hopperFields) {
                 field.setText("");
             }
-            resultLabel.setText("Cleared");
+        } else if (tab == "setupTab") {
+            gameticksField.setText("");
+            endstoneField.setText("");
+            widthBox.setSelectedIndex(-1);
+            bedrockXField.setText("");
+            bedrockYField.setText("");
+            bedrockZField.setText("");
+        }
+        
+        resultLabel.setText("Cleared");
     }
 }

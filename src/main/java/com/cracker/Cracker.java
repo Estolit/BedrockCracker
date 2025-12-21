@@ -21,7 +21,7 @@ public class Cracker {
         long targetSeed = random.getSeed();
         System.out.println("Cracked: 0x" + Long.toHexString(crackedSeed) + ", target: 0x" + Long.toHexString(targetSeed)); // Delete eventually
         
-        // We can now use Simulation.advanceTimes to know how many calls and which ones to make in our world
+        // We can now use Simulation.advanceTimes to know how many calls and which ones to make
 	}
 
     public static long crackSeed(List<Integer> readings) {
