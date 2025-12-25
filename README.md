@@ -1,6 +1,7 @@
 # BedrockCracker
 ___
-Universal seed cracker for obtaining the bedrock item in Minecraft
+Tool for manipulating world level RNG in order to force End Pillar generation position, helping with Bedrock item obtention in Minecraft.  
+Version range: 1.5-1.8
 
 ``` mermaid
 ---
