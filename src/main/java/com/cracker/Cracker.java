@@ -7,30 +7,30 @@ import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;
 import com.seedfinding.latticg.util.LCG;
 
 public class Cracker {
-	
-	public static void run(List<Integer> readings, int gameticks, pillarData pData) {
-		long crackedSeed = crackSeed(readings);
-		
-		pillarData pillar = validData(pData);
-		
-        Random random = new Random();
-        random.setSeed(crackedSeed);
-        
-        Simulation.simulate(random, gameticks, pillar);
-        
-        long targetSeed = random.getSeed();
-        System.out.println("Cracked: 0x" + Long.toHexString(crackedSeed) + ", target: 0x" + Long.toHexString(targetSeed)); // Delete eventually
-        
-        // We can now use Simulation.advanceTimes to know how many calls and which ones to make
-	}
 
-    public static long crackSeed(List<Integer> readings) {
+    public static long cracked;
+
+    public static long target;
+
+    public static void crackSeed(List<Integer> readings) {
         DynamicProgram dp = DynamicProgram.create(LCG.JAVA);
         for (int reading : readings) {
             dp.add(JavaCalls.nextInt(16).equalTo(reading));
         }
-        return dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
+        long crackedSeed = dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
+        cracked = crackedSeed;
     }
+	
+	public static void run(int gameticks, pillarData pData) {
+		
+		pillarData pillar = validData(pData);
+
+        Random random = new Random(cracked);
+        
+        target = Simulation.simulate(random, gameticks, pillar);
+        
+        // We can now use Simulation.advanceTimes to know how many calls and which ones to make
+	}
     
     public static pillarData validData(pillarData pData) {
     	int chunkX;

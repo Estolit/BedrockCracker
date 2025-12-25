@@ -6,7 +6,7 @@ public class Simulation {
 	
 	public static int advanceTimes;
 	
-    public static void simulate(Random random, int inputgameticks, pillarData pillar) {
+    public static long simulate(Random random, int inputgameticks, pillarData pillar) {
         for (int gametick = 0; gametick < inputgameticks; gametick++) {
 
             /* TICK PHASES
@@ -55,6 +55,7 @@ public class Simulation {
             
         }
         advanceTimes = advance;
+        return random.getSeed();
     }
 
     private static void simulatePopulation(Random random) {

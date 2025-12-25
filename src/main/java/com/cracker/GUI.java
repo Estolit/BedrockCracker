@@ -53,6 +53,8 @@ public class GUI {
     
     private JCheckBox widthEnabledCheck;
 
+    private JButton runButton;
+
     public void show() {
         frame = new JFrame("Bedrock Item RNG");
         URL iconUrl = App.class.getResource("/icon.png");
@@ -267,11 +269,8 @@ public class GUI {
         panel.add(bedrockRow);
         
         JPanel buttonPanel = new JPanel();
-        JButton crackButton = new JButton("Crack");
         JButton clearButton = new JButton("Clear");
-        crackButton.addActionListener(e -> crackClicked());
         clearButton.addActionListener(e -> clearClicked("setupTab"));
-        buttonPanel.add(crackButton);
         buttonPanel.add(clearButton);
 
         panel.add(buttonPanel, BorderLayout.SOUTH);
@@ -309,10 +308,14 @@ public class GUI {
         }
 
         JPanel buttonPanel = new JPanel();
+        runButton = new JButton("Run");
+        runButton.setEnabled(false);
         JButton crackButton = new JButton("Crack");
         JButton clearButton = new JButton("Clear");
+        runButton.addActionListener(e -> runClicked());
         crackButton.addActionListener(e -> crackClicked());
         clearButton.addActionListener(e -> clearClicked("crackerTab"));
+        buttonPanel.add(runButton);
         buttonPanel.add(crackButton);
         buttonPanel.add(clearButton);
 
@@ -322,7 +325,33 @@ public class GUI {
         tabs.addTab("Cracker", panel);
     }
 
-    private void crackClicked() {
+private void crackClicked() {
+    try {
+        List<Integer> readings = new ArrayList<>();
+        for (JTextField field : hopperFields) {
+            readings.add(Integer.valueOf(field.getText().trim()));
+        }
+
+        Cracker.crackSeed(readings);
+
+        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
+
+        runButton.setEnabled(true);
+
+    } catch (NumberFormatException e) {
+        JOptionPane.showMessageDialog(
+            frame,
+            "Please enter valid numbers in all fields (Cracker)",
+            "Invalid Input",
+            JOptionPane.ERROR_MESSAGE
+        );
+    } catch (RuntimeException e) {
+        resultLabel.setText("No seed found");
+        runButton.setEnabled(false);
+    }
+}
+
+    private void runClicked() {
         try {
             String xText = bedrockXField.getText().trim();
             int x;
@@ -360,43 +389,35 @@ public class GUI {
             String version = (String) versionBox.getSelectedItem();
             System.out.println("Minecraft version: " + version);
 
-            List<Integer> readings = new ArrayList<>();
-            for (JTextField field : hopperFields) {
-                readings.add(Integer.valueOf(field.getText().trim()));
-            }
-
             Cracker.pillarData pData = new Cracker.pillarData(x, z, pillarHeight, pillarWidth, forceWidth);
 
-            Cracker.run(readings, gameticks, pData);
+            Cracker.run(gameticks, pData);
 
-            resultLabel.setText("Advance " + Simulation.advanceTimes + " times."); // Change eventually
+            resultLabel.setText("Target Seed: " + Cracker.target + ". Advance " + Simulation.advanceTimes + " times."); // Change eventually
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
                 frame,
-                "Please enter valid numbers in all fields",
+                "Please enter valid numbers in all fields (Setup)",
                 "Invalid Input",
                 JOptionPane.ERROR_MESSAGE
             );
         } catch (RuntimeException e) {
-            if ("No seed found".equals(e.getMessage())) {
-                resultLabel.setText("No seed found");
-            } else {
-                JOptionPane.showMessageDialog(
-                    frame,
-                    e.getMessage(),
-                    "Invalid Input",
-                    JOptionPane.ERROR_MESSAGE
-                );
-            }
+            JOptionPane.showMessageDialog(
+                frame,
+                e.getMessage(),
+                "Invalid Input",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
     private void clearClicked(String tab) {
-        if (tab == "crackerTab") {
+        if ("crackerTab".equals(tab)) {
             for (JTextField field : hopperFields) {
                 field.setText("");
             }
-        } else if (tab == "setupTab") {
+        runButton.setEnabled(false);
+        } else if ("setupTab".equals(tab)) {
             gameticksField.setText("");
             endstoneField.setText("");
             widthBox.setSelectedIndex(-1);
