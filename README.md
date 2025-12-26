@@ -14,7 +14,7 @@ subgraph App.java
     main
 end
 
-subgraph GUI
+subgraph GUI.java
     main ==>show
     show --> createInfoPanel
     show --> createVersionPanel
@@ -23,34 +23,27 @@ subgraph GUI
     
     subgraph Events
         versionSelect
-        crackSpikeButton
-        crackHopperButton
-        clear
+        runButton
+        crackButton
+        clearButton
     end
     
 end
 
-subgraph SeedCracker
-    crackHopperButton --> crackHopper --> crackSeed
-    findSeed[findClosestSeed] --> findAdvances
+subgraph Cracker.java
+    crackButton --> crackSeed
+    runButton --> run
 end
 
-subgraph SpikeCracker
-    crackSpikeButton --> simulate
-end
-
-subgraph TickCracker
-    simulate --> crackSpike
+subgraph Simulation.java
+    run --> simulate
+    simulate --> findAdvances
 end
 
 createVersionPanel --> versionSelect
-createSetupPanel --> crackSpikeButton
-createCrackerPanel --> crackHopperButton
-createCrackerPanel & createSetupPanel --> clear
-simulate --o|curernt seed| crackSeed
-crackSeed --> findSeed
-crackSpike --> findSeed
-versionSelect ~~~ simulate
-simulate --o versionSelect
+createCrackerPanel --> runButton
+createCrackerPanel --> crackButton
+createCrackerPanel & createSetupPanel --> clearButton
+simulate o--o|current seed| crackSeed
 
 ```
