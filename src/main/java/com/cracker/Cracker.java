@@ -18,6 +18,7 @@ public class Cracker {
             dp.add(JavaCalls.nextInt(16).equalTo(reading));
         }
         long crackedSeed = dp.reverse().findFirst().orElseThrow(() -> new RuntimeException("No seed found"));
+        System.out.println("seed is: " + crackedSeed);
         cracked = crackedSeed;
     }
 	

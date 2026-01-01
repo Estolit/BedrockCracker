@@ -37,7 +37,12 @@ public final class Random {
         } while (bits - val + (bound - 1) < 0);
         return val;
     }
-
+    public double nextDouble() {
+        return (((long) next(26) << 27) + next(27)) / (double) (1L << 53);
+    }
+    public float nextFloat() {
+        return next(24) / ((float) (1 << 24));
+    }
     public void skip() {
         seed = (seed * MULTIPLIER + ADDEND) & MASK;
     }
