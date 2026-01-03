@@ -327,11 +327,12 @@ public class GUI {
 
 private void crackClicked() {
     try {
+
         List<Integer> readings = new ArrayList<>();
         for (JTextField field : hopperFields) {
             readings.add(Integer.valueOf(field.getText().trim()));
         }
-
+        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
         Cracker.crackSeed(readings);
 
         resultLabel.setText("Cracked Seed: " + Cracker.cracked);

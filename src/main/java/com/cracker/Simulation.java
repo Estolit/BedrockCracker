@@ -2,12 +2,13 @@ package com.cracker;
 
 import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;
+import com.seedfinding.latticg.util.Rand;
 
 public class Simulation {
 	
 	public static int advanceTimes;
 	
-    public static long simulate(Random random, int inputgameticks, pillarData pillar) {
+    public static long simulate(Rand random, int inputgameticks, pillarData pillar) {
             for (int gametick = 0; gametick < inputgameticks; gametick++) {
 
                 /* TICK PHASES
@@ -35,35 +36,36 @@ public class Simulation {
             boolean success = false;
             int advance = 0;
 
-            Random helper = new Random(random.getSeed() ^ 0x5DEECE66DL);
+            Rand helper = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
             long target = 0L;
             while (!success) {
 
-    //            random.setSeed(helper.getSeed() ^ 0x5DEECE66DL);
+                random.setInternalSeed(helper.getSeed());
 
                 target = random.getSeed();
 
                 simulatePopulation(random);
-                if (random.nextIntNonPowerOf2(5) == 0
-                    && random.nextIntPowerOf2(16) == pillar.x()
-                    && random.nextIntPowerOf2(16) == pillar.z()
-                    && random.nextIntPowerOf2(32) == pillar.height()) {
-                    if (!pillar.forceWidth() || random.nextIntPowerOf2(4) == pillar.width()) {
+
+                if (random.nextInt(5) == 0
+                    && random.nextInt(16) == pillar.x()
+                    && random.nextInt(16) == pillar.z()
+                    && random.nextInt(32) == pillar.height()) {
+                    if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) {
                         success = true;
                     }
                 }
                 advance++;
-                helper.skip();
+                helper.advance(1);
 
             }
             advanceTimes = advance;
-            System.out.println(target);
             long THE_SEED = target ^ 0x5DEECE66DL;
-            System.out.println("seed is: " + THE_SEED + "L");
-            return THE_SEED;
+            System.out.println("target internal is: " + target);
+            System.out.println("target scrambled is: " + THE_SEED + "L");
+            return target;
     }
 
-    private static void simulatePopulation(Random random) {
+    private static void simulatePopulation(Rand random) {
         int dirtSize = 33;
         int dirtCount = 10;
         int dirtMinHeight = 0;
@@ -110,12 +112,12 @@ public class Simulation {
 
         // --- Dirt ---
         for (int i = 0; i < dirtCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(dirtMaxHeight - dirtMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(dirtMaxHeight - dirtMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < dirtSize; ++l) {
                 random.nextDouble();
             }
@@ -123,12 +125,12 @@ public class Simulation {
 
 // --- Gravel ---
         for (int i = 0; i < gravelCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(gravelMaxHeight - gravelMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(gravelMaxHeight - gravelMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < gravelSize; ++l) {
                 random.nextDouble();
             }
@@ -136,12 +138,12 @@ public class Simulation {
 
 // --- Granite ---
         for (int i = 0; i < graniteCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(graniteMaxHeight - graniteMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(graniteMaxHeight - graniteMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < graniteSize; ++l) {
                 random.nextDouble();
             }
@@ -149,12 +151,12 @@ public class Simulation {
 
 // --- Diorite ---
         for (int i = 0; i < dioriteCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(dioriteMaxHeight - dioriteMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(dioriteMaxHeight - dioriteMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < dioriteSize; ++l) {
                 random.nextDouble();
             }
@@ -162,12 +164,12 @@ public class Simulation {
 
 // --- Andesite ---
         for (int i = 0; i < andesiteCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(andesiteMaxHeight - andesiteMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(andesiteMaxHeight - andesiteMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < andesiteSize; ++l) {
                 random.nextDouble();
             }
@@ -175,12 +177,12 @@ public class Simulation {
 
 // --- Coal ---
         for (int i = 0; i < coalCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(coalMaxHeight - coalMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(coalMaxHeight - coalMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < coalSize; ++l) {
                 random.nextDouble();
             }
@@ -188,12 +190,12 @@ public class Simulation {
 
 // --- Iron ---
         for (int i = 0; i < ironCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(ironMaxHeight - ironMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(ironMaxHeight - ironMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < ironSize; ++l) {
                 random.nextDouble();
             }
@@ -201,12 +203,12 @@ public class Simulation {
 
 // --- Gold ---
         for (int i = 0; i < goldCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(goldMaxHeight - goldMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(goldMaxHeight - goldMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < goldSize; ++l) {
                 random.nextDouble();
             }
@@ -214,12 +216,12 @@ public class Simulation {
 
 // --- Redstone ---
         for (int i = 0; i < redstoneCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(redstoneMaxHeight - redstoneMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(redstoneMaxHeight - redstoneMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < redstoneSize; ++l) {
                 random.nextDouble();
             }
@@ -227,12 +229,12 @@ public class Simulation {
 
 // --- Diamond ---
         for (int i = 0; i < diamondCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(diamondMaxHeight - diamondMinHeight);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(diamondMaxHeight - diamondMinHeight);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for(int l = 0; l < diamondSize; ++l) {
                 random.nextDouble();
             }
@@ -240,20 +242,20 @@ public class Simulation {
 
 // --- Lapis (special case: genStandardOre2) ---
         for (int i = 0; i < lapisCount; i++) {
-            random.nextIntPowerOf2(16);
-            random.nextIntPowerOf2(lapisSpread);
-            random.nextIntPowerOf2(lapisSpread);
-            random.nextIntPowerOf2(16);
+            random.nextInt(16);
+            random.nextInt(lapisSpread);
+            random.nextInt(lapisSpread);
+            random.nextInt(16);
             random.nextFloat();
-            random.nextIntPowerOf2(3);
-            random.nextIntPowerOf2(3);
+            random.nextInt(3);
+            random.nextInt(3);
             for (int l = 0; l < lapisSize; ++l) {
                 random.nextDouble();
             }
         }
     }
 
-    private static void simulateMachine(Random random) {
+    private static void simulateMachine(Rand random) {
 
     }
 
