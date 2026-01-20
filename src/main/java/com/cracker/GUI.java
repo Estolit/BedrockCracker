@@ -35,6 +35,15 @@ import javax.swing.event.PopupMenuListener;
 import javax.swing.event.PopupMenuEvent;
 
 public class GUI {
+
+    //public access stuff
+    public static String design = "standard";
+    public static int renderDistance = 10;
+    public static int numPlayers = 1;
+    public static Boolean multiplayer = true;
+    public static String gameVersion = "1.8";
+    public static List<String> mobSwitches = List.of("Hostile","Passive");
+    //privates
     private final List<Map<String, Object>> designs = List.of(
             Map.of(
                     "name", "standard",
@@ -58,8 +67,13 @@ public class GUI {
 
     private JComboBox<String> versionBox;
     private JCheckBox savestateCheck;
-    private JComboBox<String> widthBox;
-    
+
+    private JTextField width;
+    private JCheckBox multiplayerCheck;
+    private JTextField renderDistanceField;
+    private JTextField playerNumberField;
+    private JPanel mobSwitchPanel;
+    private JComboBox<String> designBox;
     private final List<JTextField> hopperFields = new ArrayList<>();
     
     private JLabel resultLabel;
@@ -69,7 +83,8 @@ public class GUI {
     private JTextField bedrockXField;
     private JTextField bedrockYField;
     private JTextField bedrockZField;
-    
+
+    private JCheckBox devMode;
     private JCheckBox widthEnabledCheck;
 
     private JButton runButton;
@@ -209,6 +224,10 @@ public class GUI {
 
         helpPanel.add(credits, BorderLayout.SOUTH);
 
+        devMode = new JCheckBox("Developer Mode");
+
+        helpPanel.add(devMode);
+
         tabs.addTab("Info", helpPanel);
     }
 
@@ -231,7 +250,7 @@ public class GUI {
         panel.add(versionBox);
 
         // Add multiplayer checkbox
-        JCheckBox multiplayerCheck = new JCheckBox("Multiplayer");
+        multiplayerCheck = new JCheckBox("Multiplayer");
         multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(multiplayerCheck);
@@ -241,7 +260,7 @@ public class GUI {
         renderDistanceLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(renderDistanceLabel);
-        JTextField renderDistanceField = createNumberField(4);
+        renderDistanceField = createNumberField(4);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(renderDistanceField);
 
@@ -251,7 +270,7 @@ public class GUI {
         playerNumberLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(playerNumberLabel);
-        JTextField playerNumberField = createNumberField(4);
+        playerNumberField = createNumberField(4);
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         panel.add(playerNumberField);
         playerNumberField.setEnabled(false);
@@ -259,7 +278,7 @@ public class GUI {
         playerNumberLabel.setVisible(false);
 
         // multi select for which mob switches were made
-        JPanel mobSwitchPanel = new JPanel();
+        mobSwitchPanel = new JPanel();
         mobSwitchPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
         mobSwitchPanel.setLayout(new BoxLayout(mobSwitchPanel, BoxLayout.Y_AXIS));
         mobSwitchPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
@@ -279,13 +298,14 @@ public class GUI {
 
         //savestate checkbox
         savestateCheck = new JCheckBox("Use Savestates");
+        savestateCheck.setSelected(true);
         savestateCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
         panel.add(savestateCheck);
 
         // dropdown for design options including only things that are filtered by the version dropdown and savestate checkbox getDesign() function
 
-        JComboBox<String> designBox = new JComboBox<>();
+        designBox = new JComboBox<>();
         designBox.setSelectedIndex(-1);
         designBox.setMaximumSize(new Dimension(150, 25));
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
@@ -295,13 +315,17 @@ public class GUI {
 
         designBox.addPopupMenuListener(new PopupMenuListener() {
             public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
-                List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
-                designBox.removeAllItems();
-                for (String design : designs) {
-                    designBox.addItem(design);
+                Object selected = versionBox.getSelectedItem();
+                if (selected != null && !selected.toString().isEmpty()) {
+
+                    List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
+                    designBox.removeAllItems();
+                    for (String design : designs) {
+                        designBox.addItem(design);
+                    }
+                    designBox.setSelectedIndex(-1);
+                    panel.revalidate();
                 }
-                designBox.setSelectedIndex(-1);
-                panel.revalidate();
             }
 
             @Override
@@ -364,17 +388,16 @@ public class GUI {
         panel.add(Box.createRigidArea(new Dimension(0, 5)));
         JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         widthEnabledCheck = new JCheckBox();
-        widthBox = new JComboBox<>(new String[]{"3", "5", "7", "9"});
-        widthBox.setSelectedIndex(-1);
-        widthBox.setMaximumSize(new Dimension(50, 25));
-        widthBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-        panel.add(widthBox);
-        widthBox.setEnabled(false);
+        width = createNumberField(4);
+        width.setMaximumSize(new Dimension(50, 25));
+        width.setAlignmentX(JTextField.CENTER_ALIGNMENT);
+        panel.add(width);
+        width.setEnabled(false);
         widthEnabledCheck.addActionListener(e ->
-        		widthBox.setEnabled(widthEnabledCheck.isSelected())
+        		width.setEnabled(widthEnabledCheck.isSelected())
         );
         widthRow.add(widthEnabledCheck);
-        widthRow.add(widthBox);
+        widthRow.add(width);
         panel.add(widthRow);
         panel.add(Box.createRigidArea(new Dimension(0, 12)));
 
@@ -397,6 +420,25 @@ public class GUI {
         JButton clearButton = new JButton("Clear");
         clearButton.addActionListener(e -> clearClicked("setupTab"));
         buttonPanel.add(clearButton);
+
+        JButton testButton = new JButton("Test");
+
+        buttonPanel.add(testButton);
+        testButton.setEnabled(false);
+        testButton.setVisible(false);
+        //if dev mode is on in the info tab
+        devMode.addActionListener(e -> {
+            testButton.setEnabled(devMode.isSelected());
+            testButton.setVisible(devMode.isSelected());
+        });
+
+        testButton.addActionListener(e -> {
+            bedrockXField.setText("21");
+            bedrockYField.setText("13");
+            bedrockZField.setText("6");
+            gameticksField.setText("1");
+            endstoneField.setText("0");
+        });
 
         panel.add(buttonPanel, BorderLayout.SOUTH);
         
@@ -443,6 +485,24 @@ public class GUI {
         buttonPanel.add(runButton);
         buttonPanel.add(crackButton);
         buttonPanel.add(clearButton);
+        JButton testButton = new JButton("Test");
+
+        buttonPanel.add(testButton);
+        testButton.setEnabled(false);
+        testButton.setVisible(false);
+        //if dev mode is on in the info tab
+        devMode.addActionListener(e -> {
+            testButton.setEnabled(devMode.isSelected());
+            testButton.setVisible(devMode.isSelected());
+        });
+
+        testButton.addActionListener(e -> {
+            List<Integer> readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
+            for (JTextField field : hopperFields) {
+                field.setText(readings.get(hopperFields.indexOf(field)).toString());
+            }
+            panel.revalidate();
+        });
 
         panel.add(grid, BorderLayout.CENTER);
         panel.add(buttonPanel, BorderLayout.SOUTH);
@@ -478,6 +538,26 @@ private void crackClicked() {
 }
 
     private void runClicked() {
+        if (!renderDistanceField.getText().isEmpty()) renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
+        multiplayer = multiplayerCheck.isSelected();
+        if (multiplayer) {
+            if (!playerNumberField.getText().isEmpty()) numPlayers = Integer.parseInt(playerNumberField.getText().trim());
+        } else {
+            numPlayers = 1;
+        }
+        gameVersion = Objects.requireNonNull(versionBox.getSelectedItem()).toString();
+        design = Objects.requireNonNull(designBox.getSelectedItem()).toString();
+        mobSwitches = new ArrayList<>();
+        for (java.awt.Component comp : mobSwitchPanel.getComponents()) {
+            if (comp instanceof JCheckBox checkBox) {
+                if (checkBox.isSelected()) {
+                    mobSwitches.add(checkBox.getText());
+                }
+            }
+        }
+
+
+
         try {
             String xText = bedrockXField.getText().trim();
             int x;
@@ -485,7 +565,8 @@ private void crackClicked() {
                 x = -16;
             } else {
                 x = Integer.parseInt(xText);
-            }String zText = bedrockZField.getText().trim();
+            }
+            String zText = bedrockZField.getText().trim();
             
             int z;
             if (zText.equals("-0")) {
@@ -507,7 +588,7 @@ private void crackClicked() {
             int pillarWidth = -1;
             boolean forceWidth = widthEnabledCheck.isSelected();
             if (forceWidth) {
-            	pillarWidth = Integer.parseInt((String) Objects.requireNonNull(widthBox.getSelectedItem()));
+            	pillarWidth = Integer.parseInt(width.getText());
             }
             
             int gameticks = Integer.parseInt(gameticksField.getText().trim());
@@ -546,7 +627,7 @@ private void crackClicked() {
         } else if ("setupTab".equals(tab)) {
             gameticksField.setText("");
             endstoneField.setText("");
-            widthBox.setSelectedIndex(-1);
+            width.setText("");
             bedrockXField.setText("");
             bedrockYField.setText("");
             bedrockZField.setText("");
