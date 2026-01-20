@@ -16,7 +16,7 @@ flowchart TB
         --> buildProgram["`Build the program`"]
         buildProgram & download
         -->
-        install["`install java 17 - 24`"]
+        install["`install java 21`"]
     end
     
     subgraph step2 [Step 2: Usage]
