@@ -285,7 +285,7 @@ public class GUI {
 
         // dropdown for design options including only things that are filtered by the version dropdown and savestate checkbox getDesign() function
 
-        JComboBox designBox = new JComboBox<>();
+        JComboBox<String> designBox = new JComboBox<>();
         designBox.setSelectedIndex(-1);
         designBox.setMaximumSize(new Dimension(150, 25));
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
@@ -314,12 +314,7 @@ public class GUI {
 
             }
         });
-        // event listener for savestate checkbox
-        savestateCheck.addActionListener(e -> {
-            boolean enabled = savestateCheck.isSelected();
-            // handle the state change
 
-        });
 
         // event listener for multiplayer checkbox to show/hide player number field and label
         multiplayerCheck.addActionListener(e -> {
@@ -512,7 +507,7 @@ private void crackClicked() {
             int pillarWidth = -1;
             boolean forceWidth = widthEnabledCheck.isSelected();
             if (forceWidth) {
-            	pillarWidth = Integer.parseInt((String) widthBox.getSelectedItem());
+            	pillarWidth = Integer.parseInt((String) Objects.requireNonNull(widthBox.getSelectedItem()));
             }
             
             int gameticks = Integer.parseInt(gameticksField.getText().trim());
