@@ -6,10 +6,13 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Toolkit;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
@@ -58,6 +61,7 @@ public class GUI {
 
     private JFrame frame;
     private JTabbedPane tabs;
+    private static final float BASE_FONT_SIZE = 16f;
 
     private JComboBox<String> versionBox;
     private JCheckBox savestateCheck;
@@ -89,8 +93,6 @@ public class GUI {
         frame.setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
-        JPanel content = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        
         tabs = new JTabbedPane();
 
         createInfoPanel();
@@ -104,23 +106,52 @@ public class GUI {
         resultLabel = new JLabel(" ");
         resultLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        content.add(tabs);
-
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
-        mainPanel.add(content, BorderLayout.NORTH);
+        mainPanel.add(tabs, BorderLayout.CENTER);
         mainPanel.add(resultLabel, BorderLayout.SOUTH);
 
         frame.setContentPane(mainPanel);
-        frame.pack();
-        frame.setResizable(false);
+        frame.setSize(600, 600);
+        frame.setResizable(true);
+        
+        frame.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                updateFontSizes();
+            }
+        });
+        
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+    
+    private void updateFontSizes() {
+        int width = frame.getWidth();
+        float scaleFactor = Math.max(0.85f, Math.min(1.8f, width / 600f));
+        float newFontSize = BASE_FONT_SIZE * scaleFactor;
+        
+        updateComponentFonts(frame, newFontSize);
+    }
+    
+    private void updateComponentFonts(java.awt.Component component, float fontSize) {
+        if (component instanceof javax.swing.JComponent) {
+            Font currentFont = component.getFont();
+            if (currentFont != null) {
+                component.setFont(currentFont.deriveFont(fontSize));
+            }
+        }
+        
+        if (component instanceof java.awt.Container) {
+            for (java.awt.Component child : ((java.awt.Container) component).getComponents()) {
+                updateComponentFonts(child, fontSize);
+            }
+        }
     }
 
     private JLabel createLinkLabel(String text, String url) {
         JLabel label = new JLabel(text);
-        label.setForeground(Color.BLUE.darker());
+        label.setForeground(Color.CYAN);
         label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         label.addMouseListener(new MouseAdapter() {
@@ -146,8 +177,10 @@ public class GUI {
 
     private static JTextField createNumberField(int columns) {
         JTextField field = new JTextField(columns);
-        field.setMaximumSize(new Dimension(60, 25));
         field.setHorizontalAlignment(JTextField.CENTER);
+
+        Dimension pref = field.getPreferredSize();
+        field.setMaximumSize(new Dimension(pref.width*4, pref.height*2));
 
         field.addKeyListener(new java.awt.event.KeyAdapter() {
             @Override
@@ -162,30 +195,31 @@ public class GUI {
         return field;
     }
 
+
     private void createInfoPanel() {
         JPanel helpPanel = new JPanel(new BorderLayout());
         helpPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        content.setPreferredSize(new Dimension(400, 360));
-
 
         JLabel welcome = new JLabel("Welcome!");
         content.add(welcome);
-        content.add(Box.createRigidArea(new Dimension(0, 8)));
+        content.add(Box.createVerticalStrut(8));
 
         content.add(createLinkLabel(
                 "In depth tutorial",
                 "https://shattereddisk.github.io/rickroll/rickroll.mp4"
         ));
 
-        content.add(Box.createRigidArea(new Dimension(0, 4)));
+        content.add(Box.createVerticalStrut(4));
 
         content.add(createLinkLabel(
                 "GitHub repository",
                 "https://github.com/Estolit/BedrockCracker"
         ));
+
+        content.add(Box.createHorizontalStrut(8));
 
         helpPanel.add(content, BorderLayout.NORTH);
 
@@ -195,23 +229,23 @@ public class GUI {
 
         JSeparator sep = new JSeparator();
         credits.add(sep);
-        credits.add(Box.createRigidArea(new Dimension(0, 6)));
+        credits.add(Box.createVerticalStrut(6));
 
         JLabel creditTitle = new JLabel("Credits");
         creditTitle.setFont(creditTitle.getFont().deriveFont(creditTitle.getFont().getStyle() | java.awt.Font.BOLD));
         credits.add(creditTitle);
 
-        credits.add(Box.createRigidArea(new Dimension(0, 4)));
+        credits.add(Box.createVerticalStrut(4));
 
         credits.add(createLinkLabel(
                 "Estolit - Documentation and development",
                 "https://github.com/Estolit/"
         ));
-                credits.add(createLinkLabel(
+        credits.add(createLinkLabel(
                 "Kittycat7J - Logger and development",
                 "https://github.com/Kittycat7J"
         ));
-                credits.add(createLinkLabel(
+        credits.add(createLinkLabel(
                 "Matthew Bolan - LattiCG",
                 "https://github.com/mjtb49"
         ));
@@ -234,38 +268,39 @@ public class GUI {
         JLabel versionLabel = new JLabel("Game Version");
         versionLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
         panel.add(versionLabel);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createVerticalStrut(10));
 
         // version dropdown
         versionBox = new JComboBox<>(new String[]{"1.5", "1.6", "1.7", "1.8"});
         versionBox.setSelectedIndex(-1);
-        versionBox.setMaximumSize(new Dimension(50, 25));
         versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
+        Dimension pref = versionBox.getPreferredSize();
+        versionBox.setMaximumSize(new Dimension(pref.width*2, pref.height*2));
         panel.add(versionBox);
 
         // Add multiplayer checkbox
         multiplayerCheck = new JCheckBox("Multiplayer");
         multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createVerticalStrut(10));
         panel.add(multiplayerCheck);
 
         //render distance input
         JLabel renderDistanceLabel = new JLabel("Render Distance");
         renderDistanceLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createVerticalStrut(10));
         panel.add(renderDistanceLabel);
         renderDistanceField = createNumberField(4);
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         panel.add(renderDistanceField);
 
         // player number input (only used for multiplayer)
 
         JLabel playerNumberLabel = new JLabel("Number of Players");
         playerNumberLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createVerticalStrut(10));
         panel.add(playerNumberLabel);
         playerNumberField = createNumberField(4);
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         panel.add(playerNumberField);
         playerNumberField.setEnabled(false);
         playerNumberField.setVisible(false);
@@ -294,19 +329,19 @@ public class GUI {
         savestateCheck = new JCheckBox("Use Savestates");
         savestateCheck.setSelected(true);
         savestateCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(Box.createVerticalStrut(10));
         panel.add(savestateCheck);
 
         // dropdown for design options including only things that are filtered by the version dropdown and savestate checkbox getDesign() function
 
         designBox = new JComboBox<>();
         designBox.setSelectedIndex(-1);
-        designBox.setMaximumSize(new Dimension(150, 25));
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        Dimension pref2 = designBox.getPreferredSize();
+        designBox.setMaximumSize(new Dimension(pref2.width*5, pref2.height*2));
+        panel.add(Box.createVerticalStrut(10));
+    
         panel.add(designBox);
-
-
         designBox.addPopupMenuListener(new PopupMenuListener() {
             public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
                 Object selected = versionBox.getSelectedItem();
@@ -346,10 +381,6 @@ public class GUI {
             panel.revalidate();
         });
 
-
-
-
-
         versionBox.addActionListener(e -> {
             String selected = (String) versionBox.getSelectedItem();
             boolean enabled = selected != null && !selected.trim().isEmpty();
@@ -367,25 +398,23 @@ public class GUI {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
 
         panel.add(centeredLabel("Gameticks (Cracking → End Pillar)"));
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         gameticksField = createNumberField(5);
         panel.add(gameticksField);
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
 
         panel.add(centeredLabel("Endstone platform height"));
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         endstoneField = createNumberField(5);
         panel.add(endstoneField);
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
 
         panel.add(centeredLabel("Pillar width"));
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         widthEnabledCheck = new JCheckBox();
         width = createNumberField(4);
-        width.setMaximumSize(new Dimension(50, 25));
         width.setAlignmentX(JTextField.CENTER_ALIGNMENT);
-        panel.add(width);
         width.setEnabled(false);
         widthEnabledCheck.addActionListener(e ->
         		width.setEnabled(widthEnabledCheck.isSelected())
@@ -393,10 +422,10 @@ public class GUI {
         widthRow.add(widthEnabledCheck);
         widthRow.add(width);
         panel.add(widthRow);
-        panel.add(Box.createRigidArea(new Dimension(0, 12)));
+        panel.add(Box.createVerticalStrut(12));
 
         panel.add(centeredLabel("Bedrock position"));
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         bedrockXField = createNumberField(4);
         bedrockYField = createNumberField(4);
@@ -407,7 +436,7 @@ public class GUI {
         bedrockRow.add(bedrockYField);
         bedrockRow.add(new JLabel("Z"));
         bedrockRow.add(bedrockZField);
-        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(Box.createVerticalStrut(5));
         panel.add(bedrockRow);
         
         JPanel buttonPanel = new JPanel();
@@ -446,7 +475,9 @@ public class GUI {
         JPanel grid = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(3, 3, 3, 3);
-        gbc.fill = GridBagConstraints.NONE;
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.weightx = 1.0;
+        gbc.weighty = 1.0;
         gbc.anchor = GridBagConstraints.CENTER;
 
         for (int i = 0; i < 16; i++) {
@@ -457,13 +488,12 @@ public class GUI {
             cell.setLayout(new BoxLayout(cell, BoxLayout.Y_AXIS));
             JLabel label = new JLabel("Hopper " + (i + 1));
             label.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-            JTextField field = new JTextField(4);
-            field.setMaximumSize(new Dimension(50, 25));
+            JTextField field = createNumberField(4);
             field.setAlignmentX(JTextField.CENTER_ALIGNMENT);
             hopperFields.add(field);
 
             cell.add(label);
-            cell.add(Box.createRigidArea(new Dimension(0, 5)));
+            cell.add(Box.createVerticalStrut(5));
             cell.add(field);
             grid.add(cell, gbc);
         }
