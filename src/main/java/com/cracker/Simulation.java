@@ -4,7 +4,7 @@ import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.util.Rand;
 
 public class Simulation {
-	
+
 	public static int advanceTimes;
 	private static final int RD = Settings.renderDistance;
     private static final int playersSize = Settings.numPlayers;
@@ -117,7 +117,9 @@ public class Simulation {
             }
         }
         */
-    	
+       // the loadedChunks variable is the same as the function above, just multiply by the number of players.
+        
+                
     	/*
         if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
             --this.ambientSoundCooldown;

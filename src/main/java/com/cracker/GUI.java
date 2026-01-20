@@ -34,8 +34,6 @@ import javax.swing.JTextField;
 import javax.swing.event.PopupMenuListener;
 import javax.swing.event.PopupMenuEvent;
 
-import static com.cracker.Settings.*;
-
 public class GUI {
 
 
@@ -535,20 +533,21 @@ private void crackClicked() {
 
     private void runClicked() {
         System.out.println("run clicked");
-        if (!renderDistanceField.getText().isEmpty()) renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
-        multiplayer = multiplayerCheck.isSelected();
-        if (multiplayer) {
-            if (!playerNumberField.getText().isEmpty()) numPlayers = Integer.parseInt(playerNumberField.getText().trim());
+        if (!renderDistanceField.getText().isEmpty()) Settings.renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
+
+        Settings.multiplayer = multiplayerCheck.isSelected();
+        if (Settings.multiplayer) {
+            if (!playerNumberField.getText().isEmpty()) Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim());
         } else {
-            numPlayers = 1;
+            Settings.numPlayers = 1;
         }
-        gameVersion = Objects.requireNonNull(versionBox.getSelectedItem()).toString();
-        design = Objects.requireNonNull(designBox.getSelectedItem()).toString();
-        mobSwitches = new ArrayList<>();
+        Settings.gameVersion = Objects.requireNonNull(versionBox.getSelectedItem()).toString();
+        Settings.design = Objects.requireNonNull(designBox.getSelectedItem()).toString();
+        Settings.mobSwitches = new ArrayList<>();
         for (java.awt.Component comp : mobSwitchPanel.getComponents()) {
             if (comp instanceof JCheckBox checkBox) {
                 if (checkBox.isSelected()) {
-                    mobSwitches.add(checkBox.getText());
+                    Settings.mobSwitches.add(checkBox.getText());
                 }
             }
         }
