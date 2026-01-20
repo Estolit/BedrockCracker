@@ -61,7 +61,7 @@ public class GUI {
 
     private JFrame frame;
     private JTabbedPane tabs;
-    private static final float BASE_FONT_SIZE = 14f;
+    private static final float BASE_FONT_SIZE = 16f;
 
     private JComboBox<String> versionBox;
     private JCheckBox savestateCheck;
@@ -151,7 +151,7 @@ public class GUI {
 
     private JLabel createLinkLabel(String text, String url) {
         JLabel label = new JLabel(text);
-        label.setForeground(Color.BLUE.darker());
+        label.setForeground(Color.CYAN);
         label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         label.addMouseListener(new MouseAdapter() {
