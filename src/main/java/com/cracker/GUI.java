@@ -340,7 +340,36 @@ public class GUI {
         Dimension pref2 = designBox.getPreferredSize();
         designBox.setMaximumSize(new Dimension(pref2.width*5, pref2.height*2));
         panel.add(Box.createVerticalStrut(10));
-    
+
+
+        versionBox.addActionListener(e -> {
+            Object selected = versionBox.getSelectedItem();
+            if (selected != null && !selected.toString().isEmpty()) {
+
+                List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
+                designBox.removeAllItems();
+                for (String design : designs) {
+                    designBox.addItem(design);
+                }
+                designBox.setSelectedIndex(0);
+                panel.revalidate();
+            }
+        });
+
+        savestateCheck.addActionListener(e -> {
+            Object selected = versionBox.getSelectedItem();
+            if (selected != null && !selected.toString().isEmpty()) {
+
+                List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
+                designBox.removeAllItems();
+                for (String design : designs) {
+                    designBox.addItem(design);
+                }
+                designBox.setSelectedIndex(0);
+                panel.revalidate();
+            }
+        });
+
         panel.add(designBox);
         designBox.addPopupMenuListener(new PopupMenuListener() {
             public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
@@ -352,10 +381,11 @@ public class GUI {
                     for (String design : designs) {
                         designBox.addItem(design);
                     }
-                    designBox.setSelectedIndex(-1);
+                    designBox.setSelectedIndex(0);
                     panel.revalidate();
                 }
             }
+
 
             @Override
             public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
@@ -645,6 +675,16 @@ private void crackClicked() {
         }
     }
     private void clearClicked(String tab) {
+        // add confirmation dialog
+        int response = JOptionPane.showConfirmDialog(
+            frame,
+            "Are you sure you want to clear all fields in this tab?",
+            "Confirm Clear",
+            JOptionPane.YES_NO_OPTION
+        );
+        if (response != JOptionPane.YES_OPTION) {
+            return;
+        }
         if ("crackerTab".equals(tab)) {
             for (JTextField field : hopperFields) {
                 field.setText("");
