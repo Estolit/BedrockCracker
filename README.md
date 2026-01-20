@@ -3,47 +3,49 @@ ___
 Tool for manipulating world level RNG in order to force End Pillar generation position, helping with Bedrock item obtention in Minecraft.  
 Version range: 1.5-1.8
 
-``` mermaid
+```mermaid
 ---
-title: Bedrock Cracker
+    title: "How to use"
 ---
-
-flowchart LR
-
-subgraph App.java
-    main
-end
-
-subgraph GUI.java
-    main ==>show
-    show --> createInfoPanel
-    show --> createVersionPanel
-    show --> createSetupPanel
-    show --> createCrackerPanel
+flowchart TB
     
-    subgraph Events
-        versionSelect
-        runButton
-        crackButton
-        clearButton
+    subgraph step1 [Step 1: Installation]
+        direction LR
+        download["`Download the program from the <a href='https://github.com/username/repository/releases'>releases</a>`"]
+        clone["`Clone the <a href='https://github.com/username/repository'>repository</a> from GitHub`"]
+        --> buildProgram["`Build the program`"]
+        buildProgram & download
+        -->
+        install["`install java 17 - 24`"]
     end
     
-end
+    subgraph step2 [Step 2: Usage]
+        direction LR
+        subgraph preBuild[Preparation]
+            watch["watch the <a href='https://www.youtube.com/watch?v=dQw4w9WgXcQ' target='_blank'>tutorial video</a>"] 
+            -->
+            run1["`run the \<*design?*\> program and input your settings`"]
+            -->
+            get["`get the outputed world download or .nbt schematic file`"]
+        end
+        subgraph build[Build your setup]
+            building["`build your setup in Minecraft using the provided files`"]
+            
+        end
+        subgraph crack
+            run2["`run the \<*cracker?*\> program with your settings`"]
+            -->
+            getOutput["`read output from hoppers`"]
+            -->
+            crack&run["`run the cracker and get the advances`"]
+            -->
+            advance["`advance the number of calls outputed`"]
+            -->
+            finish["`go pick up bedrock`"]
+        end
+        preBuild --> build --> crack
+    end
 
-subgraph Cracker.java
-    crackButton --> crackSeed
-    runButton --> run
-end
-
-subgraph Simulation.java
-    run --> simulate
-    simulate --> findAdvances
-end
-
-createVersionPanel --> versionSelect
-createCrackerPanel --> runButton
-createCrackerPanel --> crackButton
-createCrackerPanel & createSetupPanel --> clearButton
-simulate o--o|current seed| crackSeed
-
+    
+    step1 --> step2
 ```
