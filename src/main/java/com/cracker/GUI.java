@@ -16,8 +16,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -32,13 +31,33 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
+import javax.swing.event.PopupMenuListener;
+import javax.swing.event.PopupMenuEvent;
 
 public class GUI {
+    private final List<Map<String, Object>> designs = List.of(
+            Map.of(
+                    "name", "standard",
+                    "versions", List.of("1.5", "1.6", "1.7", "1.8"),
+                    "savestate", true
+            ),
+            Map.of(
+                    "name", "kobra",
+                    "versions", List.of("1.5", "1.6", "1.7"),
+                    "savestate", false
+            ),
+            Map.of(
+                    "name", "flying machine",
+                    "versions", List.of("1.8"),
+                    "savestate", false
+            )
+    );
 
     private JFrame frame;
     private JTabbedPane tabs;
 
     private JComboBox<String> versionBox;
+    private JCheckBox savestateCheck;
     private JComboBox<String> widthBox;
     
     private final List<JTextField> hopperFields = new ArrayList<>();
@@ -66,7 +85,7 @@ public class GUI {
         tabs = new JTabbedPane();
 
         createInfoPanel();
-        createVersionPanel();
+        createSettingsPanel();
         createSetupPanel();
         createCrackerPanel();
 
@@ -100,7 +119,10 @@ public class GUI {
             public void mouseClicked(MouseEvent e) {
                 try {
                     Desktop.getDesktop().browse(new URI(url));
-                } catch (IOException | URISyntaxException ex) {}
+                } catch (IOException | URISyntaxException ex) {
+                    System.err.println("Failed to open link: " + ex.getMessage());
+                }
+
             }
         });
 
@@ -177,7 +199,7 @@ public class GUI {
                 "https://github.com/Estolit/"
         ));
                 credits.add(createLinkLabel(
-                "Kitty - Logger and development",
+                "Kittycat7J - Logger and development",
                 "https://github.com/Kittycat7J"
         ));
                 credits.add(createLinkLabel(
@@ -191,21 +213,129 @@ public class GUI {
     }
 
 
-    private void createVersionPanel() {
+    private void createSettingsPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
 
-        JLabel label = new JLabel("Game Version");
-        label.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(label);
+        JLabel versionLabel = new JLabel("Game Version");
+        versionLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        panel.add(versionLabel);
         panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
+        // version dropdown
         versionBox = new JComboBox<>(new String[]{"1.5", "1.6", "1.7", "1.8"});
         versionBox.setSelectedIndex(-1);
         versionBox.setMaximumSize(new Dimension(50, 25));
         versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         panel.add(versionBox);
+
+        // Add multiplayer checkbox
+        JCheckBox multiplayerCheck = new JCheckBox("Multiplayer");
+        multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(multiplayerCheck);
+
+        //render distance input
+        JLabel renderDistanceLabel = new JLabel("Render Distance");
+        renderDistanceLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(renderDistanceLabel);
+        JTextField renderDistanceField = createNumberField(4);
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(renderDistanceField);
+
+        // player number input (only used for multiplayer)
+
+        JLabel playerNumberLabel = new JLabel("Number of Players");
+        playerNumberLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(playerNumberLabel);
+        JTextField playerNumberField = createNumberField(4);
+        panel.add(Box.createRigidArea(new Dimension(0, 5)));
+        panel.add(playerNumberField);
+        playerNumberField.setEnabled(false);
+        playerNumberField.setVisible(false);
+        playerNumberLabel.setVisible(false);
+
+        // multi select for which mob switches were made
+        JPanel mobSwitchPanel = new JPanel();
+        mobSwitchPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+        mobSwitchPanel.setLayout(new BoxLayout(mobSwitchPanel, BoxLayout.Y_AXIS));
+        mobSwitchPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+
+        JLabel mobSwitchLabel = new JLabel("Mob Switches");
+        mobSwitchLabel.setFont(mobSwitchLabel.getFont().deriveFont(mobSwitchLabel.getFont().getStyle() | java.awt.Font.BOLD));
+        mobSwitchPanel.add(mobSwitchLabel);
+
+        // add checkboxes for each mob
+        String[] mobs = {"Hostile", "Passive", "Ambient", "Water"};
+        for (String mob : mobs) {
+            JCheckBox checkBox = new JCheckBox(mob);
+            mobSwitchPanel.add(checkBox);
+        }
+
+        panel.add(mobSwitchPanel);
+
+        //savestate checkbox
+        savestateCheck = new JCheckBox("Use Savestates");
+        savestateCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(savestateCheck);
+
+        // dropdown for design options including only things that are filtered by the version dropdown and savestate checkbox getDesign() function
+
+        JComboBox designBox = new JComboBox<>();
+        designBox.setSelectedIndex(-1);
+        designBox.setMaximumSize(new Dimension(150, 25));
+        designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+        panel.add(designBox);
+
+
+        designBox.addPopupMenuListener(new PopupMenuListener() {
+            public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
+                List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
+                designBox.removeAllItems();
+                for (String design : designs) {
+                    designBox.addItem(design);
+                }
+                designBox.setSelectedIndex(-1);
+                panel.revalidate();
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
+
+            }
+
+            @Override
+            public void popupMenuCanceled(PopupMenuEvent e) {
+
+            }
+        });
+        // event listener for savestate checkbox
+        savestateCheck.addActionListener(e -> {
+            boolean enabled = savestateCheck.isSelected();
+            // handle the state change
+
+        });
+
+        // event listener for multiplayer checkbox to show/hide player number field and label
+        multiplayerCheck.addActionListener(e -> {
+            boolean enabled = multiplayerCheck.isSelected();
+            // show or hide the player number field and label based on the multiplayer checkbox
+            playerNumberField.setEnabled(enabled);
+            playerNumberField.setVisible(enabled);
+
+            playerNumberLabel.setVisible(enabled);
+            // update the layout to account for the visibility change
+            panel.revalidate();
+        });
+
+
+
+
 
         versionBox.addActionListener(e -> {
             String selected = (String) versionBox.getSelectedItem();
@@ -215,7 +345,7 @@ public class GUI {
             tabs.setEnabledAt(tabs.indexOfTab("Cracker"), enabled);
         });
 
-        tabs.addTab("Version", panel);
+        tabs.addTab("Settings", panel);
     }
 
     private void createSetupPanel() {
@@ -332,7 +462,7 @@ private void crackClicked() {
         for (JTextField field : hopperFields) {
             readings.add(Integer.valueOf(field.getText().trim()));
         }
-        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
+//        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
         Cracker.crackSeed(readings);
 
         resultLabel.setText("Cracked Seed: " + Cracker.cracked);
@@ -429,4 +559,20 @@ private void crackClicked() {
         
         resultLabel.setText("Cleared");
     }
+
+    public List<String> getDesigns(String version, boolean savestate) {
+        List<String> matches = new ArrayList<>();
+
+        for (Map<String, Object> design : designs) {
+            //noinspection unchecked
+            List<String> versions = (List<String>) design.get("versions");
+            boolean designSavestate = (Boolean) design.get("savestate");
+            if (versions.contains(version) && designSavestate == savestate) {
+                matches.add((String) design.get("name"));
+            }
+        }
+
+        return matches;
+    }
+
 }
