@@ -6,7 +6,13 @@ import com.seedfinding.latticg.util.Rand;
 public class Simulation {
 	
 	public static int advanceTimes;
-	
+	private static final int RD = Settings.renderDistance;
+    private static final int playersSize = Settings.numPlayers;
+    // square twice the render distance
+    private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
+    private static final String version = Settings.gameVersion;
+    private static final String machine = Settings.design;
+
     public static long simulate(Rand random, int inputgameticks, pillarData pillar) {
     		
     		// Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
@@ -98,8 +104,7 @@ public class Simulation {
     
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
     	
-    	int playersSize = 1; // TODO
-    	
+
         //super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
 
     	/* Ticking chunks are defined by players and their view distance.
@@ -393,7 +398,81 @@ public class Simulation {
     }
 
     private static void simulateMachine(Rand random) {
+        // TODO ?
 
+        if (machine.equals("standard")) {
+            // Account for machine-specific calls here.
+            int nonLineChunks = 2; // chunks that have instant line excluding the control chunk and 2 breaking chunks   
+            // control panel calls
+            
+            // redstone line calls per chunk
+            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and 2 breaking chunks */); i++) {
+                //piston retract calls
+                random.nextFloat();
+            }
+            
+            // chunk load calls
+
+            // breaker calls
+            if (version.equals("1.8")) {
+                // 1.8 has slime so different calls
+
+            } else {
+                // other versions without slime
+
+            }
+
+        } else if (machine.equals("kobra")) {
+            // Account for machine-specific calls here.
+            int nonLineChunks = 5; // chunks that have instant line excluding the control chunk and the kobra itself
+            // control panel calls
+
+            // infinity line calls per chunk
+            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the kobra itself */); i++) {
+                //infinity line calls
+                //todo
+                random.nextFloat();
+                random.nextFloat();
+            }
+
+            // chunk load calls
+
+            // kobra calls
+            // for pistons in kobra?
+        } else if (machine.equals("flying machine")) {
+            // Account for machine-specific calls here.
+            int nonLineChunks = 4; // chunks that have instant line excluding the control chunk and the flying machine itself
+            // control panel calls
+
+            // flying machine line calls per chunk
+            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the flying machine itself */); i++) {
+                //flying machine line calls
+                //todo
+                
+            }
+
+            // chunk load calls
+
+            // flying machine calls
+
+        } else if (machine.equals("custom")) {
+            // Account for machine-specific calls here.
+            int nonLineChunks = 0; // TODO: Set to the number of chunks that do not have custom machine lines.
+            // control panel calls
+            System.out.println("Custom machine simulation not yet implemented.");
+            // custom machine trigger line calls per chunk
+            for (int i = 0; i < (RD - nonLineChunks /*the custom chunk exclusions */); i++) {
+                //custom machine line calls
+                //todo
+                
+            }
+
+            // chunk load calls
+
+            // custom machine calls
+
+        }
+            
     }
 
 }

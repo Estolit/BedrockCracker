@@ -534,6 +534,7 @@ private void crackClicked() {
 }
 
     private void runClicked() {
+        System.out.println("run clicked");
         if (!renderDistanceField.getText().isEmpty()) renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
         multiplayer = multiplayerCheck.isSelected();
         if (multiplayer) {
