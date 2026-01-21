@@ -6,6 +6,7 @@ import com.seedfinding.latticg.util.Rand;
 public class Simulation {
 
 	public static int advanceTimes;
+	public static long targetSeed;
 	private static final int RD = Settings.renderDistance;
     private static final int playersSize = Settings.numPlayers;
     // square twice the render distance
@@ -13,26 +14,30 @@ public class Simulation {
     private static final String version = Settings.gameVersion;
     private static final String machine = Settings.design;
 
-    public static long simulate(Rand random, int inputgameticks, pillarData pillar) {
-    		
-    		// Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
-    		
-    		for (int hopper = 0; hopper < 16; hopper++) {
-    			random.nextInt(16);
-    		}
-    		
-    		// Then we simulate the rest of the gametick.
-    		
-    		//getConnectionSim(random); Does nothing.
-    		playerManagerSim(random);
-    		//saveWorlds(random); Does nothing either.
-    		
-    		// Now, for every gametick in between the readings and the pillar generation, we account for the calls the game makes.
-    		
-            for (int gametick = 0; gametick < inputgameticks; gametick++) {
-            	
-            	// Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
-            	
+    public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
+        
+        // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
+        for (int hopper = 0; hopper < 16; hopper++) {
+            random.nextInt(16);
+        }
+        
+        // Then we simulate the rest of the gametick.
+        //getConnectionSim(random); Does nothing.
+        playerManagerSim(random);
+        //saveWorlds(random); Does nothing either.
+        
+        int delayGameticks = 0;
+        
+        Rand helperNarrowing = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
+        
+        do { // This loop decreases the size of advanceTimes by implementing a delay the user needs to configure.
+            
+            random.setInternalSeed(helperNarrowing.getSeed());
+            
+            // Now, for every gametick in between the readings and the pillar generation, we account for the calls the game makes.
+            for (int gametick = 0; gametick < inputGameticks + delayGameticks; gametick++) {
+                
+                // Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
                 tickWeatherSim(random);
                 //biomeSourceSim(random);
                 //wakeSleepingPlayersSim(random);
@@ -53,42 +58,50 @@ public class Simulation {
                 playerManagerSim(random);
                 //saveWorlds(random);
             }
-
-            simulateMachine(random);
-
-            // We might need to simulate some extra gametick phases here
-
+            
+            simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
+            
             boolean success = false;
             int advance = 0;
-
-            Rand helper = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
+            
+            Rand helperTargeting = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
             long target = 0L;
+            
             while (!success) {
-
-                random.setInternalSeed(helper.getSeed());
-
+                
+                random.setInternalSeed(helperTargeting.getSeed());
                 target = random.getSeed();
-
+                
                 simulatePopulation(random);
-
+                
                 if (random.nextInt(5) == 0
                     && random.nextInt(16) == pillar.x()
                     && random.nextInt(16) == pillar.z()
                     && random.nextInt(32) == pillar.height()) {
+                    
                     if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) {
                         success = true;
                     }
                 }
                 advance++;
-                helper.advance(1);
-
+                helperTargeting.advance(1);
             }
+            
             advanceTimes = advance;
             long THE_SEED = target ^ 0x5DEECE66DL;
             System.out.println("target internal is: " + target);
             System.out.println("target scrambled is: " + THE_SEED + "L");
-            return target;
+            targetSeed = target;
+            
+            // Algorithm for fast convergence.
+            int gametickAdvances = loadedChunks*6; // Number of advances per gametick TODO
+            
+            delayGameticks += advanceTimes/gametickAdvances + 1;
+            System.out.println(delayGameticks);
+            
+        } while (advanceTimes > loadedChunks*6 & delayGameticks + inputGameticks < 6000);
     }
+
     
     private static void tickWeatherSim(Rand random) {
     	// We leave this method blank as weather calculations do not make calls in the end dimension.
@@ -103,85 +116,86 @@ public class Simulation {
     }
     
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
-    	
+    	for (int i = 0; i < loadedChunks ; i++) {
 
-        //super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
-
-    	/* Ticking chunks are defined by players and their view distance.
-        for (n4 = 0; n4 < this.players.size(); ++n4) {
-            n = this.getChunkViewDistance();
-            for (int i = -n; i <= n; ++i) {
-                for (int j = -n; j <= n; ++j) {
-                    this.tickingChunks.add(new ChunkPos(i + n3, j + n2));
-                }
-            }
-        }
-        */
-       // the loadedChunks variable is the same as the function above, just multiply by the number of players.
-        
-                
-    	/*
-        if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
-            --this.ambientSoundCooldown;
-        }
-        */
-    	
-        //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
-        //if (!this.players.isEmpty()) {
-            random.nextInt(playersSize);
-
-            random.nextInt(11);
-            random.nextInt(11);
-            random.nextInt(11);
-            //this.checkLight(n3, n2, n);
-        //}
-
-    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
-        
-        /* We can notice there is uncertainty when trying to account for moodSound calls. But we can avoid bothering if we operate in a 6000 gametick margin from the last cave sound.
-        this.profiler.swap("moodSound");
-        if (this.ambientSoundCooldown == 0 && !this.isMultiplayer) {
-            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-            int n = this.randomTickLCG >> 2;
-            int n2 = n & 0xF;
-            int n3 = n >> 8 & 0xF;
-            int n4 = n >> 16 & 0xFF;
-            Block block = chunk.getBlockAt(n2, n4, n3);
-            if (block.getMaterial() == Material.AIR && this.getActualLight(n2 += x, n4, n3 += z) <= this.random.nextInt(8) && this.getLight(LightType.SKY, n2, n4, n3) <= 0 && (playerEntity = this.getNearestPlayer((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, 8.0)) != null && playerEntity.squaredDistanceTo((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5) > 4.0) {
-                this.playSound((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, "ambient.cave.cave", 0.7f, 0.8f + this.random.nextFloat() * 0.2f);
-                this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
-            }
-        }
-        this.profiler.swap("checkLight");
-        chunk.checkBorderLight();
-        */
-    	
-        //this.profiler.swap("thunder"); // thunder makes a nextInt(1000) call every gametick even if not raining nor thundering.
-        if (random.nextInt(100000) == 0 // && this.isRaining() && this.isThundering()) {
-        ) { }
-
-        //this.profiler.swap("iceandsnow"); // iceandsnow makes a nextInt(16) call every gametick.
-        if (random.nextInt(16) == 0) { }
-
-        //this.profiler.swap("tickBlocks"); // If anyone ever tries to actually account for random tick calls, they have our deepest respect.
-        /*
-        for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
-            if (worldChunkSection == null || !worldChunkSection.hasRandomTickingBlocks()) continue;
-            for (int i = 0; i < 3; ++i) {
-                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                int n9 = this.randomTickLCG >> 2;
-                int n10 = n9 & 0xF;
-                int n11 = n9 >> 8 & 0xF;
-                int n12 = n9 >> 16 & 0xF;
-                ++n2;
-                Block block = worldChunkSection.getBlock(n10, n12, n11);
-                if (!block.ticksRandomly()) continue;
-                ++n;
-                block.tick(this, n10 + n7, n12 + worldChunkSection.getOffsetY(), n11 + n8, this.random);
-            }
-        }
-        this.profiler.pop();
-        */
+	        //super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
+	
+	    	/* Ticking chunks are defined by players and their view distance.
+	        for (n4 = 0; n4 < this.players.size(); ++n4) {
+	            n = this.getChunkViewDistance();
+	            for (int i = -n; i <= n; ++i) {
+	                for (int j = -n; j <= n; ++j) {
+	                    this.tickingChunks.add(new ChunkPos(i + n3, j + n2));
+	                }
+	            }
+	        }
+	        */
+	       // the loadedChunks variable is the same as the function above, just multiply by the number of players.
+	        
+	                
+	    	/*
+	        if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
+	            --this.ambientSoundCooldown;
+	        }
+	        */
+	    	
+	        //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
+	        //if (!this.players.isEmpty()) {
+	            random.nextInt(playersSize);
+	
+	            random.nextInt(11);
+	            random.nextInt(11);
+	            random.nextInt(11);
+	            //this.checkLight(n3, n2, n);
+	        //}
+	
+	    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
+	        
+	        /* We can notice there is uncertainty when trying to account for moodSound calls. But we can avoid bothering if we operate in a 6000 gametick margin from the last cave sound.
+	        this.profiler.swap("moodSound");
+	        if (this.ambientSoundCooldown == 0 && !this.isMultiplayer) {
+	            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
+	            int n = this.randomTickLCG >> 2;
+	            int n2 = n & 0xF;
+	            int n3 = n >> 8 & 0xF;
+	            int n4 = n >> 16 & 0xFF;
+	            Block block = chunk.getBlockAt(n2, n4, n3);
+	            if (block.getMaterial() == Material.AIR && this.getActualLight(n2 += x, n4, n3 += z) <= this.random.nextInt(8) && this.getLight(LightType.SKY, n2, n4, n3) <= 0 && (playerEntity = this.getNearestPlayer((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, 8.0)) != null && playerEntity.squaredDistanceTo((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5) > 4.0) {
+	                this.playSound((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, "ambient.cave.cave", 0.7f, 0.8f + this.random.nextFloat() * 0.2f);
+	                this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
+	            }
+	        }
+	        this.profiler.swap("checkLight");
+	        chunk.checkBorderLight();
+	        */
+	    	
+	        //this.profiler.swap("thunder"); // thunder makes a nextInt(1000) call every gametick even if not raining nor thundering.
+	        if (random.nextInt(100000) == 0 // && this.isRaining() && this.isThundering()) {
+	        ) { }
+	
+	        //this.profiler.swap("iceandsnow"); // iceandsnow makes a nextInt(16) call every gametick.
+	        if (random.nextInt(16) == 0) { }
+	
+	        //this.profiler.swap("tickBlocks"); // If anyone ever tries to actually account for random tick calls, they have our deepest respect.
+	        /*
+	        for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
+	            if (worldChunkSection == null || !worldChunkSection.hasRandomTickingBlocks()) continue;
+	            for (int i = 0; i < 3; ++i) {
+	                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
+	                int n9 = this.randomTickLCG >> 2;
+	                int n10 = n9 & 0xF;
+	                int n11 = n9 >> 8 & 0xF;
+	                int n12 = n9 >> 16 & 0xF;
+	                ++n2;
+	                Block block = worldChunkSection.getBlock(n10, n12, n11);
+	                if (!block.ticksRandomly()) continue;
+	                ++n;
+	                block.tick(this, n10 + n7, n12 + worldChunkSection.getOffsetY(), n11 + n8, this.random);
+	            }
+	        }
+	        this.profiler.pop();
+	        */
+    	}
     }
     
     private static void villagesSim(Rand random) {

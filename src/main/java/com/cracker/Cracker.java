@@ -33,7 +33,9 @@ public class Cracker {
 
         Rand random = Rand.ofInternalSeed(lcg, cracked);
         
-        target = Simulation.simulate(random, gameticks, pillar);
+        Simulation.simulate(random, gameticks, pillar);
+        
+        target = Simulation.targetSeed;
         
         // We can now use Simulation.advanceTimes to know how many calls and which ones to make
 	}
