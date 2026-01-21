@@ -32,11 +32,48 @@ public class Cracker {
 		pillarData pillar = validData(pData);
 
         Rand random = Rand.ofInternalSeed(lcg, cracked);
+        Boolean debug = true;
         
-        Simulation.simulate(random, gameticks, pillar);
-        
-        target = Simulation.targetSeed;
-        
+        if (debug) {
+            List<List<String>> switchCombinations = List.of(
+                List.of(),
+                List.of("Hostile"),
+                List.of("Passive"),
+                List.of("Ambient"),
+                List.of("Water"),
+                List.of("Hostile", "Passive"),
+                List.of("Hostile", "Ambient"),
+                List.of("Hostile", "Water"),
+                List.of("Passive", "Ambient"),
+                List.of("Passive", "Water"),
+                List.of("Ambient", "Water"),
+                List.of("Hostile", "Passive", "Ambient"),
+                List.of("Hostile", "Passive", "Water"),
+                List.of("Hostile", "Ambient", "Water"),
+                List.of("Passive", "Ambient", "Water"),
+                List.of("Hostile", "Passive", "Ambient", "Water")
+            );
+
+            
+            for (int i = 2; i <= 32; i++) {
+                for (int j = 1; j < 25; j++) {
+                    Simulation.limit = j*10;
+                    System.out.println("Setting limit to " + Simulation.limit);
+                // for (List<String> switches : switchCombinations) {
+                    System.out.println("Testing RD" + i);
+                    // Settings.mobSwitches = switches;
+                    // do stuff with mobSwitches
+                    Simulation.simulate(random, gameticks, pillar);
+            
+                    target = Simulation.targetSeed;
+
+                }                
+            }
+        } else {
+            Simulation.simulate(random, gameticks, pillar);
+
+            target = Simulation.targetSeed;
+        }
         // We can now use Simulation.advanceTimes to know how many calls and which ones to make
 	}
     

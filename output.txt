@@ -1,0 +1,3665 @@
+seed is: 25214903685
+run clicked
+Minecraft version: 1.8
+Setting limit to 10
+Testing RD2
+targetSeed: 51444114203844
+advanceTimes: 0
+delay applied: 1162
+Setting limit to 20
+Testing RD2
+targetSeed: 154747676896734
+advanceTimes: 0
+delay applied: 1700
+Setting limit to 30
+Testing RD2
+targetSeed: 229313394593732
+advanceTimes: 0
+delay applied: 1028
+Setting limit to 40
+Testing RD2
+targetSeed: 152304432446428
+advanceTimes: 0
+delay applied: 1715
+Setting limit to 50
+Testing RD2
+targetSeed: 77699562183667
+advanceTimes: 26
+delay applied: 3044
+Setting limit to 60
+Testing RD2
+targetSeed: 250008163813002
+advanceTimes: 6
+delay applied: 364
+Setting limit to 70
+Testing RD2
+targetSeed: 137840874517509
+advanceTimes: 0
+delay applied: 2309
+Setting limit to 80
+Testing RD2
+targetSeed: 182511366084945
+advanceTimes: 6
+delay applied: 832
+Setting limit to 90
+Testing RD2
+targetSeed: 210220177697893
+advanceTimes: 28
+delay applied: 22
+Setting limit to 100
+Testing RD2
+targetSeed: 136893866746131
+advanceTimes: 66
+delay applied: 544
+Setting limit to 110
+Testing RD2
+targetSeed: 23262902409476
+advanceTimes: 72
+delay applied: 17
+Setting limit to 120
+Testing RD2
+targetSeed: 240842605986822
+advanceTimes: 14
+delay applied: 489
+Setting limit to 130
+Testing RD2
+targetSeed: 11401421822092
+advanceTimes: 94
+delay applied: 268
+Setting limit to 140
+Testing RD2
+targetSeed: 5106683121345
+advanceTimes: 24
+delay applied: 1490
+Setting limit to 150
+Testing RD2
+targetSeed: 248984303748796
+advanceTimes: 92
+delay applied: 227
+Setting limit to 160
+Testing RD2
+targetSeed: 40902223670007
+advanceTimes: 100
+delay applied: 3504
+Setting limit to 170
+Testing RD2
+targetSeed: 198706393430392
+advanceTimes: 158
+delay applied: 306
+Setting limit to 180
+Testing RD2
+targetSeed: 101422472150503
+advanceTimes: 118
+delay applied: 1851
+Setting limit to 190
+Testing RD2
+targetSeed: 250008163813002
+advanceTimes: 34
+delay applied: 326
+Setting limit to 200
+Testing RD2
+targetSeed: 154825738698922
+advanceTimes: 72
+delay applied: 343
+Setting limit to 210
+Testing RD2
+targetSeed: 260809874810117
+advanceTimes: 106
+delay applied: 1236
+Setting limit to 220
+Testing RD2
+targetSeed: 143813772291404
+advanceTimes: 86
+delay applied: 24
+Setting limit to 230
+Testing RD2
+targetSeed: 156614257530930
+advanceTimes: 100
+delay applied: 149
+Setting limit to 240
+Testing RD2
+targetSeed: 37412049864785
+advanceTimes: 162
+delay applied: 184
+Setting limit to 10
+Testing RD3
+delay applied: 5999
+Setting limit to 20
+Testing RD3
+delay applied: 5999
+Setting limit to 30
+Testing RD3
+targetSeed: 58337869943831
+advanceTimes: 8
+delay applied: 1711
+Setting limit to 40
+Testing RD3
+targetSeed: 5106683121345
+advanceTimes: 0
+delay applied: 1449
+Setting limit to 50
+Testing RD3
+delay applied: 5999
+Setting limit to 60
+Testing RD3
+targetSeed: 254988190776901
+advanceTimes: 34
+delay applied: 571
+Setting limit to 70
+Testing RD3
+targetSeed: 101422472150503
+advanceTimes: 34
+delay applied: 1813
+Setting limit to 80
+Testing RD3
+targetSeed: 250008163813002
+advanceTimes: 54
+delay applied: 288
+Setting limit to 90
+Testing RD3
+targetSeed: 137840874517509
+advanceTimes: 24
+delay applied: 2233
+Setting limit to 100
+Testing RD3
+targetSeed: 182511366084945
+advanceTimes: 18
+delay applied: 756
+Setting limit to 110
+Testing RD3
+targetSeed: 25254525189113
+advanceTimes: 36
+delay applied: 286
+Setting limit to 120
+Testing RD3
+targetSeed: 136893866746131
+advanceTimes: 42
+delay applied: 468
+Setting limit to 130
+Testing RD3
+targetSeed: 22200429935489
+advanceTimes: 82
+delay applied: 468
+Setting limit to 140
+Testing RD3
+targetSeed: 147990625810475
+advanceTimes: 112
+delay applied: 16
+Setting limit to 150
+Testing RD3
+targetSeed: 124839463231512
+advanceTimes: 140
+delay applied: 922
+Setting limit to 160
+Testing RD3
+targetSeed: 218454054843908
+advanceTimes: 84
+delay applied: 1120
+Setting limit to 170
+Testing RD3
+targetSeed: 68046476380242
+advanceTimes: 122
+delay applied: 1646
+Setting limit to 180
+Testing RD3
+targetSeed: 23126209352955
+advanceTimes: 82
+delay applied: 586
+Setting limit to 190
+Testing RD3
+targetSeed: 254988190776901
+advanceTimes: 60
+delay applied: 533
+Setting limit to 200
+Testing RD3
+targetSeed: 113704120539539
+advanceTimes: 30
+delay applied: 576
+Setting limit to 210
+Testing RD3
+targetSeed: 155988674754084
+advanceTimes: 64
+delay applied: 315
+Setting limit to 220
+Testing RD3
+targetSeed: 250008163813002
+advanceTimes: 138
+delay applied: 247
+Setting limit to 230
+Testing RD3
+targetSeed: 154825738698922
+advanceTimes: 144
+delay applied: 264
+Setting limit to 240
+Testing RD3
+targetSeed: 260809874810117
+advanceTimes: 142
+delay applied: 1157
+Setting limit to 10
+Testing RD4
+targetSeed: 268988150683098
+advanceTimes: 0
+delay applied: 3593
+Setting limit to 20
+Testing RD4
+targetSeed: 232747112713520
+advanceTimes: 16
+delay applied: 2437
+Setting limit to 30
+Testing RD4
+targetSeed: 97542384817205
+advanceTimes: 20
+delay applied: 1805
+Setting limit to 40
+Testing RD4
+targetSeed: 79838775345856
+advanceTimes: 10
+delay applied: 824
+Setting limit to 50
+Testing RD4
+targetSeed: 229922020498933
+advanceTimes: 10
+delay applied: 3057
+Setting limit to 60
+Testing RD4
+targetSeed: 97009358880292
+advanceTimes: 42
+delay applied: 1274
+Setting limit to 70
+Testing RD4
+targetSeed: 242536589162396
+advanceTimes: 66
+delay applied: 1438
+Setting limit to 80
+Testing RD4
+targetSeed: 198706393430392
+advanceTimes: 2
+delay applied: 192
+Setting limit to 90
+Testing RD4
+targetSeed: 101422472150503
+advanceTimes: 46
+delay applied: 1737
+Setting limit to 100
+Testing RD4
+targetSeed: 250008163813002
+advanceTimes: 54
+delay applied: 212
+Setting limit to 110
+Testing RD4
+targetSeed: 114772971179122
+advanceTimes: 92
+delay applied: 778
+Setting limit to 120
+Testing RD4
+targetSeed: 228141305207665
+advanceTimes: 112
+delay applied: 3187
+Setting limit to 130
+Testing RD4
+targetSeed: 156614257530930
+advanceTimes: 82
+delay applied: 38
+Setting limit to 140
+Testing RD4
+targetSeed: 184271485551854
+advanceTimes: 108
+delay applied: 533
+Setting limit to 150
+Testing RD4
+targetSeed: 96016453040314
+advanceTimes: 88
+delay applied: 364
+Setting limit to 160
+Testing RD4
+targetSeed: 204231305742117
+advanceTimes: 72
+delay applied: 39
+Setting limit to 170
+Testing RD4
+targetSeed: 181532189389564
+advanceTimes: 158
+delay applied: 129
+Setting limit to 180
+Testing RD4
+targetSeed: 213688920628502
+advanceTimes: 70
+delay applied: 334
+Setting limit to 190
+Testing RD4
+targetSeed: 97009358880292
+advanceTimes: 78
+delay applied: 1236
+Setting limit to 200
+Testing RD4
+targetSeed: 248984303748796
+advanceTimes: 122
+delay applied: 72
+Setting limit to 210
+Testing RD4
+targetSeed: 210781323123031
+advanceTimes: 170
+delay applied: 750
+Setting limit to 220
+Testing RD4
+targetSeed: 198706393430392
+advanceTimes: 90
+delay applied: 151
+Setting limit to 230
+Testing RD4
+targetSeed: 113704120539539
+advanceTimes: 110
+delay applied: 497
+Setting limit to 240
+Testing RD4
+targetSeed: 155988674754084
+advanceTimes: 112
+delay applied: 236
+Setting limit to 10
+Testing RD5
+targetSeed: 144988291595151
+advanceTimes: 4
+delay applied: 3055
+Setting limit to 20
+Testing RD5
+targetSeed: 112959808540444
+advanceTimes: 12
+delay applied: 4529
+Setting limit to 30
+Testing RD5
+targetSeed: 170959771375218
+advanceTimes: 0
+delay applied: 4664
+Setting limit to 40
+Testing RD5
+delay applied: 5999
+Setting limit to 50
+Testing RD5
+targetSeed: 41807169649016
+advanceTimes: 48
+delay applied: 1177
+Setting limit to 60
+Testing RD5
+targetSeed: 63545039274991
+advanceTimes: 34
+delay applied: 932
+Setting limit to 70
+Testing RD5
+targetSeed: 207322324242602
+advanceTimes: 6
+delay applied: 2234
+Setting limit to 80
+Testing RD5
+targetSeed: 75508094794811
+advanceTimes: 0
+delay applied: 3241
+Setting limit to 90
+Testing RD5
+targetSeed: 23126209352955
+advanceTimes: 18
+delay applied: 472
+Setting limit to 100
+Testing RD5
+targetSeed: 198706393430392
+advanceTimes: 18
+delay applied: 116
+Setting limit to 110
+Testing RD5
+targetSeed: 101422472150503
+advanceTimes: 46
+delay applied: 1661
+Setting limit to 120
+Testing RD5
+targetSeed: 250008163813002
+advanceTimes: 30
+delay applied: 136
+Setting limit to 130
+Testing RD5
+targetSeed: 114772971179122
+advanceTimes: 44
+delay applied: 702
+Setting limit to 140
+Testing RD5
+targetSeed: 30859103975036
+advanceTimes: 58
+delay applied: 1234
+Setting limit to 150
+Testing RD5
+targetSeed: 249619572026008
+advanceTimes: 148
+delay applied: 297
+Setting limit to 160
+Testing RD5
+targetSeed: 184271485551854
+advanceTimes: 6
+delay applied: 457
+Setting limit to 170
+Testing RD5
+targetSeed: 269702793603549
+advanceTimes: 148
+delay applied: 3439
+Setting limit to 180
+Testing RD5
+targetSeed: 153356800179664
+advanceTimes: 6
+delay applied: 8
+Setting limit to 190
+Testing RD5
+targetSeed: 157261165039658
+advanceTimes: 176
+delay applied: 188
+Setting limit to 200
+Testing RD5
+targetSeed: 11401421822092
+advanceTimes: 44
+delay applied: 37
+Setting limit to 210
+Testing RD5
+targetSeed: 218454054843908
+advanceTimes: 72
+delay applied: 965
+Setting limit to 220
+Testing RD5
+targetSeed: 97009358880292
+advanceTimes: 198
+delay applied: 1157
+Setting limit to 230
+Testing RD5
+targetSeed: 136559139098876
+advanceTimes: 110
+delay applied: 411
+Setting limit to 240
+Testing RD5
+targetSeed: 210781323123031
+advanceTimes: 230
+delay applied: 671
+Setting limit to 10
+Testing RD6
+targetSeed: 32801656622685
+advanceTimes: 4
+delay applied: 1879
+Setting limit to 20
+Testing RD6
+targetSeed: 34884269596040
+advanceTimes: 16
+delay applied: 366
+Setting limit to 30
+Testing RD6
+targetSeed: 154825738698922
+advanceTimes: 10
+delay applied: 112
+Setting limit to 40
+Testing RD6
+targetSeed: 30859103975036
+advanceTimes: 34
+delay applied: 1193
+Setting limit to 50
+Testing RD6
+targetSeed: 51270340979351
+advanceTimes: 32
+delay applied: 1338
+Setting limit to 60
+Testing RD6
+targetSeed: 136893866746131
+advanceTimes: 34
+delay applied: 275
+Setting limit to 70
+Testing RD6
+targetSeed: 126425000513180
+advanceTimes: 6
+delay applied: 53
+Setting limit to 80
+Testing RD6
+targetSeed: 181532189389564
+advanceTimes: 24
+delay applied: 15
+Setting limit to 90
+Testing RD6
+targetSeed: 213688920628502
+advanceTimes: 24
+delay applied: 220
+Setting limit to 100
+Testing RD6
+targetSeed: 75508094794811
+advanceTimes: 24
+delay applied: 3165
+Setting limit to 110
+Testing RD6
+targetSeed: 23126209352955
+advanceTimes: 18
+delay applied: 396
+Setting limit to 120
+Testing RD6
+targetSeed: 254988190776901
+advanceTimes: 70
+delay applied: 343
+Setting limit to 130
+Testing RD6
+targetSeed: 113704120539539
+advanceTimes: 110
+delay applied: 386
+Setting limit to 140
+Testing RD6
+targetSeed: 267529296310783
+advanceTimes: 108
+delay applied: 126
+Setting limit to 150
+Testing RD6
+targetSeed: 154825738698922
+advanceTimes: 52
+delay applied: 77
+Setting limit to 160
+Testing RD6
+targetSeed: 260809874810117
+advanceTimes: 142
+delay applied: 970
+Setting limit to 170
+Testing RD6
+targetSeed: 249619572026008
+advanceTimes: 38
+delay applied: 221
+Setting limit to 180
+Testing RD6
+targetSeed: 25254525189113
+advanceTimes: 128
+delay applied: 55
+Setting limit to 190
+Testing RD6
+targetSeed: 136893866746131
+advanceTimes: 66
+delay applied: 237
+Setting limit to 200
+Testing RD6
+targetSeed: 96016453040314
+advanceTimes: 148
+delay applied: 209
+Setting limit to 210
+Testing RD6
+targetSeed: 240997528247533
+advanceTimes: 44
+delay applied: 192
+Setting limit to 220
+Testing RD6
+targetSeed: 42583718161735
+advanceTimes: 0
+delay applied: 5
+Setting limit to 230
+Testing RD6
+targetSeed: 269355092936377
+advanceTimes: 120
+delay applied: 412
+Setting limit to 240
+Testing RD6
+targetSeed: 218454054843908
+advanceTimes: 132
+delay applied: 886
+Setting limit to 10
+Testing RD7
+targetSeed: 200253806701585
+advanceTimes: 4
+delay applied: 5415
+Setting limit to 20
+Testing RD7
+targetSeed: 84741531672083
+advanceTimes: 14
+delay applied: 5126
+Setting limit to 30
+Testing RD7
+targetSeed: 10817562708742
+advanceTimes: 0
+delay applied: 1566
+Setting limit to 40
+Testing RD7
+targetSeed: 1007541480419
+advanceTimes: 38
+delay applied: 446
+Setting limit to 50
+Testing RD7
+targetSeed: 114772971179122
+advanceTimes: 32
+delay applied: 585
+Setting limit to 60
+Testing RD7
+targetSeed: 8249427202438
+advanceTimes: 0
+delay applied: 3424
+Setting limit to 70
+Testing RD7
+targetSeed: 25254525189113
+advanceTimes: 38
+delay applied: 17
+Setting limit to 80
+Testing RD7
+targetSeed: 11946452350065
+advanceTimes: 52
+delay applied: 1104
+Setting limit to 90
+Testing RD7
+targetSeed: 124123794452277
+advanceTimes: 78
+delay applied: 200
+Setting limit to 100
+Testing RD7
+targetSeed: 240842605986822
+advanceTimes: 74
+delay applied: 144
+Setting limit to 110
+Testing RD7
+targetSeed: 213688920628502
+advanceTimes: 22
+delay applied: 144
+Setting limit to 120
+Testing RD7
+targetSeed: 97009358880292
+advanceTimes: 90
+delay applied: 1046
+Setting limit to 130
+Testing RD7
+targetSeed: 136559139098876
+advanceTimes: 110
+delay applied: 300
+Setting limit to 140
+Testing RD7
+targetSeed: 254988190776901
+advanceTimes: 0
+delay applied: 267
+Setting limit to 150
+Testing RD7
+targetSeed: 113704120539539
+advanceTimes: 26
+delay applied: 310
+Setting limit to 160
+Testing RD7
+targetSeed: 155988674754084
+advanceTimes: 108
+delay applied: 49
+Setting limit to 170
+Testing RD7
+targetSeed: 119976598510588
+advanceTimes: 38
+delay applied: 92
+Setting limit to 180
+Testing RD7
+targetSeed: 132038243691143
+advanceTimes: 56
+delay applied: 1137
+Setting limit to 190
+Testing RD7
+targetSeed: 182511366084945
+advanceTimes: 18
+delay applied: 449
+Setting limit to 200
+Testing RD7
+targetSeed: 3066268807421
+advanceTimes: 48
+delay applied: 226
+Setting limit to 210
+Testing RD7
+targetSeed: 184271485551854
+advanceTimes: 6
+delay applied: 302
+Setting limit to 220
+Testing RD7
+targetSeed: 136893866746131
+advanceTimes: 174
+delay applied: 158
+Setting limit to 230
+Testing RD7
+targetSeed: 22200429935489
+advanceTimes: 126
+delay applied: 158
+Setting limit to 240
+Testing RD7
+targetSeed: 157261165039658
+advanceTimes: 28
+delay applied: 33
+Setting limit to 10
+Testing RD8
+targetSeed: 79130395125930
+advanceTimes: 6
+delay applied: 1325
+Setting limit to 20
+Testing RD8
+targetSeed: 59388179396105
+advanceTimes: 6
+delay applied: 2042
+Setting limit to 30
+Testing RD8
+targetSeed: 148067161227611
+advanceTimes: 14
+delay applied: 3971
+Setting limit to 40
+Testing RD8
+targetSeed: 152304432446428
+advanceTimes: 36
+delay applied: 1294
+Setting limit to 50
+Testing RD8
+targetSeed: 225561566475683
+advanceTimes: 48
+delay applied: 3468
+Setting limit to 60
+Testing RD8
+targetSeed: 58677810106005
+advanceTimes: 20
+delay applied: 1730
+Setting limit to 70
+Testing RD8
+targetSeed: 137840874517509
+advanceTimes: 24
+delay applied: 1888
+Setting limit to 80
+Testing RD8
+targetSeed: 182511366084945
+advanceTimes: 42
+delay applied: 411
+Setting limit to 90
+Testing RD8
+targetSeed: 102198229617300
+advanceTimes: 20
+delay applied: 178
+Setting limit to 100
+Testing RD8
+targetSeed: 11946452350065
+advanceTimes: 64
+delay applied: 1028
+Setting limit to 110
+Testing RD8
+targetSeed: 124123794452277
+advanceTimes: 74
+delay applied: 124
+Setting limit to 120
+Testing RD8
+targetSeed: 240842605986822
+advanceTimes: 48
+delay applied: 68
+Setting limit to 130
+Testing RD8
+targetSeed: 269355092936377
+advanceTimes: 114
+delay applied: 301
+Setting limit to 140
+Testing RD8
+targetSeed: 97009358880292
+advanceTimes: 30
+delay applied: 970
+Setting limit to 150
+Testing RD8
+targetSeed: 136559139098876
+advanceTimes: 26
+delay applied: 224
+Setting limit to 160
+Testing RD8
+targetSeed: 66582855737355
+advanceTimes: 16
+delay applied: 1605
+Setting limit to 170
+Testing RD8
+targetSeed: 108817822040979
+advanceTimes: 158
+delay applied: 423
+Setting limit to 180
+Testing RD8
+targetSeed: 77911252198049
+advanceTimes: 4
+delay applied: 1088
+Setting limit to 190
+Testing RD8
+targetSeed: 1007541480419
+advanceTimes: 158
+delay applied: 332
+Setting limit to 200
+Testing RD8
+targetSeed: 264980208734502
+advanceTimes: 108
+delay applied: 243
+Setting limit to 210
+Testing RD8
+targetSeed: 260809874810117
+advanceTimes: 142
+delay applied: 815
+Setting limit to 220
+Testing RD8
+targetSeed: 92112073523260
+advanceTimes: 50
+delay applied: 197
+Setting limit to 230
+Testing RD8
+targetSeed: 3066268807421
+advanceTimes: 144
+delay applied: 147
+Setting limit to 240
+Testing RD8
+targetSeed: 184271485551854
+advanceTimes: 72
+delay applied: 223
+Setting limit to 10
+Testing RD9
+targetSeed: 181369180881805
+advanceTimes: 8
+delay applied: 3588
+Setting limit to 20
+Testing RD9
+delay applied: 5999
+Setting limit to 30
+Testing RD9
+delay applied: 5999
+Setting limit to 40
+Testing RD9
+targetSeed: 97009358880292
+advanceTimes: 6
+delay applied: 929
+Setting limit to 50
+Testing RD9
+targetSeed: 242536589162396
+advanceTimes: 42
+delay applied: 1093
+Setting limit to 60
+Testing RD9
+targetSeed: 23434301492396
+advanceTimes: 16
+delay applied: 541
+Setting limit to 70
+Testing RD9
+targetSeed: 77651848051669
+advanceTimes: 8
+delay applied: 1596
+Setting limit to 80
+Testing RD9
+targetSeed: 111577850570890
+advanceTimes: 72
+delay applied: 2248
+Setting limit to 90
+Testing RD9
+targetSeed: 132038243691143
+advanceTimes: 8
+delay applied: 1023
+Setting limit to 100
+Testing RD9
+targetSeed: 182511366084945
+advanceTimes: 54
+delay applied: 335
+Setting limit to 110
+Testing RD9
+targetSeed: 102198229617300
+advanceTimes: 20
+delay applied: 102
+Setting limit to 120
+Testing RD9
+targetSeed: 136893866746131
+advanceTimes: 82
+delay applied: 47
+Setting limit to 130
+Testing RD9
+targetSeed: 124123794452277
+advanceTimes: 32
+delay applied: 48
+Setting limit to 140
+Testing RD9
+targetSeed: 79838775345856
+advanceTimes: 94
+delay applied: 444
+Setting limit to 150
+Testing RD9
+targetSeed: 269355092936377
+advanceTimes: 36
+delay applied: 225
+Setting limit to 160
+Testing RD9
+targetSeed: 218454054843908
+advanceTimes: 132
+delay applied: 699
+Setting limit to 170
+Testing RD9
+targetSeed: 128131500698891
+advanceTimes: 22
+delay applied: 669
+Setting limit to 180
+Testing RD9
+targetSeed: 23126209352955
+advanceTimes: 130
+delay applied: 165
+Setting limit to 190
+Testing RD9
+targetSeed: 254988190776901
+advanceTimes: 108
+delay applied: 112
+Setting limit to 200
+Testing RD9
+targetSeed: 113704120539539
+advanceTimes: 78
+delay applied: 155
+Setting limit to 210
+Testing RD9
+targetSeed: 194750979463816
+advanceTimes: 16
+delay applied: 20
+Setting limit to 220
+Testing RD9
+targetSeed: 30669553441472
+advanceTimes: 74
+delay applied: 8
+Setting limit to 230
+Testing RD9
+targetSeed: 264980208734502
+advanceTimes: 192
+delay applied: 164
+Setting limit to 240
+Testing RD9
+targetSeed: 260809874810117
+advanceTimes: 202
+delay applied: 736
+Setting limit to 10
+Testing RD10
+targetSeed: 208371398476357
+advanceTimes: 4
+delay applied: 2796
+Setting limit to 20
+Testing RD10
+targetSeed: 184271485551854
+advanceTimes: 12
+delay applied: 147
+Setting limit to 30
+Testing RD10
+targetSeed: 22200429935489
+advanceTimes: 4
+delay applied: 6
+Setting limit to 40
+Testing RD10
+targetSeed: 63545039274991
+advanceTimes: 10
+delay applied: 587
+Setting limit to 50
+Testing RD10
+targetSeed: 124914818029953
+advanceTimes: 44
+delay applied: 2928
+Setting limit to 60
+Testing RD10
+targetSeed: 75508094794811
+advanceTimes: 0
+delay applied: 2896
+Setting limit to 70
+Testing RD10
+targetSeed: 23126209352955
+advanceTimes: 42
+delay applied: 127
+Setting limit to 80
+Testing RD10
+targetSeed: 108817822040979
+advanceTimes: 26
+delay applied: 309
+Setting limit to 90
+Testing RD10
+targetSeed: 77651848051669
+advanceTimes: 44
+delay applied: 1520
+Setting limit to 100
+Testing RD10
+targetSeed: 111577850570890
+advanceTimes: 96
+delay applied: 2172
+Setting limit to 110
+Testing RD10
+targetSeed: 132038243691143
+advanceTimes: 8
+delay applied: 947
+Setting limit to 120
+Testing RD10
+targetSeed: 182511366084945
+advanceTimes: 42
+delay applied: 259
+Setting limit to 130
+Testing RD10
+targetSeed: 124088325794203
+advanceTimes: 12
+delay applied: 89
+Setting limit to 140
+Testing RD10
+targetSeed: 37819082065348
+advanceTimes: 6
+delay applied: 5655
+Setting limit to 150
+Testing RD10
+targetSeed: 226760107485534
+advanceTimes: 56
+delay applied: 146
+Setting limit to 160
+Testing RD10
+targetSeed: 205891480648300
+advanceTimes: 80
+delay applied: 269
+Setting limit to 170
+Testing RD10
+targetSeed: 124839463231512
+advanceTimes: 68
+delay applied: 425
+Setting limit to 180
+Testing RD10
+targetSeed: 227772945255951
+advanceTimes: 142
+delay applied: 30
+Setting limit to 190
+Testing RD10
+targetSeed: 97009358880292
+advanceTimes: 138
+delay applied: 815
+Setting limit to 200
+Testing RD10
+targetSeed: 136559139098876
+advanceTimes: 86
+delay applied: 69
+Setting limit to 210
+Testing RD10
+targetSeed: 66582855737355
+advanceTimes: 28
+delay applied: 1450
+Setting limit to 220
+Testing RD10
+targetSeed: 108817822040979
+advanceTimes: 122
+delay applied: 268
+Setting limit to 230
+Testing RD10
+targetSeed: 113704120539539
+advanceTimes: 170
+delay applied: 76
+Setting limit to 240
+Testing RD10
+targetSeed: 34884269596040
+advanceTimes: 136
+delay applied: 21
+Setting limit to 10
+Testing RD11
+targetSeed: 7455890054719
+advanceTimes: 2
+delay applied: 2164
+Setting limit to 20
+Testing RD11
+targetSeed: 279112147044247
+advanceTimes: 14
+delay applied: 4198
+Setting limit to 30
+Testing RD11
+targetSeed: 197091287976602
+advanceTimes: 12
+delay applied: 3153
+Setting limit to 40
+Testing RD11
+delay applied: 5999
+Setting limit to 50
+Testing RD11
+targetSeed: 88231440904543
+advanceTimes: 20
+delay applied: 862
+Setting limit to 60
+Testing RD11
+targetSeed: 84407988410136
+advanceTimes: 20
+delay applied: 407
+Setting limit to 70
+Testing RD11
+targetSeed: 207322324242602
+advanceTimes: 66
+delay applied: 1813
+Setting limit to 80
+Testing RD11
+targetSeed: 68046476380242
+advanceTimes: 26
+delay applied: 1111
+Setting limit to 90
+Testing RD11
+targetSeed: 23126209352955
+advanceTimes: 78
+delay applied: 51
+Setting limit to 100
+Testing RD11
+targetSeed: 108817822040979
+advanceTimes: 38
+delay applied: 233
+Setting limit to 110
+Testing RD11
+targetSeed: 101422472150503
+advanceTimes: 106
+delay applied: 1240
+Setting limit to 120
+Testing RD11
+targetSeed: 58646094552272
+advanceTimes: 114
+delay applied: 1130
+Setting limit to 130
+Testing RD11
+targetSeed: 114772971179122
+advanceTimes: 104
+delay applied: 281
+Setting limit to 140
+Testing RD11
+targetSeed: 30859103975036
+advanceTimes: 118
+delay applied: 813
+Setting limit to 150
+Testing RD11
+targetSeed: 51270340979351
+advanceTimes: 20
+delay applied: 958
+Setting limit to 160
+Testing RD11
+targetSeed: 184271485551854
+advanceTimes: 66
+delay applied: 36
+Setting limit to 170
+Testing RD11
+targetSeed: 166902545427976
+advanceTimes: 42
+delay applied: 1396
+Setting limit to 180
+Testing RD11
+targetSeed: 239390060376627
+advanceTimes: 122
+delay applied: 507
+Setting limit to 190
+Testing RD11
+targetSeed: 211391891915851
+advanceTimes: 14
+delay applied: 357
+Setting limit to 200
+Testing RD11
+targetSeed: 269355092936377
+advanceTimes: 86
+delay applied: 70
+Setting limit to 210
+Testing RD11
+targetSeed: 218454054843908
+advanceTimes: 132
+delay applied: 544
+Setting limit to 220
+Testing RD11
+targetSeed: 68046476380242
+advanceTimes: 110
+delay applied: 1070
+Setting limit to 230
+Testing RD11
+targetSeed: 23126209352955
+advanceTimes: 30
+delay applied: 10
+Setting limit to 240
+Testing RD11
+targetSeed: 152304432446428
+advanceTimes: 12
+delay applied: 1025
+Setting limit to 10
+Testing RD12
+delay applied: 5999
+Setting limit to 20
+Testing RD12
+targetSeed: 2479249710455
+advanceTimes: 2
+delay applied: 1279
+Setting limit to 30
+Testing RD12
+delay applied: 5999
+Setting limit to 40
+Testing RD12
+delay applied: 5999
+Setting limit to 50
+Testing RD12
+targetSeed: 211671581801325
+advanceTimes: 30
+delay applied: 1557
+Setting limit to 60
+Testing RD12
+targetSeed: 11946452350065
+advanceTimes: 40
+delay applied: 759
+Setting limit to 70
+Testing RD12
+targetSeed: 239390060376627
+advanceTimes: 26
+delay applied: 469
+Setting limit to 80
+Testing RD12
+targetSeed: 211391891915851
+advanceTimes: 38
+delay applied: 319
+Setting limit to 90
+Testing RD12
+targetSeed: 45265952257704
+advanceTimes: 82
+delay applied: 1789
+Setting limit to 100
+Testing RD12
+targetSeed: 68046476380242
+advanceTimes: 38
+delay applied: 1035
+Setting limit to 110
+Testing RD12
+targetSeed: 210781323123031
+advanceTimes: 26
+delay applied: 218
+Setting limit to 120
+Testing RD12
+targetSeed: 108817822040979
+advanceTimes: 14
+delay applied: 157
+Setting limit to 130
+Testing RD12
+targetSeed: 101422472150503
+advanceTimes: 58
+delay applied: 1164
+Setting limit to 140
+Testing RD12
+targetSeed: 1007541480419
+advanceTimes: 110
+delay applied: 66
+Setting limit to 150
+Testing RD12
+targetSeed: 114772971179122
+advanceTimes: 20
+delay applied: 205
+Setting limit to 160
+Testing RD12
+targetSeed: 30859103975036
+advanceTimes: 10
+delay applied: 737
+Setting limit to 170
+Testing RD12
+targetSeed: 274288059763909
+advanceTimes: 32
+delay applied: 1337
+Setting limit to 180
+Testing RD12
+targetSeed: 255504554783902
+advanceTimes: 102
+delay applied: 842
+Setting limit to 190
+Testing RD12
+targetSeed: 11946452350065
+advanceTimes: 76
+delay applied: 721
+Setting limit to 200
+Testing RD12
+targetSeed: 149635603289502
+advanceTimes: 100
+delay applied: 587
+Setting limit to 210
+Testing RD12
+targetSeed: 205891480648300
+advanceTimes: 80
+delay applied: 114
+Setting limit to 220
+Testing RD12
+targetSeed: 124839463231512
+advanceTimes: 8
+delay applied: 270
+Setting limit to 230
+Testing RD12
+targetSeed: 58337869943831
+advanceTimes: 224
+delay applied: 1021
+Setting limit to 240
+Testing RD12
+targetSeed: 218454054843908
+advanceTimes: 180
+delay applied: 465
+Setting limit to 10
+Testing RD13
+delay applied: 5999
+Setting limit to 20
+Testing RD13
+targetSeed: 66582855737355
+advanceTimes: 4
+delay applied: 1295
+Setting limit to 30
+Testing RD13
+targetSeed: 130218089812646
+advanceTimes: 24
+delay applied: 144
+Setting limit to 40
+Testing RD13
+targetSeed: 58646094552272
+advanceTimes: 30
+delay applied: 1013
+Setting limit to 50
+Testing RD13
+targetSeed: 137840874517509
+advanceTimes: 0
+delay applied: 1543
+Setting limit to 60
+Testing RD13
+targetSeed: 182511366084945
+advanceTimes: 30
+delay applied: 66
+Setting limit to 70
+Testing RD13
+targetSeed: 255504554783902
+advanceTimes: 6
+delay applied: 804
+Setting limit to 80
+Testing RD13
+targetSeed: 269702793603549
+advanceTimes: 52
+delay applied: 2904
+Setting limit to 90
+Testing RD13
+targetSeed: 239390060376627
+advanceTimes: 62
+delay applied: 393
+Setting limit to 100
+Testing RD13
+targetSeed: 211391891915851
+advanceTimes: 38
+delay applied: 243
+Setting limit to 110
+Testing RD13
+targetSeed: 207322324242602
+advanceTimes: 78
+delay applied: 1661
+Setting limit to 120
+Testing RD13
+targetSeed: 68046476380242
+advanceTimes: 2
+delay applied: 959
+Setting limit to 130
+Testing RD13
+targetSeed: 147405401325563
+advanceTimes: 4
+delay applied: 789
+Setting limit to 140
+Testing RD13
+targetSeed: 152304432446428
+advanceTimes: 108
+delay applied: 914
+Setting limit to 150
+Testing RD13
+targetSeed: 130218089812646
+advanceTimes: 60
+delay applied: 109
+Setting limit to 160
+Testing RD13
+targetSeed: 37344206819531
+advanceTimes: 34
+delay applied: 74
+Setting limit to 170
+Testing RD13
+targetSeed: 166580183621498
+advanceTimes: 72
+delay applied: 64
+Setting limit to 180
+Testing RD13
+targetSeed: 260809874810117
+advanceTimes: 46
+delay applied: 473
+Setting limit to 190
+Testing RD13
+targetSeed: 182511366084945
+advanceTimes: 62
+delay applied: 28
+Setting limit to 200
+Testing RD13
+targetSeed: 51270340979351
+advanceTimes: 56
+delay applied: 803
+Setting limit to 210
+Testing RD13
+targetSeed: 76225407130333
+advanceTimes: 136
+delay applied: 159
+Setting limit to 220
+Testing RD13
+targetSeed: 11946452350065
+advanceTimes: 184
+delay applied: 642
+Setting limit to 230
+Testing RD13
+targetSeed: 239390060376627
+advanceTimes: 14
+delay applied: 352
+Setting limit to 240
+Testing RD13
+targetSeed: 205891480648300
+advanceTimes: 130
+delay applied: 35
+Setting limit to 10
+Testing RD14
+delay applied: 5999
+Setting limit to 20
+Testing RD14
+targetSeed: 84241864131658
+advanceTimes: 10
+delay applied: 1302
+Setting limit to 30
+Testing RD14
+targetSeed: 150571586133407
+advanceTimes: 26
+delay applied: 968
+Setting limit to 40
+Testing RD14
+targetSeed: 189513997272380
+advanceTimes: 34
+delay applied: 1172
+Setting limit to 50
+Testing RD14
+targetSeed: 101422472150503
+advanceTimes: 46
+delay applied: 1047
+Setting limit to 60
+Testing RD14
+targetSeed: 119398587534016
+advanceTimes: 20
+delay applied: 2043
+Setting limit to 70
+Testing RD14
+targetSeed: 132038243691143
+advanceTimes: 20
+delay applied: 678
+Setting limit to 80
+Testing RD14
+targetSeed: 132961550709406
+advanceTimes: 72
+delay applied: 127
+Setting limit to 90
+Testing RD14
+targetSeed: 255504554783902
+advanceTimes: 54
+delay applied: 728
+Setting limit to 100
+Testing RD14
+targetSeed: 269702793603549
+advanceTimes: 76
+delay applied: 2828
+Setting limit to 110
+Testing RD14
+targetSeed: 239390060376627
+advanceTimes: 62
+delay applied: 317
+Setting limit to 120
+Testing RD14
+targetSeed: 211391891915851
+advanceTimes: 26
+delay applied: 167
+Setting limit to 130
+Testing RD14
+targetSeed: 207322324242602
+advanceTimes: 42
+delay applied: 1585
+Setting limit to 140
+Testing RD14
+targetSeed: 97009358880292
+advanceTimes: 90
+delay applied: 549
+Setting limit to 150
+Testing RD14
+targetSeed: 229313394593732
+advanceTimes: 132
+delay applied: 151
+Setting limit to 160
+Testing RD14
+targetSeed: 152304432446428
+advanceTimes: 12
+delay applied: 838
+Setting limit to 170
+Testing RD14
+targetSeed: 58672919455918
+advanceTimes: 24
+delay applied: 369
+Setting limit to 180
+Testing RD14
+targetSeed: 77911252198049
+advanceTimes: 64
+delay applied: 667
+Setting limit to 190
+Testing RD14
+targetSeed: 58646094552272
+advanceTimes: 162
+delay applied: 899
+Setting limit to 200
+Testing RD14
+targetSeed: 114772971179122
+advanceTimes: 66
+delay applied: 50
+Setting limit to 210
+Testing RD14
+targetSeed: 260809874810117
+advanceTimes: 190
+delay applied: 394
+Setting limit to 220
+Testing RD14
+targetSeed: 132961550709406
+advanceTimes: 168
+delay applied: 86
+Setting limit to 230
+Testing RD14
+targetSeed: 255504554783902
+advanceTimes: 6
+delay applied: 687
+Setting limit to 240
+Testing RD14
+targetSeed: 76225407130333
+advanceTimes: 196
+delay applied: 80
+Setting limit to 10
+Testing RD15
+delay applied: 5999
+Setting limit to 20
+Testing RD15
+targetSeed: 9079577304855
+advanceTimes: 16
+delay applied: 3039
+Setting limit to 30
+Testing RD15
+targetSeed: 23101306047858
+advanceTimes: 4
+delay applied: 2333
+Setting limit to 40
+Testing RD15
+targetSeed: 178722594489252
+advanceTimes: 22
+delay applied: 3947
+Setting limit to 50
+Testing RD15
+targetSeed: 147405401325563
+advanceTimes: 4
+delay applied: 672
+Setting limit to 60
+Testing RD15
+targetSeed: 43359740332730
+advanceTimes: 50
+delay applied: 1162
+Setting limit to 70
+Testing RD15
+targetSeed: 77651848051669
+advanceTimes: 56
+delay applied: 1175
+Setting limit to 80
+Testing RD15
+targetSeed: 136535099760108
+advanceTimes: 16
+delay applied: 1046
+Setting limit to 90
+Testing RD15
+targetSeed: 132038243691143
+advanceTimes: 56
+delay applied: 602
+Setting limit to 100
+Testing RD15
+targetSeed: 132961550709406
+advanceTimes: 92
+delay applied: 51
+Setting limit to 110
+Testing RD15
+targetSeed: 255504554783902
+advanceTimes: 42
+delay applied: 652
+Setting limit to 120
+Testing RD15
+targetSeed: 11946452350065
+advanceTimes: 88
+delay applied: 531
+Setting limit to 130
+Testing RD15
+targetSeed: 239390060376627
+advanceTimes: 26
+delay applied: 241
+Setting limit to 140
+Testing RD15
+targetSeed: 79838775345856
+advanceTimes: 138
+delay applied: 23
+Setting limit to 150
+Testing RD15
+targetSeed: 58337869943831
+advanceTimes: 140
+delay applied: 834
+Setting limit to 160
+Testing RD15
+targetSeed: 5106683121345
+advanceTimes: 12
+delay applied: 572
+Setting limit to 170
+Testing RD15
+targetSeed: 229313394593732
+advanceTimes: 10
+delay applied: 75
+Setting limit to 180
+Testing RD15
+targetSeed: 147405401325563
+advanceTimes: 172
+delay applied: 634
+Setting limit to 190
+Testing RD15
+targetSeed: 23434301492396
+advanceTimes: 98
+delay applied: 82
+Setting limit to 200
+Testing RD15
+targetSeed: 58672919455918
+advanceTimes: 192
+delay applied: 290
+Setting limit to 210
+Testing RD15
+targetSeed: 128290123514690
+advanceTimes: 48
+delay applied: 405
+Setting limit to 220
+Testing RD15
+targetSeed: 273910297685749
+advanceTimes: 78
+delay applied: 383
+Setting limit to 230
+Testing RD15
+targetSeed: 156355688859676
+advanceTimes: 170
+delay applied: 71
+Setting limit to 240
+Testing RD15
+targetSeed: 30859103975036
+advanceTimes: 70
+delay applied: 503
+Setting limit to 10
+Testing RD16
+targetSeed: 274288059763909
+advanceTimes: 8
+delay applied: 1103
+Setting limit to 20
+Testing RD16
+delay applied: 5999
+Setting limit to 30
+Testing RD16
+targetSeed: 228233872884012
+advanceTimes: 6
+delay applied: 2684
+Setting limit to 40
+Testing RD16
+targetSeed: 194206901876660
+advanceTimes: 16
+delay applied: 853
+Setting limit to 50
+Testing RD16
+targetSeed: 207322324242602
+advanceTimes: 42
+delay applied: 1468
+Setting limit to 60
+Testing RD16
+targetSeed: 68046476380242
+advanceTimes: 26
+delay applied: 766
+Setting limit to 70
+Testing RD16
+targetSeed: 7130785460836
+advanceTimes: 54
+delay applied: 1564
+Setting limit to 80
+Testing RD16
+targetSeed: 191795265432694
+advanceTimes: 40
+delay applied: 807
+Setting limit to 90
+Testing RD16
+targetSeed: 77911252198049
+advanceTimes: 16
+delay applied: 553
+Setting limit to 100
+Testing RD16
+targetSeed: 273910297685749
+advanceTimes: 6
+delay applied: 348
+Setting limit to 110
+Testing RD16
+targetSeed: 132038243691143
+advanceTimes: 56
+delay applied: 526
+Setting limit to 120
+Testing RD16
+targetSeed: 64320241788101
+advanceTimes: 56
+delay applied: 451
+Setting limit to 130
+Testing RD16
+targetSeed: 255504554783902
+advanceTimes: 6
+delay applied: 576
+Setting limit to 140
+Testing RD16
+targetSeed: 11946452350065
+advanceTimes: 28
+delay applied: 455
+Setting limit to 150
+Testing RD16
+targetSeed: 149635603289502
+advanceTimes: 112
+delay applied: 321
+Setting limit to 160
+Testing RD16
+targetSeed: 181641969684652
+advanceTimes: 28
+delay applied: 278
+Setting limit to 170
+Testing RD16
+targetSeed: 124839463231512
+advanceTimes: 120
+delay applied: 4
+Setting limit to 180
+Testing RD16
+targetSeed: 218454054843908
+advanceTimes: 36
+delay applied: 202
+Setting limit to 190
+Testing RD16
+targetSeed: 68046476380242
+advanceTimes: 62
+delay applied: 728
+Setting limit to 200
+Testing RD16
+targetSeed: 242536589162396
+advanceTimes: 78
+delay applied: 558
+Setting limit to 210
+Testing RD16
+targetSeed: 152304432446428
+advanceTimes: 12
+delay applied: 683
+Setting limit to 220
+Testing RD16
+targetSeed: 70322578150924
+advanceTimes: 64
+delay applied: 761
+Setting limit to 230
+Testing RD16
+targetSeed: 101422472150503
+advanceTimes: 118
+delay applied: 854
+Setting limit to 240
+Testing RD16
+targetSeed: 128290123514690
+advanceTimes: 108
+delay applied: 326
+Setting limit to 10
+Testing RD17
+delay applied: 5999
+Setting limit to 20
+Testing RD17
+targetSeed: 30859103975036
+advanceTimes: 10
+delay applied: 427
+Setting limit to 30
+Testing RD17
+targetSeed: 209205760228120
+advanceTimes: 8
+delay applied: 2701
+Setting limit to 40
+Testing RD17
+targetSeed: 11946452350065
+advanceTimes: 4
+delay applied: 414
+Setting limit to 50
+Testing RD17
+targetSeed: 239390060376627
+advanceTimes: 16
+delay applied: 124
+Setting limit to 60
+Testing RD17
+targetSeed: 56523901284992
+advanceTimes: 52
+delay applied: 1799
+Setting limit to 70
+Testing RD17
+targetSeed: 155816755915406
+advanceTimes: 4
+delay applied: 1197
+Setting limit to 80
+Testing RD17
+targetSeed: 68046476380242
+advanceTimes: 74
+delay applied: 690
+Setting limit to 90
+Testing RD17
+targetSeed: 278030387439668
+advanceTimes: 24
+delay applied: 3141
+Setting limit to 100
+Testing RD17
+targetSeed: 191795265432694
+advanceTimes: 52
+delay applied: 731
+Setting limit to 110
+Testing RD17
+targetSeed: 77911252198049
+advanceTimes: 4
+delay applied: 477
+Setting limit to 120
+Testing RD17
+targetSeed: 136535099760108
+advanceTimes: 16
+delay applied: 894
+Setting limit to 130
+Testing RD17
+targetSeed: 132038243691143
+advanceTimes: 8
+delay applied: 450
+Setting limit to 140
+Testing RD17
+targetSeed: 263701217813493
+advanceTimes: 46
+delay applied: 815
+Setting limit to 150
+Testing RD17
+targetSeed: 51270340979351
+advanceTimes: 68
+delay applied: 537
+Setting limit to 160
+Testing RD17
+targetSeed: 76980917105389
+advanceTimes: 94
+delay applied: 591
+Setting limit to 170
+Testing RD17
+targetSeed: 207910024344984
+advanceTimes: 14
+delay applied: 434
+Setting limit to 180
+Testing RD17
+targetSeed: 239390060376627
+advanceTimes: 172
+delay applied: 86
+Setting limit to 190
+Testing RD17
+targetSeed: 63545039274991
+advanceTimes: 184
+delay applied: 52
+Setting limit to 200
+Testing RD17
+targetSeed: 207322324242602
+advanceTimes: 18
+delay applied: 1354
+Setting limit to 210
+Testing RD17
+targetSeed: 218454054843908
+advanceTimes: 180
+delay applied: 123
+Setting limit to 220
+Testing RD17
+targetSeed: 128131500698891
+advanceTimes: 22
+delay applied: 93
+Setting limit to 230
+Testing RD17
+targetSeed: 147405401325563
+advanceTimes: 76
+delay applied: 479
+Setting limit to 240
+Testing RD17
+targetSeed: 152304432446428
+advanceTimes: 72
+delay applied: 604
+Setting limit to 10
+Testing RD18
+targetSeed: 58672919455918
+advanceTimes: 0
+delay applied: 135
+Setting limit to 20
+Testing RD18
+targetSeed: 75980045949590
+advanceTimes: 14
+delay applied: 1337
+Setting limit to 30
+Testing RD18
+targetSeed: 191763423784226
+advanceTimes: 24
+delay applied: 1690
+Setting limit to 40
+Testing RD18
+targetSeed: 263701217813493
+advanceTimes: 10
+delay applied: 774
+Setting limit to 50
+Testing RD18
+targetSeed: 61293432190646
+advanceTimes: 28
+delay applied: 1337
+Setting limit to 60
+Testing RD18
+targetSeed: 196347974324952
+advanceTimes: 48
+delay applied: 3803
+Setting limit to 70
+Testing RD18
+targetSeed: 128535741389863
+advanceTimes: 40
+delay applied: 994
+Setting limit to 80
+Testing RD18
+targetSeed: 51444114203844
+advanceTimes: 16
+delay applied: 19
+Setting limit to 90
+Testing RD18
+targetSeed: 247277451556539
+advanceTimes: 28
+delay applied: 1028
+Setting limit to 100
+Testing RD18
+targetSeed: 68046476380242
+advanceTimes: 86
+delay applied: 614
+Setting limit to 110
+Testing RD18
+targetSeed: 202540138680836
+advanceTimes: 104
+delay applied: 509
+Setting limit to 120
+Testing RD18
+targetSeed: 191795265432694
+advanceTimes: 28
+delay applied: 655
+Setting limit to 130
+Testing RD18
+targetSeed: 101422472150503
+advanceTimes: 106
+delay applied: 743
+Setting limit to 140
+Testing RD18
+targetSeed: 58646094552272
+advanceTimes: 114
+delay applied: 633
+Setting limit to 150
+Testing RD18
+targetSeed: 139666898762693
+advanceTimes: 94
+delay applied: 248
+Setting limit to 160
+Testing RD18
+targetSeed: 30859103975036
+advanceTimes: 70
+delay applied: 316
+Setting limit to 170
+Testing RD18
+targetSeed: 274288059763909
+advanceTimes: 92
+delay applied: 916
+Setting limit to 180
+Testing RD18
+targetSeed: 255504554783902
+advanceTimes: 162
+delay applied: 421
+Setting limit to 190
+Testing RD18
+targetSeed: 11946452350065
+advanceTimes: 136
+delay applied: 300
+Setting limit to 200
+Testing RD18
+targetSeed: 149635603289502
+advanceTimes: 162
+delay applied: 166
+Setting limit to 210
+Testing RD18
+targetSeed: 181641969684652
+advanceTimes: 28
+delay applied: 123
+Setting limit to 220
+Testing RD18
+targetSeed: 79130395125930
+advanceTimes: 90
+delay applied: 562
+Setting limit to 230
+Testing RD18
+targetSeed: 211396552888734
+advanceTimes: 0
+delay applied: 1098
+Setting limit to 240
+Testing RD18
+targetSeed: 97009358880292
+advanceTimes: 42
+delay applied: 239
+Setting limit to 10
+Testing RD19
+delay applied: 5999
+Setting limit to 20
+Testing RD19
+targetSeed: 152304432446428
+advanceTimes: 0
+delay applied: 528
+Setting limit to 30
+Testing RD19
+delay applied: 5999
+Setting limit to 40
+Testing RD19
+targetSeed: 58677810106005
+advanceTimes: 32
+delay applied: 964
+Setting limit to 50
+Testing RD19
+targetSeed: 204707925517618
+advanceTimes: 36
+delay applied: 1716
+Setting limit to 60
+Testing RD19
+targetSeed: 64320241788101
+advanceTimes: 56
+delay applied: 258
+Setting limit to 70
+Testing RD19
+targetSeed: 255504554783902
+advanceTimes: 66
+delay applied: 383
+Setting limit to 80
+Testing RD19
+targetSeed: 48379500950258
+advanceTimes: 28
+delay applied: 2899
+Setting limit to 90
+Testing RD19
+targetSeed: 128535741389863
+advanceTimes: 76
+delay applied: 918
+Setting limit to 100
+Testing RD19
+targetSeed: 79130395125930
+advanceTimes: 18
+delay applied: 527
+Setting limit to 110
+Testing RD19
+targetSeed: 247277451556539
+advanceTimes: 16
+delay applied: 952
+Setting limit to 120
+Testing RD19
+targetSeed: 68046476380242
+advanceTimes: 62
+delay applied: 538
+Setting limit to 130
+Testing RD19
+targetSeed: 147405401325563
+advanceTimes: 76
+delay applied: 368
+Setting limit to 140
+Testing RD19
+targetSeed: 189513997272380
+advanceTimes: 118
+delay applied: 792
+Setting limit to 150
+Testing RD19
+targetSeed: 101422472150503
+advanceTimes: 22
+delay applied: 667
+Setting limit to 160
+Testing RD19
+targetSeed: 128290123514690
+advanceTimes: 98
+delay applied: 139
+Setting limit to 170
+Testing RD19
+targetSeed: 143826941772622
+advanceTimes: 158
+delay applied: 209
+Setting limit to 180
+Testing RD19
+targetSeed: 260809874810117
+advanceTimes: 108
+delay applied: 52
+Setting limit to 190
+Testing RD19
+targetSeed: 64320241788101
+advanceTimes: 92
+delay applied: 220
+Setting limit to 200
+Testing RD19
+targetSeed: 51270340979351
+advanceTimes: 116
+delay applied: 382
+Setting limit to 210
+Testing RD19
+targetSeed: 76980917105389
+advanceTimes: 94
+delay applied: 436
+Setting limit to 220
+Testing RD19
+targetSeed: 97542384817205
+advanceTimes: 8
+delay applied: 697
+Setting limit to 230
+Testing RD19
+targetSeed: 41807169649016
+advanceTimes: 228
+delay applied: 142
+Setting limit to 240
+Testing RD19
+targetSeed: 181641969684652
+advanceTimes: 82
+delay applied: 44
+Setting limit to 10
+Testing RD20
+targetSeed: 58337869943831
+advanceTimes: 8
+delay applied: 524
+Setting limit to 20
+Testing RD20
+targetSeed: 5106683121345
+advanceTimes: 12
+delay applied: 262
+Setting limit to 30
+Testing RD20
+targetSeed: 8395102310133
+advanceTimes: 8
+delay applied: 1484
+Setting limit to 40
+Testing RD20
+targetSeed: 43359740332730
+advanceTimes: 14
+delay applied: 817
+Setting limit to 50
+Testing RD20
+targetSeed: 77651848051669
+advanceTimes: 44
+delay applied: 830
+Setting limit to 60
+Testing RD20
+targetSeed: 136535099760108
+advanceTimes: 28
+delay applied: 701
+Setting limit to 70
+Testing RD20
+targetSeed: 260809874810117
+advanceTimes: 28
+delay applied: 14
+Setting limit to 80
+Testing RD20
+targetSeed: 208371398476357
+advanceTimes: 4
+delay applied: 2074
+Setting limit to 90
+Testing RD20
+targetSeed: 269687016152015
+advanceTimes: 14
+delay applied: 586
+Setting limit to 100
+Testing RD20
+targetSeed: 181369180881805
+advanceTimes: 20
+delay applied: 2790
+Setting limit to 110
+Testing RD20
+targetSeed: 128535741389863
+advanceTimes: 76
+delay applied: 842
+Setting limit to 120
+Testing RD20
+targetSeed: 56523901284992
+advanceTimes: 100
+delay applied: 1571
+Setting limit to 130
+Testing RD20
+targetSeed: 211396552888734
+advanceTimes: 0
+delay applied: 987
+Setting limit to 140
+Testing RD20
+targetSeed: 68046476380242
+advanceTimes: 14
+delay applied: 462
+Setting limit to 150
+Testing RD20
+targetSeed: 242536589162396
+advanceTimes: 78
+delay applied: 292
+Setting limit to 160
+Testing RD20
+targetSeed: 152304432446428
+advanceTimes: 72
+delay applied: 417
+Setting limit to 170
+Testing RD20
+targetSeed: 83416194040959
+advanceTimes: 80
+delay applied: 241
+Setting limit to 180
+Testing RD20
+targetSeed: 77911252198049
+advanceTimes: 124
+delay applied: 246
+Setting limit to 190
+Testing RD20
+targetSeed: 273910297685749
+advanceTimes: 30
+delay applied: 41
+Setting limit to 200
+Testing RD20
+targetSeed: 139666898762693
+advanceTimes: 154
+delay applied: 93
+Setting limit to 210
+Testing RD20
+targetSeed: 30859103975036
+advanceTimes: 82
+delay applied: 161
+Setting limit to 220
+Testing RD20
+targetSeed: 64320241788101
+advanceTimes: 212
+delay applied: 141
+Setting limit to 230
+Testing RD20
+targetSeed: 255504554783902
+advanceTimes: 66
+delay applied: 266
+Setting limit to 240
+Testing RD20
+targetSeed: 76980917105389
+advanceTimes: 154
+delay applied: 357
+Setting limit to 10
+Testing RD21
+targetSeed: 207910024344984
+advanceTimes: 2
+delay applied: 200
+Setting limit to 20
+Testing RD21
+targetSeed: 51496059089737
+advanceTimes: 18
+delay applied: 1906
+Setting limit to 30
+Testing RD21
+targetSeed: 19628246902461
+advanceTimes: 28
+delay applied: 4276
+Setting limit to 40
+Testing RD21
+targetSeed: 75508094794811
+advanceTimes: 12
+delay applied: 2130
+Setting limit to 50
+Testing RD21
+targetSeed: 7130785460836
+advanceTimes: 30
+delay applied: 1219
+Setting limit to 60
+Testing RD21
+targetSeed: 191795265432694
+advanceTimes: 40
+delay applied: 462
+Setting limit to 70
+Testing RD21
+targetSeed: 77911252198049
+advanceTimes: 28
+delay applied: 208
+Setting limit to 80
+Testing RD21
+targetSeed: 273910297685749
+advanceTimes: 54
+delay applied: 3
+Setting limit to 90
+Testing RD21
+targetSeed: 107075867173726
+advanceTimes: 84
+delay applied: 645
+Setting limit to 100
+Testing RD21
+targetSeed: 208371398476357
+advanceTimes: 16
+delay applied: 1998
+Setting limit to 110
+Testing RD21
+targetSeed: 269687016152015
+advanceTimes: 14
+delay applied: 510
+Setting limit to 120
+Testing RD21
+targetSeed: 48379500950258
+advanceTimes: 28
+delay applied: 2747
+Setting limit to 130
+Testing RD21
+targetSeed: 128535741389863
+advanceTimes: 40
+delay applied: 766
+Setting limit to 140
+Testing RD21
+targetSeed: 194206901876660
+advanceTimes: 100
+delay applied: 473
+Setting limit to 150
+Testing RD21
+targetSeed: 207322324242602
+advanceTimes: 30
+delay applied: 1088
+Setting limit to 160
+Testing RD21
+targetSeed: 97009358880292
+advanceTimes: 50
+delay applied: 52
+Setting limit to 170
+Testing RD21
+targetSeed: 150571586133407
+advanceTimes: 14
+delay applied: 436
+Setting limit to 180
+Testing RD21
+targetSeed: 66582855737355
+advanceTimes: 4
+delay applied: 687
+Setting limit to 190
+Testing RD21
+targetSeed: 70322578150924
+advanceTimes: 16
+delay applied: 419
+Setting limit to 200
+Testing RD21
+targetSeed: 101422472150503
+advanceTimes: 94
+delay applied: 512
+Setting limit to 210
+Testing RD21
+targetSeed: 264968791223161
+advanceTimes: 196
+delay applied: 180
+Setting limit to 220
+Testing RD21
+targetSeed: 143826941772622
+advanceTimes: 122
+delay applied: 54
+Setting limit to 230
+Testing RD21
+targetSeed: 132038243691143
+advanceTimes: 80
+delay applied: 140
+Setting limit to 240
+Testing RD21
+targetSeed: 30859103975036
+advanceTimes: 142
+delay applied: 82
+Setting limit to 10
+Testing RD22
+delay applied: 5999
+Setting limit to 20
+Testing RD22
+delay applied: 5999
+Setting limit to 30
+Testing RD22
+targetSeed: 88231440904543
+advanceTimes: 20
+delay applied: 96
+Setting limit to 40
+Testing RD22
+targetSeed: 56523901284992
+advanceTimes: 28
+delay applied: 1454
+Setting limit to 50
+Testing RD22
+targetSeed: 155816755915406
+advanceTimes: 4
+delay applied: 852
+Setting limit to 60
+Testing RD22
+targetSeed: 53535999601309
+advanceTimes: 50
+delay applied: 3901
+Setting limit to 70
+Testing RD22
+targetSeed: 40902223670007
+advanceTimes: 28
+delay applied: 2127
+Setting limit to 80
+Testing RD22
+targetSeed: 70322578150924
+advanceTimes: 40
+delay applied: 381
+Setting limit to 90
+Testing RD22
+targetSeed: 77911252198049
+advanceTimes: 76
+delay applied: 132
+Setting limit to 100
+Testing RD22
+targetSeed: 143826941772622
+advanceTimes: 46
+delay applied: 19
+Setting limit to 110
+Testing RD22
+targetSeed: 107075867173726
+advanceTimes: 96
+delay applied: 569
+Setting limit to 120
+Testing RD22
+targetSeed: 154390575671818
+advanceTimes: 88
+delay applied: 1233
+Setting limit to 130
+Testing RD22
+targetSeed: 255504554783902
+advanceTimes: 78
+delay applied: 155
+Setting limit to 140
+Testing RD22
+targetSeed: 11946452350065
+advanceTimes: 100
+delay applied: 34
+Setting limit to 150
+Testing RD22
+targetSeed: 88231440904543
+advanceTimes: 64
+delay applied: 61
+Setting limit to 160
+Testing RD22
+targetSeed: 194206901876660
+advanceTimes: 4
+delay applied: 397
+Setting limit to 170
+Testing RD22
+targetSeed: 58337869943831
+advanceTimes: 92
+delay applied: 337
+Setting limit to 180
+Testing RD22
+targetSeed: 154747676896734
+advanceTimes: 72
+delay applied: 250
+Setting limit to 190
+Testing RD22
+targetSeed: 68046476380242
+advanceTimes: 122
+delay applied: 307
+Setting limit to 200
+Testing RD22
+targetSeed: 147405401325563
+advanceTimes: 56
+delay applied: 137
+Setting limit to 210
+Testing RD22
+targetSeed: 152304432446428
+advanceTimes: 84
+delay applied: 262
+Setting limit to 220
+Testing RD22
+targetSeed: 83416194040959
+advanceTimes: 36
+delay applied: 86
+Setting limit to 230
+Testing RD22
+targetSeed: 77911252198049
+advanceTimes: 32
+delay applied: 91
+Setting limit to 240
+Testing RD22
+targetSeed: 58646094552272
+advanceTimes: 90
+delay applied: 323
+Setting limit to 10
+Testing RD23
+delay applied: 5999
+Setting limit to 20
+Testing RD23
+delay applied: 5999
+Setting limit to 30
+Testing RD23
+targetSeed: 173670292397666
+advanceTimes: 12
+delay applied: 2378
+Setting limit to 40
+Testing RD23
+targetSeed: 196347974324952
+advanceTimes: 24
+delay applied: 3458
+Setting limit to 50
+Testing RD23
+targetSeed: 128535741389863
+advanceTimes: 40
+delay applied: 649
+Setting limit to 60
+Testing RD23
+targetSeed: 79130395125930
+advanceTimes: 18
+delay applied: 258
+Setting limit to 70
+Testing RD23
+targetSeed: 247277451556539
+advanceTimes: 64
+delay applied: 683
+Setting limit to 80
+Testing RD23
+targetSeed: 126555160946963
+advanceTimes: 34
+delay applied: 1266
+Setting limit to 90
+Testing RD23
+targetSeed: 40902223670007
+advanceTimes: 64
+delay applied: 2051
+Setting limit to 100
+Testing RD23
+targetSeed: 70322578150924
+advanceTimes: 52
+delay applied: 305
+Setting limit to 110
+Testing RD23
+targetSeed: 77911252198049
+advanceTimes: 76
+delay applied: 56
+Setting limit to 120
+Testing RD23
+targetSeed: 202773504603288
+advanceTimes: 36
+delay applied: 389
+Setting limit to 130
+Testing RD23
+targetSeed: 132038243691143
+advanceTimes: 82
+delay applied: 29
+Setting limit to 140
+Testing RD23
+targetSeed: 263701217813493
+advanceTimes: 118
+delay applied: 394
+Setting limit to 150
+Testing RD23
+targetSeed: 51270340979351
+advanceTimes: 140
+delay applied: 116
+Setting limit to 160
+Testing RD23
+targetSeed: 1993918183404
+advanceTimes: 12
+delay applied: 3905
+Setting limit to 170
+Testing RD23
+targetSeed: 207910024344984
+advanceTimes: 90
+delay applied: 13
+Setting limit to 180
+Testing RD23
+targetSeed: 92267494947415
+advanceTimes: 178
+delay applied: 1413
+Setting limit to 190
+Testing RD23
+targetSeed: 79130395125930
+advanceTimes: 54
+delay applied: 220
+Setting limit to 200
+Testing RD23
+targetSeed: 207322324242602
+advanceTimes: 90
+delay applied: 933
+Setting limit to 210
+Testing RD23
+targetSeed: 29734693034400
+advanceTimes: 104
+delay applied: 47
+Setting limit to 220
+Testing RD23
+targetSeed: 5491475304
+advanceTimes: 64
+delay applied: 378
+Setting limit to 230
+Testing RD23
+targetSeed: 147405401325563
+advanceTimes: 148
+delay applied: 58
+Setting limit to 240
+Testing RD23
+targetSeed: 152304432446428
+advanceTimes: 144
+delay applied: 183
+Setting limit to 10
+Testing RD24
+delay applied: 5999
+Setting limit to 20
+Testing RD24
+delay applied: 5999
+Setting limit to 30
+Testing RD24
+targetSeed: 137840874517509
+advanceTimes: 24
+delay applied: 777
+Setting limit to 40
+Testing RD24
+targetSeed: 154390575671818
+advanceTimes: 4
+delay applied: 1116
+Setting limit to 50
+Testing RD24
+targetSeed: 259253016010599
+advanceTimes: 26
+delay applied: 1170
+Setting limit to 60
+Testing RD24
+targetSeed: 181369180881805
+advanceTimes: 20
+delay applied: 2521
+Setting limit to 70
+Testing RD24
+targetSeed: 281109525046934
+advanceTimes: 42
+delay applied: 1850
+Setting limit to 80
+Testing RD24
+targetSeed: 79130395125930
+advanceTimes: 78
+delay applied: 182
+Setting limit to 90
+Testing RD24
+targetSeed: 154747676896734
+advanceTimes: 34
+delay applied: 136
+Setting limit to 100
+Testing RD24
+targetSeed: 126555160946963
+advanceTimes: 58
+delay applied: 1190
+Setting limit to 110
+Testing RD24
+targetSeed: 40902223670007
+advanceTimes: 64
+delay applied: 1975
+Setting limit to 120
+Testing RD24
+targetSeed: 70322578150924
+advanceTimes: 40
+delay applied: 229
+Setting limit to 130
+Testing RD24
+targetSeed: 77651848051669
+advanceTimes: 128
+delay applied: 526
+Setting limit to 140
+Testing RD24
+targetSeed: 136535099760108
+advanceTimes: 40
+delay applied: 397
+Setting limit to 150
+Testing RD24
+targetSeed: 137840874517509
+advanceTimes: 72
+delay applied: 742
+Setting limit to 160
+Testing RD24
+targetSeed: 263701217813493
+advanceTimes: 22
+delay applied: 318
+Setting limit to 170
+Testing RD24
+targetSeed: 51270340979351
+advanceTimes: 24
+delay applied: 40
+Setting limit to 180
+Testing RD24
+targetSeed: 76980917105389
+advanceTimes: 32
+delay applied: 94
+Setting limit to 190
+Testing RD24
+targetSeed: 166902545427976
+advanceTimes: 18
+delay applied: 478
+Setting limit to 200
+Testing RD24
+targetSeed: 42425482535055
+advanceTimes: 138
+delay applied: 312
+Setting limit to 210
+Testing RD24
+targetSeed: 194206901876660
+advanceTimes: 16
+delay applied: 242
+Setting limit to 220
+Testing RD24
+targetSeed: 79130395125930
+advanceTimes: 174
+delay applied: 141
+Setting limit to 230
+Testing RD24
+targetSeed: 247277451556539
+advanceTimes: 64
+delay applied: 566
+Setting limit to 240
+Testing RD24
+targetSeed: 114821975098375
+advanceTimes: 138
+delay applied: 382
+Setting limit to 10
+Testing RD25
+delay applied: 5999
+Setting limit to 20
+Testing RD25
+targetSeed: 216912008585268
+advanceTimes: 0
+delay applied: 3429
+Setting limit to 30
+Testing RD25
+targetSeed: 138857083119664
+advanceTimes: 22
+delay applied: 3399
+Setting limit to 40
+Testing RD25
+targetSeed: 136535099760108
+advanceTimes: 4
+delay applied: 356
+Setting limit to 50
+Testing RD25
+targetSeed: 107075867173726
+advanceTimes: 48
+delay applied: 376
+Setting limit to 60
+Testing RD25
+targetSeed: 208371398476357
+advanceTimes: 16
+delay applied: 1729
+Setting limit to 70
+Testing RD25
+targetSeed: 269687016152015
+advanceTimes: 50
+delay applied: 241
+Setting limit to 80
+Testing RD25
+targetSeed: 166902545427976
+advanceTimes: 30
+delay applied: 440
+Setting limit to 90
+Testing RD25
+targetSeed: 281109525046934
+advanceTimes: 66
+delay applied: 1774
+Setting limit to 100
+Testing RD25
+targetSeed: 79130395125930
+advanceTimes: 90
+delay applied: 106
+Setting limit to 110
+Testing RD25
+targetSeed: 154747676896734
+advanceTimes: 22
+delay applied: 60
+Setting limit to 120
+Testing RD25
+targetSeed: 126555160946963
+advanceTimes: 34
+delay applied: 1114
+Setting limit to 130
+Testing RD25
+targetSeed: 7130785460836
+advanceTimes: 114
+delay applied: 915
+Setting limit to 140
+Testing RD25
+targetSeed: 191795265432694
+advanceTimes: 40
+delay applied: 158
+Setting limit to 150
+Testing RD25
+targetSeed: 101422472150503
+advanceTimes: 106
+delay applied: 246
+Setting limit to 160
+Testing RD25
+targetSeed: 58646094552272
+advanceTimes: 86
+delay applied: 136
+Setting limit to 170
+Testing RD25
+targetSeed: 191763423784226
+advanceTimes: 24
+delay applied: 1158
+Setting limit to 180
+Testing RD25
+targetSeed: 211952146563386
+advanceTimes: 74
+delay applied: 364
+Setting limit to 190
+Testing RD25
+targetSeed: 274288059763909
+advanceTimes: 8
+delay applied: 419
+Setting limit to 200
+Testing RD25
+targetSeed: 211671581801325
+advanceTimes: 150
+delay applied: 601
+Setting limit to 210
+Testing RD25
+targetSeed: 76980917105389
+advanceTimes: 170
+delay applied: 15
+Setting limit to 220
+Testing RD25
+targetSeed: 254231124123
+advanceTimes: 56
+delay applied: 29
+Setting limit to 230
+Testing RD25
+targetSeed: 42425482535055
+advanceTimes: 222
+delay applied: 233
+Setting limit to 240
+Testing RD25
+targetSeed: 194206901876660
+advanceTimes: 76
+delay applied: 163
+Setting limit to 10
+Testing RD26
+targetSeed: 36540427627628
+advanceTimes: 6
+delay applied: 1955
+Setting limit to 20
+Testing RD26
+targetSeed: 93249942047117
+advanceTimes: 8
+delay applied: 5163
+Setting limit to 30
+Testing RD26
+targetSeed: 104809655227437
+advanceTimes: 26
+delay applied: 3077
+Setting limit to 40
+Testing RD26
+targetSeed: 191795265432694
+advanceTimes: 20
+delay applied: 117
+Setting limit to 50
+Testing RD26
+targetSeed: 251106823329543
+advanceTimes: 8
+delay applied: 1428
+Setting limit to 60
+Testing RD26
+targetSeed: 202773504603288
+advanceTimes: 48
+delay applied: 196
+Setting limit to 70
+Testing RD26
+targetSeed: 104217792587076
+advanceTimes: 36
+delay applied: 1194
+Setting limit to 80
+Testing RD26
+targetSeed: 274288059763909
+advanceTimes: 32
+delay applied: 381
+Setting limit to 90
+Testing RD26
+targetSeed: 269687016152015
+advanceTimes: 86
+delay applied: 165
+Setting limit to 100
+Testing RD26
+targetSeed: 97542384817205
+advanceTimes: 2
+delay applied: 241
+Setting limit to 110
+Testing RD26
+targetSeed: 281109525046934
+advanceTimes: 66
+delay applied: 1698
+Setting limit to 120
+Testing RD26
+targetSeed: 79130395125930
+advanceTimes: 66
+delay applied: 30
+Setting limit to 130
+Testing RD26
+targetSeed: 247277451556539
+advanceTimes: 64
+delay applied: 455
+Setting limit to 140
+Testing RD26
+targetSeed: 68046476380242
+advanceTimes: 82
+delay applied: 41
+Setting limit to 150
+Testing RD26
+targetSeed: 28227274435832
+advanceTimes: 118
+delay applied: 213
+Setting limit to 160
+Testing RD26
+targetSeed: 189513997272380
+advanceTimes: 94
+delay applied: 295
+Setting limit to 170
+Testing RD26
+targetSeed: 10817562708742
+advanceTimes: 108
+delay applied: 192
+Setting limit to 180
+Testing RD26
+targetSeed: 2479249710455
+advanceTimes: 50
+delay applied: 250
+Setting limit to 190
+Testing RD26
+targetSeed: 202773504603288
+advanceTimes: 84
+delay applied: 158
+Setting limit to 200
+Testing RD26
+targetSeed: 107075867173726
+advanceTimes: 24
+delay applied: 262
+Setting limit to 210
+Testing RD26
+targetSeed: 263701217813493
+advanceTimes: 22
+delay applied: 163
+Setting limit to 220
+Testing RD26
+targetSeed: 274288059763909
+advanceTimes: 128
+delay applied: 340
+Setting limit to 230
+Testing RD26
+targetSeed: 269687016152015
+advanceTimes: 38
+delay applied: 124
+Setting limit to 240
+Testing RD26
+targetSeed: 33530543302081
+advanceTimes: 228
+delay applied: 811
+Setting limit to 10
+Testing RD27
+targetSeed: 88730227229881
+advanceTimes: 2
+delay applied: 2361
+Setting limit to 20
+Testing RD27
+targetSeed: 194206901876660
+advanceTimes: 10
+delay applied: 87
+Setting limit to 30
+Testing RD27
+targetSeed: 281370598205492
+advanceTimes: 8
+delay applied: 4624
+Setting limit to 40
+Testing RD27
+targetSeed: 53535999601309
+advanceTimes: 14
+delay applied: 3556
+Setting limit to 50
+Testing RD27
+targetSeed: 40902223670007
+advanceTimes: 16
+delay applied: 1782
+Setting limit to 60
+Testing RD27
+targetSeed: 70322578150924
+advanceTimes: 44
+delay applied: 36
+Setting limit to 70
+Testing RD27
+targetSeed: 83600307639542
+advanceTimes: 6
+delay applied: 775
+Setting limit to 80
+Testing RD27
+targetSeed: 7455890054719
+advanceTimes: 62
+delay applied: 1021
+Setting limit to 90
+Testing RD27
+targetSeed: 211952146563386
+advanceTimes: 26
+delay applied: 250
+Setting limit to 100
+Testing RD27
+targetSeed: 274288059763909
+advanceTimes: 44
+delay applied: 305
+Setting limit to 110
+Testing RD27
+targetSeed: 269687016152015
+advanceTimes: 80
+delay applied: 89
+Setting limit to 120
+Testing RD27
+targetSeed: 166902545427976
+advanceTimes: 30
+delay applied: 288
+Setting limit to 130
+Testing RD27
+targetSeed: 128535741389863
+advanceTimes: 112
+delay applied: 345
+Setting limit to 140
+Testing RD27
+targetSeed: 56523901284992
+advanceTimes: 112
+delay applied: 1074
+Setting limit to 150
+Testing RD27
+targetSeed: 211396552888734
+advanceTimes: 0
+delay applied: 490
+Setting limit to 160
+Testing RD27
+targetSeed: 114821975098375
+advanceTimes: 126
+delay applied: 195
+Setting limit to 170
+Testing RD27
+targetSeed: 150571586133407
+advanceTimes: 86
+delay applied: 15
+Setting limit to 180
+Testing RD27
+targetSeed: 66582855737355
+advanceTimes: 64
+delay applied: 266
+Setting limit to 190
+Testing RD27
+targetSeed: 191795265432694
+advanceTimes: 150
+delay applied: 3
+Setting limit to 200
+Testing RD27
+targetSeed: 101422472150503
+advanceTimes: 158
+delay applied: 91
+Setting limit to 210
+Testing RD27
+targetSeed: 2479249710455
+advanceTimes: 194
+delay applied: 171
+Setting limit to 220
+Testing RD27
+targetSeed: 202773504603288
+advanceTimes: 196
+delay applied: 79
+Setting limit to 230
+Testing RD27
+targetSeed: 107075867173726
+advanceTimes: 108
+delay applied: 183
+Setting limit to 240
+Testing RD27
+targetSeed: 263701217813493
+advanceTimes: 70
+delay applied: 84
+Setting limit to 10
+Testing RD28
+targetSeed: 237497118794841
+advanceTimes: 4
+delay applied: 2828
+Setting limit to 20
+Testing RD28
+targetSeed: 1993918183404
+advanceTimes: 12
+delay applied: 3595
+Setting limit to 30
+Testing RD28
+delay applied: 5999
+Setting limit to 40
+Testing RD28
+targetSeed: 131815242525999
+advanceTimes: 4
+delay applied: 4278
+Setting limit to 50
+Testing RD28
+targetSeed: 109384868278109
+advanceTimes: 12
+delay applied: 2736
+Setting limit to 60
+Testing RD28
+targetSeed: 126555160946963
+advanceTimes: 46
+delay applied: 921
+Setting limit to 70
+Testing RD28
+targetSeed: 84741531672083
+advanceTimes: 26
+delay applied: 3638
+Setting limit to 80
+Testing RD28
+targetSeed: 53911239701690
+advanceTimes: 58
+delay applied: 1245
+Setting limit to 90
+Testing RD28
+targetSeed: 83600307639542
+advanceTimes: 30
+delay applied: 699
+Setting limit to 100
+Testing RD28
+targetSeed: 7455890054719
+advanceTimes: 74
+delay applied: 945
+Setting limit to 110
+Testing RD28
+targetSeed: 211952146563386
+advanceTimes: 26
+delay applied: 174
+Setting limit to 120
+Testing RD28
+targetSeed: 274288059763909
+advanceTimes: 20
+delay applied: 229
+Setting limit to 130
+Testing RD28
+targetSeed: 269687016152015
+advanceTimes: 36
+delay applied: 13
+Setting limit to 140
+Testing RD28
+targetSeed: 269702793603549
+advanceTimes: 124
+delay applied: 1834
+Setting limit to 150
+Testing RD28
+targetSeed: 42425482535055
+advanceTimes: 130
+delay applied: 46
+Setting limit to 160
+Testing RD28
+targetSeed: 13381220320724
+advanceTimes: 78
+delay applied: 759
+Setting limit to 170
+Testing RD28
+targetSeed: 116785887422419
+advanceTimes: 164
+delay applied: 467
+Setting limit to 180
+Testing RD28
+targetSeed: 84241864131658
+advanceTimes: 58
+delay applied: 273
+Setting limit to 190
+Testing RD28
+targetSeed: 5491475304
+advanceTimes: 4
+delay applied: 36
+Setting limit to 200
+Testing RD28
+targetSeed: 28227274435832
+advanceTimes: 172
+delay applied: 58
+Setting limit to 210
+Testing RD28
+targetSeed: 189513997272380
+advanceTimes: 94
+delay applied: 140
+Setting limit to 220
+Testing RD28
+targetSeed: 10817562708742
+advanceTimes: 52
+delay applied: 37
+Setting limit to 230
+Testing RD28
+targetSeed: 77651848051669
+advanceTimes: 188
+delay applied: 216
+Setting limit to 240
+Testing RD28
+targetSeed: 230643084828442
+advanceTimes: 222
+delay applied: 119
+Setting limit to 10
+Testing RD29
+delay applied: 5999
+Setting limit to 20
+Testing RD29
+targetSeed: 263701217813493
+advanceTimes: 8
+delay applied: 8
+Setting limit to 30
+Testing RD29
+targetSeed: 215415291102880
+advanceTimes: 0
+delay applied: 950
+Setting limit to 40
+Testing RD29
+targetSeed: 48379500950258
+advanceTimes: 4
+delay applied: 2209
+Setting limit to 50
+Testing RD29
+targetSeed: 281109525046934
+advanceTimes: 18
+delay applied: 1505
+Setting limit to 60
+Testing RD29
+targetSeed: 83013509462483
+advanceTimes: 32
+delay applied: 12
+Setting limit to 70
+Testing RD29
+targetSeed: 59388179396105
+advanceTimes: 30
+delay applied: 554
+Setting limit to 80
+Testing RD29
+targetSeed: 83679788555928
+advanceTimes: 4
+delay applied: 1137
+Setting limit to 90
+Testing RD29
+targetSeed: 66582855737355
+advanceTimes: 16
+delay applied: 152
+Setting limit to 100
+Testing RD29
+targetSeed: 53911239701690
+advanceTimes: 82
+delay applied: 1169
+Setting limit to 110
+Testing RD29
+targetSeed: 83600307639542
+advanceTimes: 30
+delay applied: 623
+Setting limit to 120
+Testing RD29
+targetSeed: 7455890054719
+advanceTimes: 50
+delay applied: 869
+Setting limit to 130
+Testing RD29
+targetSeed: 107075867173726
+advanceTimes: 114
+delay applied: 72
+Setting limit to 140
+Testing RD29
+targetSeed: 154390575671818
+advanceTimes: 88
+delay applied: 736
+Setting limit to 150
+Testing RD29
+targetSeed: 61293432190646
+advanceTimes: 88
+delay applied: 536
+Setting limit to 160
+Testing RD29
+targetSeed: 269702793603549
+advanceTimes: 28
+delay applied: 1758
+Setting limit to 170
+Testing RD29
+targetSeed: 68906630341814
+advanceTimes: 148
+delay applied: 290
+Setting limit to 180
+Testing RD29
+targetSeed: 51496059089737
+advanceTimes: 18
+delay applied: 1298
+Setting limit to 190
+Testing RD29
+targetSeed: 116785887422419
+advanceTimes: 8
+delay applied: 391
+Setting limit to 200
+Testing RD29
+targetSeed: 247277451556539
+advanceTimes: 28
+delay applied: 224
+Setting limit to 210
+Testing RD29
+targetSeed: 114821975098375
+advanceTimes: 134
+delay applied: 40
+Setting limit to 220
+Testing RD29
+targetSeed: 48552808004756
+advanceTimes: 44
+delay applied: 484
+Setting limit to 230
+Testing RD29
+targetSeed: 7130785460836
+advanceTimes: 174
+delay applied: 605
+Setting limit to 240
+Testing RD29
+targetSeed: 189513997272380
+advanceTimes: 154
+delay applied: 61
+Setting limit to 10
+Testing RD30
+delay applied: 5999
+Setting limit to 20
+Testing RD30
+targetSeed: 272599095141961
+advanceTimes: 18
+delay applied: 4406
+Setting limit to 30
+Testing RD30
+targetSeed: 207621397771410
+advanceTimes: 8
+delay applied: 758
+Setting limit to 40
+Testing RD30
+targetSeed: 268988150683098
+advanceTimes: 36
+delay applied: 1760
+Setting limit to 50
+Testing RD30
+targetSeed: 280903041602758
+advanceTimes: 26
+delay applied: 118
+Setting limit to 60
+Testing RD30
+targetSeed: 166902545427976
+advanceTimes: 30
+delay applied: 95
+Setting limit to 70
+Testing RD30
+targetSeed: 70613233848537
+advanceTimes: 56
+delay applied: 3708
+Setting limit to 80
+Testing RD30
+targetSeed: 116785887422419
+advanceTimes: 32
+delay applied: 353
+Setting limit to 90
+Testing RD30
+targetSeed: 84241864131658
+advanceTimes: 10
+delay applied: 159
+Setting limit to 100
+Testing RD30
+targetSeed: 83679788555928
+advanceTimes: 28
+delay applied: 1061
+Setting limit to 110
+Testing RD30
+targetSeed: 66582855737355
+advanceTimes: 16
+delay applied: 76
+Setting limit to 120
+Testing RD30
+targetSeed: 167960242481577
+advanceTimes: 90
+delay applied: 941
+Setting limit to 130
+Testing RD30
+targetSeed: 50561828206848
+advanceTimes: 54
+delay applied: 643
+Setting limit to 140
+Testing RD30
+targetSeed: 7455890054719
+advanceTimes: 2
+delay applied: 793
+Setting limit to 150
+Testing RD30
+targetSeed: 137840874517509
+advanceTimes: 132
+delay applied: 321
+Setting limit to 160
+Testing RD30
+targetSeed: 253443724201102
+advanceTimes: 62
+delay applied: 73
+Setting limit to 170
+Testing RD30
+targetSeed: 211671581801325
+advanceTimes: 42
+delay applied: 259
+Setting limit to 180
+Testing RD30
+targetSeed: 245346773118032
+advanceTimes: 132
+delay applied: 25
+Setting limit to 190
+Testing RD30
+targetSeed: 166902545427976
+advanceTimes: 78
+delay applied: 57
+Setting limit to 200
+Testing RD30
+targetSeed: 128535741389863
+advanceTimes: 88
+delay applied: 114
+Setting limit to 210
+Testing RD30
+targetSeed: 13381220320724
+advanceTimes: 90
+delay applied: 604
+Setting limit to 220
+Testing RD30
+targetSeed: 116785887422419
+advanceTimes: 128
+delay applied: 312
+Setting limit to 230
+Testing RD30
+targetSeed: 247277451556539
+advanceTimes: 124
+delay applied: 145
+Setting limit to 240
+Testing RD30
+targetSeed: 110352564571541
+advanceTimes: 222
+delay applied: 644
+Setting limit to 10
+Testing RD31
+delay applied: 5999
+Setting limit to 20
+Testing RD31
+targetSeed: 43359740332730
+advanceTimes: 18
+delay applied: 51
+Setting limit to 30
+Testing RD31
+delay applied: 5999
+Setting limit to 40
+Testing RD31
+targetSeed: 238710109442628
+advanceTimes: 8
+delay applied: 1001
+Setting limit to 50
+Testing RD31
+targetSeed: 104217792587076
+advanceTimes: 24
+delay applied: 849
+Setting limit to 60
+Testing RD31
+targetSeed: 274288059763909
+advanceTimes: 32
+delay applied: 36
+Setting limit to 70
+Testing RD31
+targetSeed: 33530543302081
+advanceTimes: 2
+delay applied: 510
+Setting limit to 80
+Testing RD31
+targetSeed: 68906630341814
+advanceTimes: 12
+delay applied: 176
+Setting limit to 90
+Testing RD31
+targetSeed: 9079577304855
+advanceTimes: 28
+delay applied: 1896
+Setting limit to 100
+Testing RD31
+targetSeed: 116785887422419
+advanceTimes: 48
+delay applied: 277
+Setting limit to 110
+Testing RD31
+targetSeed: 84241864131658
+advanceTimes: 12
+delay applied: 83
+Setting limit to 120
+Testing RD31
+targetSeed: 126555160946963
+advanceTimes: 94
+delay applied: 693
+Setting limit to 130
+Testing RD31
+targetSeed: 40902223670007
+advanceTimes: 76
+delay applied: 1478
+Setting limit to 140
+Testing RD31
+targetSeed: 32801656622685
+advanceTimes: 64
+delay applied: 87
+Setting limit to 150
+Testing RD31
+targetSeed: 77651848051669
+advanceTimes: 108
+delay applied: 29
+Setting limit to 160
+Testing RD31
+targetSeed: 58677810106005
+advanceTimes: 104
+delay applied: 87
+Setting limit to 170
+Testing RD31
+targetSeed: 137840874517509
+advanceTimes: 4
+delay applied: 245
+Setting limit to 180
+Testing RD31
+targetSeed: 220428988757070
+advanceTimes: 178
+delay applied: 1197
+Setting limit to 190
+Testing RD31
+targetSeed: 154390575671818
+advanceTimes: 184
+delay applied: 581
+Setting limit to 200
+Testing RD31
+targetSeed: 280903041602758
+advanceTimes: 14
+delay applied: 4
+Setting limit to 210
+Testing RD31
+targetSeed: 269702793603549
+advanceTimes: 28
+delay applied: 1603
+Setting limit to 220
+Testing RD31
+targetSeed: 68906630341814
+advanceTimes: 108
+delay applied: 135
+Setting limit to 230
+Testing RD31
+targetSeed: 128535741389863
+advanceTimes: 172
+delay applied: 35
+Setting limit to 240
+Testing RD31
+targetSeed: 13381220320724
+advanceTimes: 150
+delay applied: 525
+Setting limit to 10
+Testing RD32
+targetSeed: 19628246902461
+advanceTimes: 4
+delay applied: 3510
+Setting limit to 20
+Testing RD32
+targetSeed: 75508094794811
+advanceTimes: 12
+delay applied: 1364
+Setting limit to 30
+Testing RD32
+targetSeed: 213964420004144
+advanceTimes: 0
+delay applied: 5579
+Setting limit to 40
+Testing RD32
+targetSeed: 32801656622685
+advanceTimes: 34
+delay applied: 46
+Setting limit to 50
+Testing RD32
+targetSeed: 50561828206848
+advanceTimes: 42
+delay applied: 526
+Setting limit to 60
+Testing RD32
+targetSeed: 50894323540608
+advanceTimes: 26
+delay applied: 1197
+Setting limit to 70
+Testing RD32
+targetSeed: 6657480732379
+advanceTimes: 4
+delay applied: 2441
+Setting limit to 80
+Testing RD32
+targetSeed: 170959771375218
+advanceTimes: 24
+delay applied: 2755
+Setting limit to 90
+Testing RD32
+targetSeed: 33530543302081
+advanceTimes: 36
+delay applied: 434
+Setting limit to 100
+Testing RD32
+targetSeed: 68906630341814
+advanceTimes: 24
+delay applied: 100
+Setting limit to 110
+Testing RD32
+targetSeed: 9079577304855
+advanceTimes: 16
+delay applied: 1820
+Setting limit to 120
+Testing RD32
+targetSeed: 116785887422419
+advanceTimes: 20
+delay applied: 201
+Setting limit to 130
+Testing RD32
+targetSeed: 247277451556539
+advanceTimes: 118
+delay applied: 34
+Setting limit to 140
+Testing RD32
+targetSeed: 126555160946963
+advanceTimes: 22
+delay applied: 617
+Setting limit to 150
+Testing RD32
+targetSeed: 7130785460836
+advanceTimes: 90
+delay applied: 418
+Setting limit to 160
+Testing RD32
+targetSeed: 196752055837942
+advanceTimes: 62
+delay applied: 418
+Setting limit to 170
+Testing RD32
+targetSeed: 105337124994647
+advanceTimes: 36
+delay applied: 870
+Setting limit to 180
+Testing RD32
+targetSeed: 252365794179218
+advanceTimes: 8
+delay applied: 17
+Setting limit to 190
+Testing RD32
+targetSeed: 7455890054719
+advanceTimes: 86
+delay applied: 638
+Setting limit to 200
+Testing RD32
+targetSeed: 137840874517509
+advanceTimes: 180
+delay applied: 166
+Setting limit to 210
+Testing RD32
+targetSeed: 133184809183255
+advanceTimes: 56
+delay applied: 1011
+Setting limit to 220
+Testing RD32
+targetSeed: 209205760228120
+advanceTimes: 8
+delay applied: 1593
+Setting limit to 230
+Testing RD32
+targetSeed: 91433376912603
+advanceTimes: 228
+delay applied: 380
+Setting limit to 240
+Testing RD32
+targetSeed: 269702793603549
+advanceTimes: 76
+delay applied: 1524
