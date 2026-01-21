@@ -6,10 +6,13 @@ import com.seedfinding.latticg.util.Rand;
 public class Simulation {
 
 	public static int advanceTimes;
+	public static int gametickDelay;
 	public static long targetSeed;
+	
+	public static final int limit = 100;
+	
 	private static final int RD = Settings.renderDistance;
-    private static final int playersSize = Settings.numPlayers;
-    // square twice the render distance
+    private static final int playersSize = Settings.numPlayers; // square twice the render distance
     private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
     private static final String version = Settings.gameVersion;
     private static final String machine = Settings.design;
@@ -17,89 +20,106 @@ public class Simulation {
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
+    	
         for (int hopper = 0; hopper < 16; hopper++) {
             random.nextInt(16);
         }
         
         // Then we simulate the rest of the gametick.
+        
         //getConnectionSim(random); Does nothing.
         playerManagerSim(random);
         //saveWorlds(random); Does nothing either.
         
-        int delayGameticks = 0;
+        // Now we find the desired seed.
         
-        Rand helperNarrowing = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
+        simulateGametick(random, inputGameticks);
         
-        do { // This loop decreases the size of advanceTimes by implementing a delay the user needs to configure.
+        Rand randAlgorithm = Rand.copyOf(random); // We save the seed for the algorithm.
+        
+        boolean found = findTarget(random, pillar);
+        
+        // If the seed is too far away from the one we would have after accounting for the gametick interval, we can add delay to it. We use the following algorithm.
+        
+        int delay = 0;
+        
+        do {
+
+        	simulateGametick(randAlgorithm, 1);
+        	
+        	Rand helperAlgorithm = Rand.copyOf(randAlgorithm);
+        	
+        	found = findTarget(randAlgorithm, pillar);
+        	
+        	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
+        	
+            gametickDelay = delay;
+
+    		delay++;
+        	System.out.println("Delay: " + delay);
+        	
+        } while (delay < 6000 - inputGameticks & !found);
+
+    }
+    
+    private static boolean findTarget(Rand random, pillarData pillar) {
+
+        simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
+        
+        Rand helperTargeting = Rand.copyOf(random);
+        long target = 0L;
+        
+        for (int advance = 0; advance < limit; advance++) { // This loop tests every seed after the one provided and finds the first one than would generate the pillar in the desired configuration.
             
-            random.setInternalSeed(helperNarrowing.getSeed());
+            random.setInternalSeed(helperTargeting.getSeed());
+            target = random.getSeed();
             
-            // Now, for every gametick in between the readings and the pillar generation, we account for the calls the game makes.
-            for (int gametick = 0; gametick < inputGameticks + delayGameticks; gametick++) {
+            simulatePopulation(random); // Simulates ore generation.
+            
+            if (random.nextInt(5) == 0  // Pillar generates.
+                && random.nextInt(16) == pillar.x() // Pillar x coordinate coincides.
+                && random.nextInt(16) == pillar.z() // Pillar z coordinate coincides.
+                && random.nextInt(32) == pillar.height()) { // Pillar height coincides.
                 
-                // Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
-                tickWeatherSim(random);
-                //biomeSourceSim(random);
-                //wakeSleepingPlayersSim(random);
-                //timeOfDaySim(random);
-                mobSpawningSim(random);
-                //chunkSourceSim(random);
-                //calculateAmbientDarknessSim(random);
-                doScheduledTicksSim(random);
-                tickChunksSim(random);
-                //chunkMapSim(random);
-                villagesSim(random);
-                villageSiegeSim(random);
-                //portalForcerSim(random);
-                doBlockEventsSim(random);
-                tickablesSim(random);
-                tickEntitiesSim(random); // and block entities.
-                //getConnectionSim(random);
-                playerManagerSim(random);
-                //saveWorlds(random);
-            }
-            
-            simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
-            
-            boolean success = false;
-            int advance = 0;
-            
-            Rand helperTargeting = Rand.ofInternalSeed(Cracker.lcg, random.getSeed());
-            long target = 0L;
-            
-            while (!success) {
-                
-                random.setInternalSeed(helperTargeting.getSeed());
-                target = random.getSeed();
-                
-                simulatePopulation(random);
-                
-                if (random.nextInt(5) == 0
-                    && random.nextInt(16) == pillar.x()
-                    && random.nextInt(16) == pillar.z()
-                    && random.nextInt(32) == pillar.height()) {
-                    
-                    if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) {
-                        success = true;
-                    }
+                if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) { // Either pillar width isn't considered or it coincides.
+                    advanceTimes = advance;
+                    targetSeed = target;
+                    System.out.println("targetSeed: " + target);
+                    return true;
                 }
-                advance++;
-                helperTargeting.advance(1);
             }
+            advance++;
+            helperTargeting.advance(1);
+        }
+        return false;
+    }
+    
+    private static void simulateGametick(Rand random, int gametickInterval) {
+    	
+        for (int gametick = 0; gametick < gametickInterval; gametick++) {
             
-            advanceTimes = advance;
-            long THE_SEED = target ^ 0x5DEECE66DL;
-            System.out.println("target internal is: " + target);
-            System.out.println("target scrambled is: " + THE_SEED + "L");
-            targetSeed = target;
-            
-            // Algorithm for fast convergence.
-            int gametickAdvances = loadedChunks*6; // Number of advances per gametick TODO
-            
-            delayGameticks += advanceTimes/gametickAdvances + 1;
-            System.out.println(delayGameticks);
-            
-        } while (advanceTimes > loadedChunks*6 & delayGameticks + inputGameticks < 6000);
+            // Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
+        	
+            tickWeatherSim(random);
+            //biomeSourceSim(random);
+            //wakeSleepingPlayersSim(random);
+            //timeOfDaySim(random);
+            mobSpawningSim(random);
+            //chunkSourceSim(random);
+            //calculateAmbientDarknessSim(random);
+            doScheduledTicksSim(random);
+            tickChunksSim(random);
+            //chunkMapSim(random);
+            villagesSim(random);
+            villageSiegeSim(random);
+            //portalForcerSim(random);
+            doBlockEventsSim(random);
+            tickablesSim(random);
+            tickEntitiesSim(random); // and block entities.
+            //getConnectionSim(random);
+            playerManagerSim(random);
+            //saveWorlds(random);
+        }
     }
 
     
