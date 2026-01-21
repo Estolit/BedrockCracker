@@ -11,8 +11,8 @@ flowchart TB
     
     subgraph step1 [Step 1: Installation]
         direction LR
-        download["`Download the program from the <a href='https://github.com/username/repository/releases'>releases</a>`"]
-        clone["`Clone the <a href='https://github.com/username/repository'>repository</a> from GitHub`"]
+        download["`Download the program from the <a href='https://github.com/Estolit/BedrockCracker/releases'>releases</a>`"]
+        clone["`Clone the <a href='https://github.com/Estolit/BedrockCracker'>repository</a> from GitHub`"]
         --> buildProgram["`Build the program`"]
         buildProgram & download
         -->
