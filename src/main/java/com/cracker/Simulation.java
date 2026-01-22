@@ -136,38 +136,39 @@ public class Simulation {
     }
     
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
-    	for (int i = 0; i < loadedChunks ; i++) {
 
-	        //super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
+    	//super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
 	
-	    	/* Ticking chunks are defined by players and their view distance.
-	        for (n4 = 0; n4 < this.players.size(); ++n4) {
-	            n = this.getChunkViewDistance();
-	            for (int i = -n; i <= n; ++i) {
-	                for (int j = -n; j <= n; ++j) {
-	                    this.tickingChunks.add(new ChunkPos(i + n3, j + n2));
-	                }
+	    /* Ticking chunks are defined by players and their view distance.
+	    for (n4 = 0; n4 < this.players.size(); ++n4) {
+	        n = this.getChunkViewDistance();
+	        for (int i = -n; i <= n; ++i) {
+	            for (int j = -n; j <= n; ++j) {
+	                this.tickingChunks.add(new ChunkPos(i + n3, j + n2));
 	            }
 	        }
-	        */
-	       // the loadedChunks variable is the same as the function above, just multiply by the number of players.
+	    }
+	    */
+	    // the loadedChunks variable is the same as the function above, just multiply by the number of players.
 	        
 	                
-	    	/*
-	        if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
-	            --this.ambientSoundCooldown;
-	        }
-	        */
+	    /*
+	    if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
+	        --this.ambientSoundCooldown;
+	    }
+	    */
 	    	
-	        //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
-	        //if (!this.players.isEmpty()) {
-	            random.nextInt(playersSize);
+	    //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
+	    //if (!this.players.isEmpty()) {
+	        random.nextInt(playersSize);
 	
-	            random.nextInt(11);
-	            random.nextInt(11);
-	            random.nextInt(11);
-	            //this.checkLight(n3, n2, n);
-	        //}
+	        random.nextInt(11);
+	        random.nextInt(11);
+	        random.nextInt(11);
+	        //this.checkLight(n3, n2, n);
+	    //}
+	            
+	    for (int i = 0; i < loadedChunks ; i++) {
 	
 	    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
 	        
