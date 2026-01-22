@@ -1,10 +1,7 @@
 package com.cracker;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.concurrent.ThreadLocalRandom;
+import java.io.*;
+import java.util.concurrent.*;
 
 import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.util.LCG;
@@ -12,58 +9,67 @@ import com.seedfinding.latticg.util.Rand;
 
 public class LimitTest {
 
-    public static void main(String[] args) {
-    	
+    public static void main(String[] args) throws InterruptedException {
+
         File outputFolder = new File("delayData");
         if (!outputFolder.exists()) outputFolder.mkdir();
 
+        int threads = Runtime.getRuntime().availableProcessors();
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+
         for (int renderDistance = 2; renderDistance <= 32; renderDistance++) {
-            runTestForRenderDistance(renderDistance, outputFolder);
+            for (boolean pillarFlag : new boolean[]{false, true}) {
+
+                final int rd = renderDistance;
+                final boolean pf = pillarFlag;
+
+                executor.submit(() -> runTest(rd, pf, outputFolder));
+            }
         }
+
+        executor.shutdown();
+        executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+
+        System.out.println("All simulations finished.");
     }
 
-    private static void runTestForRenderDistance(int renderDistance, File outputFolder) {
+    private static void runTest(int renderDistance, boolean widthFlag, File outputFolder) {
 
         LCG lcg = LCG.JAVA;
-
         int inputGameticks = 1;
 
-        for (boolean pillarFlag : new boolean[]{false, true}) { // Run twice: forceWidth true and false.
+        pillarData pillar = new pillarData(1, 1, 6, 2, widthFlag);
 
-            pillarData pillar = new Cracker.pillarData(1, 1, 6, 2, pillarFlag);
+        String fileName = "render_distance_" + renderDistance
+                + "_pillar_" + widthFlag + ".csv";
 
-            String fileName = "render_distance_" + renderDistance // Write the .csv into the repo.
-                    + "_pillar_" + pillarFlag + ".csv";
-            
-            File csvFile = new File(outputFolder, fileName);
+        File csvFile = new File(outputFolder, fileName);
 
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
 
-                writer.write("limit,delay");
+            writer.write("limit,delay");
+            writer.newLine();
+
+            for (int limit = 1; limit <= 1000; limit++) {
+
+                long seed = ThreadLocalRandom.current().nextLong(1L << 48);
+                Rand random = Rand.ofInternalSeed(lcg, seed);
+
+                Simulation.simulate(random, inputGameticks, pillar);
+                double delay = Simulation.gametickDelay;
+
+                writer.write(limit + "," + delay);
                 writer.newLine();
-
-                for (int limit = 1; limit <= 1000; limit++) {
-
-                	long seed = ThreadLocalRandom.current().nextLong(1L << 48);
-
-                    Rand random = Rand.ofInternalSeed(lcg, seed);
-
-                    Simulation.simulate(random, inputGameticks, pillar);
-
-                    double delay = Simulation.gametickDelay;
-
-                    writer.write(limit + "," + delay); // Write the pair of values inside the .csv
-                    writer.newLine();
-                }
-
-                System.out.println(
-                        "Finished render distance " + renderDistance +
-                        " | pillarFlag=" + pillarFlag
-                );
-
-            } catch (IOException e) {
-                e.printStackTrace();
             }
+
+            System.out.println(
+                    "Finished RD=" + renderDistance +
+                    " | pillar=" + widthFlag +
+                    " | thread=" + Thread.currentThread().getName()
+            );
+
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
