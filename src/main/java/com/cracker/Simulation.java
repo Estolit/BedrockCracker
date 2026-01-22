@@ -9,7 +9,7 @@ public class Simulation {
 	public static int gametickDelay;
 	public static long targetSeed;
 	
-	public static int limit = 100;
+	public static final int limit = 100;
 	
 	private static final int RD = Settings.renderDistance;
     private static final int playersSize = Settings.numPlayers; // square twice the render distance
@@ -56,11 +56,10 @@ public class Simulation {
             gametickDelay = delay;
 
     		delay++;
-        	// System.out.println("Delay: " + delay);
+        	System.out.println("Delay: " + delay);
         	
         } while (delay < 6000 - inputGameticks & !found);
-        System.out.println("delay applied: " + delay);
-        
+
     }
     
     private static boolean findTarget(Rand random, pillarData pillar) {
@@ -86,7 +85,6 @@ public class Simulation {
                     advanceTimes = advance;
                     targetSeed = target;
                     System.out.println("targetSeed: " + target);
-                    System.out.println("advanceTimes: " + advanceTimes);
                     return true;
                 }
             }
