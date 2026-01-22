@@ -1,6 +1,7 @@
 package com.cracker;
 
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.concurrent.ThreadLocalRandom;
@@ -12,13 +13,16 @@ import com.seedfinding.latticg.util.Rand;
 public class LimitTest {
 
     public static void main(String[] args) {
+    	
+        File outputFolder = new File("delayData");
+        if (!outputFolder.exists()) outputFolder.mkdir();
 
         for (int renderDistance = 2; renderDistance <= 32; renderDistance++) {
-            runTestForRenderDistance(renderDistance);
+            runTestForRenderDistance(renderDistance, outputFolder);
         }
     }
 
-    private static void runTestForRenderDistance(int renderDistance) {
+    private static void runTestForRenderDistance(int renderDistance, File outputFolder) {
 
         LCG lcg = LCG.JAVA;
 
@@ -30,8 +34,10 @@ public class LimitTest {
 
             String fileName = "render_distance_" + renderDistance // Write the .csv into the repo.
                     + "_pillar_" + pillarFlag + ".csv";
+            
+            File csvFile = new File(outputFolder, fileName);
 
-            try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
 
                 writer.write("limit,delay");
                 writer.newLine();
