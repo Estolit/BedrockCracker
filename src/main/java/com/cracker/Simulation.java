@@ -9,13 +9,13 @@ public class Simulation {
 	public static int gametickDelay;
 	public static long targetSeed;
 	
-	public static final int limit = 100;
+	public static int limit = 100;
+	public static int RD = Settings.renderDistance;
 	
-	private static final int RD = Settings.renderDistance;
-    private static final int playersSize = Settings.numPlayers; // square twice the render distance
-    private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
-    private static final String version = Settings.gameVersion;
-    private static final String machine = Settings.design;
+    private static int playersSize = Settings.numPlayers; // square twice the render distance
+    private static int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
+    private static String version = Settings.gameVersion;
+    private static String machine = Settings.design;
 
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         
@@ -58,7 +58,7 @@ public class Simulation {
     		delay++;
         	System.out.println("Delay: " + delay);
         	
-        } while (delay < 6000 - inputGameticks & !found);
+        } while (!found);
 
     }
     

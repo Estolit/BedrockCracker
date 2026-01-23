@@ -39,6 +39,8 @@ public class LimitTest {
         int inputGameticks = 1;
 
         pillarData pillar = new pillarData(1, 1, 6, 2, widthFlag);
+        
+        Simulation.RD = renderDistance;
 
         String fileName = "render_distance_" + renderDistance
                 + "_pillar_" + widthFlag + ".csv";
@@ -51,6 +53,8 @@ public class LimitTest {
             writer.newLine();
 
             for (int limit = 1; limit <= 1000; limit++) {
+            	
+            	Simulation.limit = limit;
 
                 long seed = ThreadLocalRandom.current().nextLong(1L << 48);
                 Rand random = Rand.ofInternalSeed(lcg, seed);
