@@ -1,25 +1,15 @@
 package com.cracker;
 
-import com.cracker.Cracker.pillarData;
+import com.cracker.LimitTest.pillarData;
 import com.seedfinding.latticg.util.Rand;
 
 public class Simulation {
 
-	public static int advanceTimes;
-	public static int gametickDelay;
-	public static long targetSeed;
-	
-	public static int limit = 100;
-	public static int RD = Settings.renderDistance;
-	
-    private static int playersSize = Settings.numPlayers; // square twice the render distance
-    private static int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
-    private static String version = Settings.gameVersion;
-    private static String machine = Settings.design;
-
-    public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
+    public static double simulate(Rand random, int inputGameticks, pillarData pillar, int renderDistance, int limit) {
         
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
+    	
+    	int playersSize = 1;
     	
         for (int hopper = 0; hopper < 16; hopper++) {
             random.nextInt(16);
@@ -33,36 +23,40 @@ public class Simulation {
         
         // Now we find the desired seed.
         
-        simulateGametick(random, inputGameticks);
+        simulateGametick(random, inputGameticks, renderDistance, playersSize);
         
         Rand randAlgorithm = Rand.copyOf(random); // We save the seed for the algorithm.
         
-        boolean found = findTarget(random, pillar);
+        boolean found = findTarget(random, pillar, limit);
         
         // If the seed is too far away from the one we would have after accounting for the gametick interval, we can add delay to it. We use the following algorithm.
         
         int delay = 0;
         
+        int answer;
+        
         do {
 
-        	simulateGametick(randAlgorithm, 1);
+        	simulateGametick(randAlgorithm, 1, renderDistance, playersSize);
         	
         	Rand helperAlgorithm = Rand.copyOf(randAlgorithm);
         	
-        	found = findTarget(randAlgorithm, pillar);
+        	found = findTarget(randAlgorithm, pillar, limit);
         	
         	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
         	
-            gametickDelay = delay;
+            answer = delay;
 
     		delay++;
         	System.out.println("Delay: " + delay);
         	
         } while (!found);
+        
+        return answer;
 
     }
     
-    private static boolean findTarget(Rand random, pillarData pillar) {
+    private static boolean findTarget(Rand random, pillarData pillar, int limit) {
 
         simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
         
@@ -82,19 +76,17 @@ public class Simulation {
                 && random.nextInt(32) == pillar.height()) { // Pillar height coincides.
                 
                 if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) { // Either pillar width isn't considered or it coincides.
-                    advanceTimes = advance;
-                    targetSeed = target;
+
                     System.out.println("targetSeed: " + target);
                     return true;
                 }
             }
-            advance++;
             helperTargeting.advance(1);
         }
         return false;
     }
     
-    private static void simulateGametick(Rand random, int gametickInterval) {
+    private static void simulateGametick(Rand random, int gametickInterval, int renderDistance, int playersSize) {
     	
         for (int gametick = 0; gametick < gametickInterval; gametick++) {
             
@@ -108,7 +100,7 @@ public class Simulation {
             //chunkSourceSim(random);
             //calculateAmbientDarknessSim(random);
             doScheduledTicksSim(random);
-            tickChunksSim(random);
+            tickChunksSim(random, renderDistance, playersSize);
             //chunkMapSim(random);
             villagesSim(random);
             villageSiegeSim(random);
@@ -135,7 +127,7 @@ public class Simulation {
     	// We leave this method blank as no calls will be made in this phase in our setup.
     }
     
-    private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
+    private static void tickChunksSim(Rand random, int renderDistance, int playersSize) { // From tickChunks() in ServerWorld.java
 
         //super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
 
@@ -157,6 +149,8 @@ public class Simulation {
             --this.ambientSoundCooldown;
         }
         */
+    	
+    	int loadedChunks = (1 + renderDistance * 2) * (1 + renderDistance * 2);
     	
     	for (int i = 0; i < loadedChunks ; i++) {
 	    	
@@ -435,80 +429,6 @@ public class Simulation {
     }
 
     private static void simulateMachine(Rand random) {
-        // TODO ?
-
-        if (machine.equals("standard")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 2; // chunks that have instant line excluding the control chunk and 2 breaking chunks   
-            // control panel calls
-            
-            // redstone line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and 2 breaking chunks */); i++) {
-                //piston retract calls
-                random.nextFloat();
-            }
-            
-            // chunk load calls
-
-            // breaker calls
-            if (version.equals("1.8")) {
-                // 1.8 has slime so different calls
-
-            } else {
-                // other versions without slime
-
-            }
-
-        } else if (machine.equals("kobra")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 5; // chunks that have instant line excluding the control chunk and the kobra itself
-            // control panel calls
-
-            // infinity line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the kobra itself */); i++) {
-                //infinity line calls
-                //todo
-                random.nextFloat();
-                random.nextFloat();
-            }
-
-            // chunk load calls
-
-            // kobra calls
-            // for pistons in kobra?
-        } else if (machine.equals("flying machine")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 4; // chunks that have instant line excluding the control chunk and the flying machine itself
-            // control panel calls
-
-            // flying machine line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the flying machine itself */); i++) {
-                //flying machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // flying machine calls
-
-        } else if (machine.equals("custom")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 0; // TODO: Set to the number of chunks that do not have custom machine lines.
-            // control panel calls
-            System.out.println("Custom machine simulation not yet implemented.");
-            // custom machine trigger line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*the custom chunk exclusions */); i++) {
-                //custom machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // custom machine calls
-
-        }
             
     }
 
