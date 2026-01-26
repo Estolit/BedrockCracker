@@ -3,19 +3,34 @@ package com.cracker;
 import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.util.Rand;
 
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.List;
+
 public class Simulation {
 
-	public static int advanceTimes;
+    // Json loader for section base data
+
+
+
+    public static int advanceTimes;
 	public static int gametickDelay;
 	public static long targetSeed;
-	
+
 	public static final int limit = 100;
-	
+	private static int playerChunkX = Settings.playerChunk[0];
+	private static int playerChunkZ = Settings.playerChunk[1];
 	private static final int RD = Settings.renderDistance;
     private static final int playersSize = Settings.numPlayers; // square twice the render distance
     private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
     private static final String version = Settings.gameVersion;
     private static final String machine = Settings.design;
+    private static List<String> switches = Settings.mobSwitches;
+    private static String jsonFile = machine + "_" + version + ".json";
+
 
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         
@@ -128,11 +143,73 @@ public class Simulation {
     }
     
     private static void mobSpawningSim(Rand random) {
+
+        JSONObject chunksJson;  // global or in method scope
+
+        try (FileReader reader = new FileReader(jsonFile)) {
+            JSONParser parser = new JSONParser();
+            JSONObject root = (JSONObject) parser.parse(reader);
+            chunksJson = (JSONObject) root.get("chunks"); // top-level "chunks" object
+        } catch (IOException | ParseException e) {
+            throw new RuntimeException("Failed to load chunk JSON", e);
+        }
+
+        // for every mob switch that was not made loop
+        for(int i = 0; i < 4 - switches.size(); i++) {
+            // get mob spawning chunks
+            for (int dx = -7; dx <= 7; ++dx) {
+                for (int dz = -7; dz <= 7; ++dz) {
+
+//                    random.setSeedScrambled(123456789L);
+//                    System.out.println(random.nextInt(128)); // test
+
+                    int chunkX = playerChunkX + dx;
+                    int chunkZ = playerChunkZ + dz;
+
+                    int x = chunkX * 16 + random.nextInt(16);
+                    int z = chunkZ * 16 + random.nextInt(16);
+
+                    int lx = x & 15;
+                    int lz = z & 15;
+
+                    String chunkKey = chunkX + "," + chunkZ;
+                    JSONObject chunkObj = (JSONObject) chunksJson.get(chunkKey);
+
+                    int y; // version-dependent
+
+                    if (chunkObj == null) {
+                        y = random.nextInt(254);
+                    } else if (version.equals("1.8")) {
+                        JSONObject heightmap = (JSONObject) chunkObj.get("heightmap");
+                        Long hmY = (heightmap != null) ? (Long) heightmap.get(lx + "," + lz) : null;
+                        int surfaceY = (hmY != null) ? hmY.intValue() : 0;
+
+                        int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
+                        int k = Math.max(surfaceY + 1, 16);
+                        int bound = (k > 0) ? k : (sectionBase + 16 - 1);
+
+                        y = random.nextInt(bound);
+
+                    } else { // 1.7
+                        int highestSectionTop = ((Long) chunkObj.get("highestSectionTop")).intValue();
+                        int bound = highestSectionTop + 16 - 1;
+                        y = random.nextInt(bound);
+                    }
+//                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
+
+                    // spawn logic continues here
+                }
+            }
+
+
+
+
+        }
     	// We leave this method blank for now because we will use mobswitches to prevent calls.
     }
     
     private static void doScheduledTicksSim(Rand random) {
-    	// We leave this method blank as no calls will be made in this phase in our setup.
+    	// We leave this method blank as no calls will be made i < 4 - switches.size(); i++) {setup.
     }
     
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java

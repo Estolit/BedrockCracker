@@ -66,6 +66,9 @@ public class GUI {
     private JComboBox<String> versionBox;
     private JCheckBox savestateCheck;
 
+    private JTextField playerChunkXField;
+    private JTextField playerChunkZField;
+
     private JTextField width;
     private JCheckBox multiplayerCheck;
     private JTextField renderDistanceField;
@@ -468,7 +471,18 @@ public class GUI {
         bedrockRow.add(bedrockZField);
         panel.add(Box.createVerticalStrut(5));
         panel.add(bedrockRow);
-        
+
+        playerChunkXField = createNumberField(4);
+        playerChunkZField = createNumberField(4);
+
+        JPanel playerChunkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        playerChunkRow.add(new JLabel("Player Chunk X"));
+        playerChunkRow.add(playerChunkXField);
+        playerChunkRow.add(new JLabel("Player Chunk Z"));
+        playerChunkRow.add(playerChunkZField);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(playerChunkRow);
+
         JPanel buttonPanel = new JPanel();
         JButton clearButton = new JButton("Clear");
         clearButton.addActionListener(e -> clearClicked("setupTab"));
@@ -611,7 +625,10 @@ private void crackClicked() {
                 }
             }
         }
-
+        if (!playerChunkXField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
+            Settings.playerChunk[0] = Integer.parseInt(playerChunkXField.getText().trim());
+            Settings.playerChunk[1] = Integer.parseInt(playerChunkZField.getText().trim());
+        }
 
 
         try {
