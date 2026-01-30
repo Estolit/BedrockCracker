@@ -21,19 +21,33 @@ public class Simulation {
 	public static long targetSeed;
 
 	public static final int limit = 100;
-	private static int playerChunkX = Settings.playerChunk[0];
-	private static int playerChunkZ = Settings.playerChunk[1];
-	private static final int RD = Settings.renderDistance;
-    private static final int playersSize = Settings.numPlayers; // square twice the render distance
-    private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
-    private static final String version = Settings.gameVersion;
-    private static final String machine = Settings.design;
-    private static List<String> switches = Settings.mobSwitches;
-    private static String jsonFile = machine + "_" + version + ".json";
+	private static int playerChunkX;
+	private static int playerChunkZ;
+	private static int RD;
+    private static int playersSize;
+    private static int loadedChunks;
+    private static String version;
+    private static String machine;
+    private static List<String> switches;
+    private static String jsonFile;
+    private static final List<String> mobTypes = List.of("Hostile", "Passive", "Water", "Ambient");
+	private static void initializeSettingsFromGUI() {
+		playerChunkX = Settings.playerChunk[0];
+		playerChunkZ = Settings.playerChunk[1];
+		RD = Settings.renderDistance;
+		playersSize = Settings.numPlayers;
+		loadedChunks = (1 + RD * 2) * (1 + RD * 2);
+		version = Settings.gameVersion;
+		machine = Settings.design;
+		switches = Settings.mobSwitches;
+		jsonFile = machine + "_" + version + ".json";
+	}
 
 
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
-        
+        // Refresh settings from GUI each time simulate is called
+        initializeSettingsFromGUI();
+
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
     	
         for (int hopper = 0; hopper < 16; hopper++) {
@@ -82,7 +96,7 @@ public class Simulation {
         simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
         
         Rand helperTargeting = Rand.copyOf(random);
-        long target = 0L;
+        long target;
         
         for (int advance = 0; advance < limit; advance++) { // This loop tests every seed after the one provided and finds the first one than would generate the pillar in the desired configuration.
             
@@ -143,7 +157,7 @@ public class Simulation {
     }
     
     private static void mobSpawningSim(Rand random) {
-
+        System.out.println(switches);
         JSONObject chunksJson;  // global or in method scope
 
         try (FileReader reader = new FileReader(jsonFile)) {
@@ -155,13 +169,14 @@ public class Simulation {
         }
 
         // for every mob switch that was not made loop
-        for(int i = 0; i < 4 - switches.size(); i++) {
+        for(int i = 0; i < mobTypes.size() - (switches != null ? switches.size() : 0); i++) {
             // get mob spawning chunks
             for (int dx = -7; dx <= 7; ++dx) {
                 for (int dz = -7; dz <= 7; ++dz) {
 
-//                    random.setSeedScrambled(123456789L);
-//                    System.out.println(random.nextInt(128)); // test
+
+//                    random.nextFloat();
+
 
                     int chunkX = playerChunkX + dx;
                     int chunkZ = playerChunkZ + dz;
@@ -185,7 +200,7 @@ public class Simulation {
                         int surfaceY = (hmY != null) ? hmY.intValue() : 0;
 
                         int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
-                        int k = Math.max(surfaceY + 1, 16);
+                        int k = Cracker.roundUpToMultiple(surfaceY + 1, 16);
                         int bound = (k > 0) ? k : (sectionBase + 16 - 1);
 
                         y = random.nextInt(bound);
@@ -195,9 +210,62 @@ public class Simulation {
                         int bound = highestSectionTop + 16 - 1;
                         y = random.nextInt(bound);
                     }
+                    // blockpos x y z
 //                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
 
                     // spawn logic continues here
+                    random.setSeedScrambled(123456789L);
+
+                    for(int j = 0; j < 3; ++j) {
+                        int l2 = x;
+                        int i3 = y;
+                        int j3 = z;
+                        for (int k3 = 0; k3 < 4; ++k3) {
+                            l2 += random.nextInt(6) - random.nextInt(6);
+                            i3 += random.nextInt(1) - random.nextInt(1);
+                            j3 += random.nextInt(6) - random.nextInt(6);
+                            // Check spawn conditions here if needed
+                            float f = (float)l2 + 0.5F;
+                            float f1 = (float)j3 + 0.5F;
+
+                            /*
+                            public double getDistanceSq(double x, double y, double z) {
+                                double d0 = this.posX - x;
+                                double d1 = this.posY - y;
+                                double d2 = this.posZ - z;
+                                return d0 * d0 + d1 * d1 + d2 * d2;
+                            }
+                            */
+
+                            /*
+                            public boolean isAnyPlayerWithinRangeAt(double x, double y, double z, double range) {
+                                for(int i = 0; i < this.playerEntities.size(); ++i) {
+                                    EntityPlayer entityplayer = (EntityPlayer)this.playerEntities.get(i);
+                                    if(EntitySelectors.NOT_SPECTATING.apply(entityplayer)) {
+                                        double d0 = entityplayer.getDistanceSq(x, y, z);
+                                        if(range < 0.0D || d0 < range * range) {
+                                            return true;
+                                        }
+                                    }
+                                }
+
+                                return false;
+                            }
+                            */
+
+                            // THIS IS IMPORTANT:
+                            /*
+                            if(!worldServer.isAnyPlayerWithinRangeAt((double)f, (double)y, (double)f1, 24.0D))
+                             */
+                            // next int 10 needs to be whenever the current mob type is hostile
+                            if (mobTypes.get(i).equals("Hostile") && (switches == null || !switches.contains("Hostile"))) {
+                                random.nextInt(10);
+                            }
+
+                            // next float if a mob spawns, but then you have larger problems
+                        }
+                        System.out.println("test: " + random.nextInt(256)); // test
+                    }
                 }
             }
 
@@ -205,7 +273,7 @@ public class Simulation {
 
 
         }
-    	// We leave this method blank for now because we will use mobswitches to prevent calls.
+
     }
     
     private static void doScheduledTicksSim(Rand random) {

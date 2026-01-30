@@ -9,6 +9,6 @@ public class Settings {
     public static int numPlayers = 1;
     public static Boolean multiplayer = true;
     public static String gameVersion = "1.8";
-    public static List<String> mobSwitches = List.of("Hostile","Passive");
+    public static List<String> mobSwitches;
     public static int[] playerChunk = {20, 20};
 }

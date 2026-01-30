@@ -1,0 +1,16 @@
+{
+  "chunks": {
+    "18,21": {
+      "heightmap": {
+        "13,7": 0
+      },
+      "sectionBase": 0
+    },
+    "20,20": {
+      "heightmap": {
+        "0,0": 0
+      },
+      "sectionBase": 0
+    }
+  }
+}

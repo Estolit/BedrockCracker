@@ -296,6 +296,13 @@ public class GUI {
         panel.add(Box.createVerticalStrut(5));
         panel.add(renderDistanceField);
 
+        // Add action listener for render distance
+        renderDistanceField.addActionListener(e -> {
+            if (!renderDistanceField.getText().isEmpty()) {
+                Settings.renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
+            }
+        });
+
         // player number input (only used for multiplayer)
 
         JLabel playerNumberLabel = new JLabel("Number of Players");
@@ -308,6 +315,13 @@ public class GUI {
         playerNumberField.setEnabled(false);
         playerNumberField.setVisible(false);
         playerNumberLabel.setVisible(false);
+
+        // Add action listener for player number
+        playerNumberField.addActionListener(e -> {
+            if (!playerNumberField.getText().isEmpty()) {
+                Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim());
+            }
+        });
 
         // multi select for which mob switches were made
         mobSwitchPanel = new JPanel();
@@ -323,6 +337,7 @@ public class GUI {
         String[] mobs = {"Hostile", "Passive", "Ambient", "Water"};
         for (String mob : mobs) {
             JCheckBox checkBox = new JCheckBox(mob);
+            checkBox.addActionListener(e -> updateMobSwitches());
             mobSwitchPanel.add(checkBox);
         }
 
@@ -348,6 +363,8 @@ public class GUI {
         versionBox.addActionListener(e -> {
             Object selected = versionBox.getSelectedItem();
             if (selected != null && !selected.toString().isEmpty()) {
+                // Update Settings
+                Settings.gameVersion = selected.toString();
 
                 List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
                 designBox.removeAllItems();
@@ -374,6 +391,12 @@ public class GUI {
         });
 
         panel.add(designBox);
+        designBox.addActionListener(e -> {
+            Object selected = designBox.getSelectedItem();
+            if (selected != null && !selected.toString().isEmpty()) {
+                Settings.design = selected.toString();
+            }
+        });
         designBox.addPopupMenuListener(new PopupMenuListener() {
             public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
                 Object selected = versionBox.getSelectedItem();
@@ -410,6 +433,17 @@ public class GUI {
             playerNumberField.setVisible(enabled);
 
             playerNumberLabel.setVisible(enabled);
+
+            // Update Settings
+            Settings.multiplayer = enabled;
+            if (enabled) {
+                if (!playerNumberField.getText().isEmpty()) {
+                    Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim());
+                }
+            } else {
+                Settings.numPlayers = 1;
+            }
+
             // update the layout to account for the visibility change
             panel.revalidate();
         });
@@ -474,6 +508,10 @@ public class GUI {
 
         playerChunkXField = createNumberField(4);
         playerChunkZField = createNumberField(4);
+
+        // Add action listeners for player chunk fields
+        playerChunkXField.addActionListener(e -> updatePlayerChunk());
+        playerChunkZField.addActionListener(e -> updatePlayerChunk());
 
         JPanel playerChunkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         playerChunkRow.add(new JLabel("Player Chunk X"));
@@ -607,29 +645,6 @@ private void crackClicked() {
 
     private void runClicked() {
         System.out.println("run clicked");
-        if (!renderDistanceField.getText().isEmpty()) Settings.renderDistance = Integer.parseInt(renderDistanceField.getText().trim());
-
-        Settings.multiplayer = multiplayerCheck.isSelected();
-        if (Settings.multiplayer) {
-            if (!playerNumberField.getText().isEmpty()) Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim());
-        } else {
-            Settings.numPlayers = 1;
-        }
-        Settings.gameVersion = Objects.requireNonNull(versionBox.getSelectedItem()).toString();
-        Settings.design = Objects.requireNonNull(designBox.getSelectedItem()).toString();
-        Settings.mobSwitches = new ArrayList<>();
-        for (java.awt.Component comp : mobSwitchPanel.getComponents()) {
-            if (comp instanceof JCheckBox checkBox) {
-                if (checkBox.isSelected()) {
-                    Settings.mobSwitches.add(checkBox.getText());
-                }
-            }
-        }
-        if (!playerChunkXField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
-            Settings.playerChunk[0] = Integer.parseInt(playerChunkXField.getText().trim());
-            Settings.playerChunk[1] = Integer.parseInt(playerChunkZField.getText().trim());
-        }
-
 
         try {
             String xText = bedrockXField.getText().trim();
@@ -717,6 +732,24 @@ private void crackClicked() {
         }
         
         resultLabel.setText("Cleared");
+    }
+
+    private void updateMobSwitches() {
+        Settings.mobSwitches = new ArrayList<>();
+        for (java.awt.Component comp : mobSwitchPanel.getComponents()) {
+            if (comp instanceof JCheckBox checkBox) {
+                if (checkBox.isSelected()) {
+                    Settings.mobSwitches.add(checkBox.getText());
+                }
+            }
+        }
+    }
+
+    private void updatePlayerChunk() {
+        if (!playerChunkXField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
+            Settings.playerChunk[0] = Integer.parseInt(playerChunkXField.getText().trim());
+            Settings.playerChunk[1] = Integer.parseInt(playerChunkZField.getText().trim());
+        }
     }
 
     public List<String> getDesigns(String version, boolean savestate) {
