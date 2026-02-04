@@ -10,18 +10,19 @@ Version range: 1.5-1.8
 flowchart TB
     
     subgraph step1 [Step 1: Installation]
+        direction LR
         download["Download the program from the <a href='https://github.com/Estolit/BedrockCracker/releases'>releases</a>"]
         clone["Clone the <a href='https://github.com/Estolit/BedrockCracker'>repository</a> from GitHub"]
-        --> 
-        buildProgram["`Build the program`"]
-        install["`Install java 21`"]
-        buildProgram & download --> install
+        --> buildProgram["`Build the program`"]
+        buildProgram & download
+        -->
+        install["`install java 21`"]
     end
     
     subgraph step2 [Step 2: Usage]
         direction LR
         subgraph preBuild[Preparation]
-            watch["Watch the <a href='https://www.youtube.com/watch?v=dQw4w9WgXcQ' target='_blank'>tutorial video</a>"] 
+            watch["watch the <a href='https://www.youtube.com/watch?v=dQw4w9WgXcQ' target='_blank'>tutorial video</a>"] 
             -.->
             choice{"`Choose Design`"}
             
@@ -31,24 +32,25 @@ flowchart TB
             choice -->|Preset| preset
             choice -->|Custom| custom
             
-            custom --> upload["Upload 15<sup>2</sup> chunk .schematic file"]
-            preset --> get["`Get the preset download`"]
+            custom --> upload["`Upload .nbt schematic file`"]
+            preset --> get["`Get the preset world download`"]
+            upload --> get
             
         end
         subgraph build[Build your setup]
-            building["`Build your setup in Minecraft`"]
+            building["`build your setup in Minecraft using the provided files`"]
             
         end
         subgraph crack
-            run2["`Run the program with your settings`"]
+            run2["`run the \<*cracker?*\> program with your settings`"]
             -->
-            getOutput["`Read output from hoppers`"]
+            getOutput["`read output from hoppers`"]
             -->
-            crack&run["`Run the cracker and get the advances`"]
+            crack&run["`run the cracker and get the advances`"]
             -->
-            advance["`Advance the number of calls outputed`"]
+            advance["`advance the number of calls outputed`"]
             -->
-            finish["`Go pick up bedrock`"]
+            finish["`go pick up bedrock`"]
         end
         preBuild --> build --> crack
     end

@@ -11,10 +11,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Toolkit;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -34,30 +31,14 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
-import javax.swing.event.PopupMenuListener;
-import javax.swing.event.PopupMenuEvent;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 public class GUI {
 
 
     //privates
-    private final List<Map<String, Object>> designs = List.of(
-            Map.of(
-                    "name", "standard",
-                    "versions", List.of("1.5", "1.6", "1.7", "1.8"),
-                    "savestate", true
-            ),
-            Map.of(
-                    "name", "kobra",
-                    "versions", List.of("1.5", "1.6", "1.7"),
-                    "savestate", false
-            ),
-            Map.of(
-                    "name", "flying machine",
-                    "versions", List.of("1.8"),
-                    "savestate", false
-            )
-    );
+
 
     private JFrame frame;
     private JTabbedPane tabs;
@@ -67,6 +48,7 @@ public class GUI {
     private JCheckBox savestateCheck;
 
     private JTextField playerChunkXField;
+    private JTextField playerChunkYField;
     private JTextField playerChunkZField;
 
     private JTextField width;
@@ -75,6 +57,7 @@ public class GUI {
     private JTextField playerNumberField;
     private JPanel mobSwitchPanel;
     private JComboBox<String> designBox;
+
     private final List<JTextField> hopperFields = new ArrayList<>();
     
     private JLabel resultLabel;
@@ -84,6 +67,12 @@ public class GUI {
     private JTextField bedrockXField;
     private JTextField bedrockYField;
     private JTextField bedrockZField;
+    private JTextField controlPlayerXField;
+    private JTextField controlPlayerYField;
+    private JTextField controlPlayerZField;
+    private JTextField extraPlayerXField;
+    private JTextField extraPlayerYField;
+    private JTextField extraPlayerZField;
 
     private JCheckBox devMode;
     private JCheckBox widthEnabledCheck;
@@ -264,37 +253,57 @@ public class GUI {
 
 
     private void createSettingsPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        JPanel mainRow = new JPanel();
+        mainRow.setLayout(new BoxLayout(mainRow, BoxLayout.X_AXIS));
+        
+        JPanel leftPanel = new JPanel(); // your existing leftPanel
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
+        leftPanel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        rightPanel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        rightPanel.setVisible(false);
+        rightPanel.setEnabled(false);
 
         JLabel versionLabel = new JLabel("Game Version");
         versionLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(versionLabel);
-        panel.add(Box.createVerticalStrut(10));
-
+        leftPanel.add(versionLabel);
+        leftPanel.add(Box.createVerticalStrut(5));
+        rightPanel.add(Box.createVerticalStrut(5));
         // version dropdown
         versionBox = new JComboBox<>(new String[]{"1.5", "1.6", "1.7", "1.8"});
         versionBox.setSelectedIndex(-1);
         versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         Dimension pref = versionBox.getPreferredSize();
         versionBox.setMaximumSize(new Dimension(pref.width*2, pref.height*2));
-        panel.add(versionBox);
+        leftPanel.add(versionBox);
 
         // Add multiplayer checkbox
         multiplayerCheck = new JCheckBox("Multiplayer");
         multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(multiplayerCheck);
+        leftPanel.add(Box.createVerticalStrut(10));
+        leftPanel.add(multiplayerCheck);
+        
+        // player number input (only used for multiplayer)
 
+        JLabel playerNumberLabel = new JLabel("Number of Extra Players");
+        playerNumberLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        leftPanel.add(Box.createVerticalStrut(10));
+        leftPanel.add(playerNumberLabel);
+        playerNumberField = createNumberField(4);
+        leftPanel.add(Box.createVerticalStrut(5));
+        leftPanel.add(playerNumberField);
+        playerNumberField.setEnabled(false);
+        playerNumberField.setVisible(false);
+        playerNumberLabel.setVisible(false);
         //render distance input
         JLabel renderDistanceLabel = new JLabel("Render Distance");
         renderDistanceLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(renderDistanceLabel);
+        leftPanel.add(Box.createVerticalStrut(10));
+        leftPanel.add(renderDistanceLabel);
         renderDistanceField = createNumberField(4);
-        panel.add(Box.createVerticalStrut(5));
-        panel.add(renderDistanceField);
+        leftPanel.add(Box.createVerticalStrut(5));
+        leftPanel.add(renderDistanceField);
 
         // Add action listener for render distance
         renderDistanceField.addActionListener(e -> {
@@ -303,18 +312,7 @@ public class GUI {
             }
         });
 
-        // player number input (only used for multiplayer)
 
-        JLabel playerNumberLabel = new JLabel("Number of Players");
-        playerNumberLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(playerNumberLabel);
-        playerNumberField = createNumberField(4);
-        panel.add(Box.createVerticalStrut(5));
-        panel.add(playerNumberField);
-        playerNumberField.setEnabled(false);
-        playerNumberField.setVisible(false);
-        playerNumberLabel.setVisible(false);
 
         // Add action listener for player number
         playerNumberField.addActionListener(e -> {
@@ -341,14 +339,15 @@ public class GUI {
             mobSwitchPanel.add(checkBox);
         }
 
-        panel.add(mobSwitchPanel);
+        leftPanel.add(mobSwitchPanel);
 
         //savestate checkbox
         savestateCheck = new JCheckBox("Use Savestates");
         savestateCheck.setSelected(true);
         savestateCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(savestateCheck);
+        leftPanel.add(Box.createVerticalStrut(10));
+        leftPanel.add(savestateCheck);
+
 
         // dropdown for design options including only things that are filtered by the version dropdown and savestate checkbox getDesign() function
 
@@ -357,7 +356,51 @@ public class GUI {
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         Dimension pref2 = designBox.getPreferredSize();
         designBox.setMaximumSize(new Dimension(pref2.width*5, pref2.height*2));
-        panel.add(Box.createVerticalStrut(10));
+        leftPanel.add(Box.createVerticalStrut(10));
+
+
+        // x y z coords for control player and for extra players on the right side of the gui
+        // move to be next to the other fields instead of below
+
+        JLabel playerLocalCoordsLabel = centeredLabel("Player Local Chunk Coords");
+        rightPanel.add(playerLocalCoordsLabel);
+        rightPanel.add(Box.createVerticalStrut(5));
+
+        JPanel controlPlayerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        controlPlayerXField = createNumberField(4);
+        controlPlayerYField = createNumberField(4);
+        controlPlayerZField = createNumberField(4);
+
+        controlPlayerRow.add(new JLabel("X"));
+        controlPlayerRow.add(controlPlayerXField);
+        controlPlayerRow.add(new JLabel("Y"));
+        controlPlayerRow.add(controlPlayerYField);
+        controlPlayerRow.add(new JLabel("Z"));
+        controlPlayerRow.add(controlPlayerZField);
+
+        rightPanel.add(controlPlayerRow);
+
+        JLabel extraPlayerLocalCoordsLabel = centeredLabel("Extra Player Local Chunk Coords");
+        rightPanel.add(extraPlayerLocalCoordsLabel);
+        rightPanel.add(Box.createVerticalStrut(5));
+
+        JPanel extraPlayerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        extraPlayerXField = createNumberField(4);
+        extraPlayerYField = createNumberField(4);
+        extraPlayerZField = createNumberField(4);
+
+        extraPlayerRow.add(new JLabel("X"));
+        extraPlayerRow.add(extraPlayerXField);
+        extraPlayerRow.add(new JLabel("Y"));
+        extraPlayerRow.add(extraPlayerYField);
+        extraPlayerRow.add(new JLabel("Z"));
+        extraPlayerRow.add(extraPlayerZField);
+
+        rightPanel.add(extraPlayerRow);
+        extraPlayerLocalCoordsLabel.setVisible(false);
+        extraPlayerLocalCoordsLabel.setEnabled(false);
+        extraPlayerRow.setVisible(false);
+        extraPlayerRow.setEnabled(false);
 
 
         versionBox.addActionListener(e -> {
@@ -372,7 +415,7 @@ public class GUI {
                     designBox.addItem(design);
                 }
                 designBox.setSelectedIndex(0);
-                panel.revalidate();
+                mainRow.revalidate();
             }
         });
 
@@ -386,42 +429,23 @@ public class GUI {
                     designBox.addItem(design);
                 }
                 designBox.setSelectedIndex(0);
-                panel.revalidate();
+                mainRow.revalidate();
             }
         });
 
-        panel.add(designBox);
+        leftPanel.add(designBox);
         designBox.addActionListener(e -> {
             Object selected = designBox.getSelectedItem();
             if (selected != null && !selected.toString().isEmpty()) {
                 Settings.design = selected.toString();
             }
-        });
-        designBox.addPopupMenuListener(new PopupMenuListener() {
-            public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
-                Object selected = versionBox.getSelectedItem();
-                if (selected != null && !selected.toString().isEmpty()) {
-
-                    List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
-                    designBox.removeAllItems();
-                    for (String design : designs) {
-                        designBox.addItem(design);
-                    }
-                    designBox.setSelectedIndex(0);
-                    panel.revalidate();
-                }
-            }
-
-
-            @Override
-            public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
-
-            }
-
-            @Override
-            public void popupMenuCanceled(PopupMenuEvent e) {
-
-            }
+            // only show left panel if custom design is selected
+            boolean isCustom = selected != null && selected.toString().equals("custom");
+            rightPanel.setVisible(isCustom);
+            rightPanel.setEnabled(isCustom);
+            savestateCheck.setVisible(!isCustom);
+            savestateCheck.setEnabled(!isCustom);
+            mainRow.revalidate();
         });
 
 
@@ -434,18 +458,58 @@ public class GUI {
 
             playerNumberLabel.setVisible(enabled);
 
+            extraPlayerLocalCoordsLabel.setEnabled(enabled);
+            extraPlayerLocalCoordsLabel.setVisible(enabled);
+            extraPlayerRow.setEnabled(enabled);
+            extraPlayerRow.setVisible(enabled);
+
             // Update Settings
             Settings.multiplayer = enabled;
             if (enabled) {
-                if (!playerNumberField.getText().isEmpty()) {
-                    Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim());
-                }
+                playerLocalCoordsLabel.setText("Controlling Player Local Chunk Coords");
+
             } else {
                 Settings.numPlayers = 1;
+                playerLocalCoordsLabel.setText("Player Local Chunk Coords");
             }
 
-            // update the layout to account for the visibility change
-            panel.revalidate();
+            // update the layout to account for the visibility         ate();
+        });
+
+        playerNumberField.getDocument().addDocumentListener(new DocumentListener() {
+             @Override
+            public void insertUpdate(DocumentEvent e) {
+                update();
+             }
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                update();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+
+            }
+            private void update() {
+                if (!playerNumberField.getText().isEmpty()) {
+                    Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim()) + 1;
+                    if (Settings.numPlayers < 2) {
+                        Settings.numPlayers = 2;
+                    }
+                    if (Settings.numPlayers > 2) {
+                        extraPlayerLocalCoordsLabel.setText("Extra Players Local Chunk Coords");
+                    } else {
+                        extraPlayerLocalCoordsLabel.setText("Extra Player Local Chunk Coords");
+                    }
+
+                } else {
+                    Settings.numPlayers = 2;
+                    extraPlayerLocalCoordsLabel.setText("Extra Player Local Chunk Coords");
+
+                }
+                mainRow.revalidate();
+            }
+
         });
 
         versionBox.addActionListener(e -> {
@@ -455,8 +519,11 @@ public class GUI {
             tabs.setEnabledAt(tabs.indexOfTab("Setup"), enabled);
             tabs.setEnabledAt(tabs.indexOfTab("Cracker"), enabled);
         });
+        mainRow.add(leftPanel);
+        mainRow.add(Box.createHorizontalStrut(5)); // spacing
+        mainRow.add(rightPanel);
 
-        tabs.addTab("Settings", panel);
+        tabs.addTab("Settings", mainRow);
     }
 
     private void createSetupPanel() {
@@ -507,16 +574,15 @@ public class GUI {
         panel.add(bedrockRow);
 
         playerChunkXField = createNumberField(4);
+        playerChunkYField = createNumberField(4);
         playerChunkZField = createNumberField(4);
-
-        // Add action listeners for player chunk fields
-        playerChunkXField.addActionListener(e -> updatePlayerChunk());
-        playerChunkZField.addActionListener(e -> updatePlayerChunk());
-
+        panel.add(centeredLabel("Player Chunk Coords"));
         JPanel playerChunkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-        playerChunkRow.add(new JLabel("Player Chunk X"));
+        playerChunkRow.add(new JLabel("X"));
         playerChunkRow.add(playerChunkXField);
-        playerChunkRow.add(new JLabel("Player Chunk Z"));
+        playerChunkRow.add(new JLabel("Y"));
+        playerChunkRow.add(playerChunkYField);
+        playerChunkRow.add(new JLabel("Z"));
         playerChunkRow.add(playerChunkZField);
         panel.add(Box.createVerticalStrut(5));
         panel.add(playerChunkRow);
@@ -645,7 +711,7 @@ private void crackClicked() {
 
     private void runClicked() {
         System.out.println("run clicked");
-
+        updatePosFeilds();
         try {
             String xText = bedrockXField.getText().trim();
             int x;
@@ -745,23 +811,40 @@ private void crackClicked() {
         }
     }
 
-    private void updatePlayerChunk() {
-        if (!playerChunkXField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
+    private void updatePosFeilds() {
+        if (!playerChunkXField.getText().isEmpty() && !playerChunkYField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
             Settings.playerChunk[0] = Integer.parseInt(playerChunkXField.getText().trim());
-            Settings.playerChunk[1] = Integer.parseInt(playerChunkZField.getText().trim());
+            Settings.playerChunk[1] = Integer.parseInt(playerChunkYField.getText().trim());
+            Settings.playerChunk[2] = Integer.parseInt(playerChunkZField.getText().trim());
+        }
+
+        if (!controlPlayerXField.getText().isEmpty() && !controlPlayerYField.getText().isEmpty() && !controlPlayerZField.getText().isEmpty()) {
+            Designs.customControlledPlayerCoords[0] = Integer.parseInt(controlPlayerXField.getText().trim());
+            Designs.customControlledPlayerCoords[1] = Integer.parseInt(controlPlayerYField.getText().trim());
+            Designs.customControlledPlayerCoords[2] = Integer.parseInt(controlPlayerZField.getText().trim());
+        }
+
+        if (!extraPlayerXField.getText().isEmpty() && !extraPlayerYField.getText().isEmpty() && !extraPlayerZField.getText().isEmpty()) {
+            Designs.customExtraPlayerCoords[0] = Integer.parseInt(extraPlayerXField.getText().trim());
+            Designs.customExtraPlayerCoords[1] = Integer.parseInt(extraPlayerYField.getText().trim());
+            Designs.customExtraPlayerCoords[2] = Integer.parseInt(extraPlayerZField.getText().trim());
         }
     }
 
     public List<String> getDesigns(String version, boolean savestate) {
         List<String> matches = new ArrayList<>();
 
-        for (Map<String, Object> design : designs) {
-            //noinspection unchecked
-            List<String> versions = (List<String>) design.get("versions");
-            boolean designSavestate = (Boolean) design.get("savestate");
-            if (versions.contains(version) && designSavestate == savestate) {
+        for (Map<String, Object> design : Designs.designs) {
+            @SuppressWarnings("unchecked") List<String> versions = (List<String>) design.get("versions");
+            boolean versionMatches = (versions == null) || versions.contains(version);
+            Object savestateObj = design.get("savestate");
+            boolean designSavestate = (savestateObj instanceof Boolean) && (Boolean) savestateObj;
+            boolean savestateMatches = (savestateObj == null) || (designSavestate == savestate);
+
+            if (versionMatches && savestateMatches) {
                 matches.add((String) design.get("name"));
             }
+
         }
 
         return matches;

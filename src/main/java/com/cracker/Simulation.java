@@ -8,6 +8,7 @@ import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 public class Simulation {
@@ -24,30 +25,46 @@ public class Simulation {
 	private static int playerChunkX;
 	private static int playerChunkZ;
 	private static int RD;
+    private static boolean isMultiplayer;
     private static int playersSize;
     private static int loadedChunks;
     private static String version;
     private static String machine;
+    private static int[] mainPlayerPos;
+    private static int[] extraPlayerPos;
     private static List<String> switches;
     private static String jsonFile;
     private static final List<String> mobTypes = List.of("Hostile", "Passive", "Water", "Ambient");
-	private static void initializeSettingsFromGUI() {
+	private static void initializeSettings() {
 		playerChunkX = Settings.playerChunk[0];
 		playerChunkZ = Settings.playerChunk[1];
 		RD = Settings.renderDistance;
+        isMultiplayer = Settings.multiplayer;
 		playersSize = Settings.numPlayers;
 		loadedChunks = (1 + RD * 2) * (1 + RD * 2);
 		version = Settings.gameVersion;
 		machine = Settings.design;
 		switches = Settings.mobSwitches;
 		jsonFile = machine + "_" + version + ".json";
+        mainPlayerPos = Designs.designs.stream()
+                .filter(d -> d.get("name").equals(machine))
+                .findFirst()
+                .map(d -> (int[]) d.get("controllingPlayerCoords"))
+                .orElseThrow(() -> new RuntimeException("Design not found: " + machine));
+        System.out.println(Arrays.toString(mainPlayerPos));
+        extraPlayerPos = Designs.designs.stream()
+                .filter(d -> d.get("name").equals(machine))
+                .findFirst()
+                .map(d -> (int[]) d.get("extraPlayersCoords"))
+                .orElseThrow(() -> new RuntimeException("Design not found: " + machine));
+        System.out.println(Arrays.toString(extraPlayerPos));
 	}
 
 
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         // Refresh settings from GUI each time simulate is called
-        initializeSettingsFromGUI();
-
+        initializeSettings();
+        System.out.println("All settings: " + playerChunkX + ", " + playerChunkZ + ", " + RD + ", " + playersSize + ", " + loadedChunks + ", " + version + ", " + machine + ", " + switches);
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
     	
         for (int hopper = 0; hopper < 16; hopper++) {
@@ -85,7 +102,7 @@ public class Simulation {
             gametickDelay = delay;
 
     		delay++;
-        	System.out.println("Delay: " + delay);
+//        	System.out.println("Delay: " + delay);
         	
         } while (delay < 6000 - inputGameticks & !found);
 
@@ -157,7 +174,6 @@ public class Simulation {
     }
     
     private static void mobSpawningSim(Rand random) {
-        System.out.println(switches);
         JSONObject chunksJson;  // global or in method scope
 
         try (FileReader reader = new FileReader(jsonFile)) {
@@ -214,7 +230,6 @@ public class Simulation {
 //                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
 
                     // spawn logic continues here
-                    random.setSeedScrambled(123456789L);
 
                     for(int j = 0; j < 3; ++j) {
                         int l2 = x;
@@ -227,6 +242,22 @@ public class Simulation {
                             // Check spawn conditions here if needed
                             float f = (float)l2 + 0.5F;
                             float f1 = (float)j3 + 0.5F;
+
+                            double range = 24.0D;
+                            boolean playerInRange = false;
+
+                            for(int ps = 0; ps < (isMultiplayer ? 2 : 1); ++ps) {
+                                var plPos = ps == 0 ? mainPlayerPos : extraPlayerPos;
+                                double d0 = plPos[0] - f;
+                                double d1 = plPos[1] - i3;
+                                double d2 = plPos[2] - f1;
+                                double theBigD = d0 * d0 + d1 * d1 + d2 * d2;
+                                if (theBigD < range * range) {
+                                    playerInRange = true;
+                                    break;
+                                }
+                            }
+                            if(!playerInRange) {continue;}
 
                             /*
                             public double getDistanceSq(double x, double y, double z) {
@@ -255,7 +286,7 @@ public class Simulation {
 
                             // THIS IS IMPORTANT:
                             /*
-                            if(!worldServer.isAnyPlayerWithinRangeAt((double)f, (double)y, (double)f1, 24.0D))
+                            if(!worldServer.isAnyPlayerWithinRangeAt((double)f, (double)i3, (double)f1, 24.0D))
                              */
                             // next int 10 needs to be whenever the current mob type is hostile
                             if (mobTypes.get(i).equals("Hostile") && (switches == null || !switches.contains("Hostile"))) {
@@ -264,7 +295,6 @@ public class Simulation {
 
                             // next float if a mob spawns, but then you have larger problems
                         }
-                        System.out.println("test: " + random.nextInt(256)); // test
                     }
                 }
             }
