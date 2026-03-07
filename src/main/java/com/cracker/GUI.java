@@ -6,33 +6,25 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.FileDialog;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.*;
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.*;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JSeparator;
-import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
+import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class GUI {
 
@@ -42,7 +34,7 @@ public class GUI {
 
     private JFrame frame;
     private JTabbedPane tabs;
-    private static final float BASE_FONT_SIZE = 16f;
+    private static final float BASE_FONT_SIZE = 14f;
 
     private JComboBox<String> versionBox;
     private JCheckBox savestateCheck;
@@ -56,6 +48,8 @@ public class GUI {
     private JTextField renderDistanceField;
     private JTextField playerNumberField;
     private JPanel mobSwitchPanel;
+    private JLabel initialTickLabel;
+    private JTextField initialTickField;
     private JComboBox<String> designBox;
 
     private final List<JTextField> hopperFields = new ArrayList<>();
@@ -67,6 +61,10 @@ public class GUI {
     private JTextField bedrockXField;
     private JTextField bedrockYField;
     private JTextField bedrockZField;
+    private File schematicFile;
+    private JPanel schematicFileRow;
+    private JButton downloadDesignButton;
+
     private JTextField controlPlayerXField;
     private JTextField controlPlayerYField;
     private JTextField controlPlayerZField;
@@ -78,6 +76,7 @@ public class GUI {
     private JCheckBox widthEnabledCheck;
 
     private JButton runButton;
+    private static final String RELEASE_DOWNLOAD_URL = "https://github.com/OWNER/REPO/releases/latest";
 
     public void show() {
         frame = new JFrame("Bedrock Item RNG");
@@ -92,9 +91,6 @@ public class GUI {
         createSetupPanel();
         createCrackerPanel();
 
-        tabs.setEnabledAt(tabs.indexOfTab("Setup"), false);
-        tabs.setEnabledAt(tabs.indexOfTab("Cracker"), false);
-
         resultLabel = new JLabel(" ");
         resultLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
@@ -104,7 +100,7 @@ public class GUI {
         mainPanel.add(resultLabel, BorderLayout.SOUTH);
 
         frame.setContentPane(mainPanel);
-        frame.setSize(600, 600);
+        frame.setSize(580, 500);
         frame.setResizable(true);
         
         frame.addComponentListener(new ComponentAdapter() {
@@ -120,7 +116,10 @@ public class GUI {
     
     private void updateFontSizes() {
         int width = frame.getWidth();
-        float scaleFactor = Math.max(0.85f, Math.min(1.8f, width / 600f));
+        int height = frame.getHeight();
+        // Scale down on smaller windows and only a mild scale up on larger ones.
+        float base = Math.min(width, height) / 600f;
+        float scaleFactor = Math.max(0.75f, Math.min(1.10f, base));
         float newFontSize = BASE_FONT_SIZE * scaleFactor;
         
         updateComponentFonts(frame, newFontSize);
@@ -141,6 +140,44 @@ public class GUI {
         }
     }
 
+    private void openInBrowser(String url, String title) {
+        if (!Desktop.isDesktopSupported()) {
+            showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
+            return;
+        }
+        Desktop desktop = Desktop.getDesktop();
+        if (!desktop.isSupported(Desktop.Action.BROWSE)) {
+            showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
+            return;
+        }
+        try {
+            desktop.browse(new URI(url));
+        } catch (IOException | URISyntaxException | UnsupportedOperationException ex) {
+            showOpenFallback(title, "Failed to open the link.", url);
+        }
+    }
+
+    private void showOpenFallback(String title, String reason, String url) {
+        try {
+            Toolkit.getDefaultToolkit()
+                .getSystemClipboard()
+                .setContents(new StringSelection(url), null);
+            JOptionPane.showMessageDialog(
+                frame,
+                reason + "\nThe URL was copied to your clipboard:\n" + url,
+                title,
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IllegalStateException ex) {
+            JOptionPane.showMessageDialog(
+                frame,
+                reason + "\nPlease open this URL manually:\n" + url,
+                title,
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }
+
     private JLabel createLinkLabel(String text, String url) {
         JLabel label = new JLabel(text);
         label.setForeground(Color.CYAN);
@@ -149,11 +186,7 @@ public class GUI {
         label.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                try {
-                    Desktop.getDesktop().browse(new URI(url));
-                } catch (IOException | URISyntaxException ex) {
-                    System.err.println("Failed to open link: " + ex.getMessage());
-                }
+                openInBrowser(url, "Open Link");
 
             }
         });
@@ -260,8 +293,8 @@ public class GUI {
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
-        leftPanel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
-        rightPanel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
+        leftPanel.setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
+        rightPanel.setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
         rightPanel.setVisible(false);
         rightPanel.setEnabled(false);
 
@@ -272,7 +305,7 @@ public class GUI {
         rightPanel.add(Box.createVerticalStrut(5));
         // version dropdown
         versionBox = new JComboBox<>(new String[]{"1.5", "1.6", "1.7", "1.8"});
-        versionBox.setSelectedIndex(-1);
+        versionBox.setSelectedIndex(0);
         versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         Dimension pref = versionBox.getPreferredSize();
         versionBox.setMaximumSize(new Dimension(pref.width*2, pref.height*2));
@@ -335,7 +368,16 @@ public class GUI {
         String[] mobs = {"Hostile", "Passive", "Ambient", "Water"};
         for (String mob : mobs) {
             JCheckBox checkBox = new JCheckBox(mob);
-            checkBox.addActionListener(e -> updateMobSwitches());
+            checkBox.addActionListener(e -> {
+                updateMobSwitches();
+                if (Objects.equals(checkBox.getText(), "Passive")) {
+                    System.out.println("Passive mob switch toggled: " + checkBox.isSelected());
+                    initialTickField.setVisible(!checkBox.isSelected());
+                    initialTickField.setEnabled(!checkBox.isSelected());
+                    initialTickLabel.setVisible(!checkBox.isSelected());
+                    initialTickField.setEnabled(!checkBox.isSelected());
+                }
+            });
             mobSwitchPanel.add(checkBox);
         }
 
@@ -355,16 +397,45 @@ public class GUI {
         designBox.setSelectedIndex(-1);
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         Dimension pref2 = designBox.getPreferredSize();
-        designBox.setMaximumSize(new Dimension(pref2.width*5, pref2.height*2));
-        leftPanel.add(Box.createVerticalStrut(10));
+        designBox.setMaximumSize(new Dimension(pref2.width*4, pref2.height*2));
+        leftPanel.add(Box.createVerticalStrut(3));
 
+        // custom design schematic file import (moved to left panel under design)
+        JLabel schematicFileSelectLabel = centeredLabel("15x15 chunk .schematic for custom design");
+        schematicFileSelectLabel.setVisible(false);
+        schematicFileSelectLabel.setEnabled(false);
+        schematicFileRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        JButton schematicChooseButton = new JButton("Choose .schematic");
+        JLabel schematicSelectedLabel = new JLabel("No file selected");
+        schematicFileRow.add(schematicChooseButton);
+        schematicFileRow.add(schematicSelectedLabel);
+        schematicFileRow.setVisible(false);
+        schematicFileRow.setEnabled(false);
+        downloadDesignButton = new JButton("Download Design");
+        downloadDesignButton.setAlignmentX(JComponent.CENTER_ALIGNMENT);
+//        downloadDesignButton.setVisible(false);
+//        downloadDesignButton.setEnabled(false);
+        schematicChooseButton.addActionListener(e -> {
+            FileDialog dialog = new FileDialog(frame, "Select .schematic file", FileDialog.LOAD);
+            dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
+            dialog.setVisible(true);
+            String fileName = dialog.getFile();
+            String dirName = dialog.getDirectory();
+            if (fileName != null && dirName != null) {
+                schematicFile = new File(dirName, fileName);
+                schematicSelectedLabel.setText(schematicFile.getName());
+            }
+        });
 
+        downloadDesignButton.addActionListener(e -> {
+            openInBrowser(RELEASE_DOWNLOAD_URL, "Download Unavailable");
+        });
         // x y z coords for control player and for extra players on the right side of the gui
         // move to be next to the other fields instead of below
 
         JLabel playerLocalCoordsLabel = centeredLabel("Player Local Chunk Coords");
         rightPanel.add(playerLocalCoordsLabel);
-        rightPanel.add(Box.createVerticalStrut(5));
+        // rightPanel.add(Box.createVerticalStrut(5));
 
         JPanel controlPlayerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         controlPlayerXField = createNumberField(4);
@@ -382,7 +453,7 @@ public class GUI {
 
         JLabel extraPlayerLocalCoordsLabel = centeredLabel("Extra Player Local Chunk Coords");
         rightPanel.add(extraPlayerLocalCoordsLabel);
-        rightPanel.add(Box.createVerticalStrut(5));
+        // rightPanel.add(Box.createVerticalStrut(3));
 
         JPanel extraPlayerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         extraPlayerXField = createNumberField(4);
@@ -402,21 +473,24 @@ public class GUI {
         extraPlayerRow.setVisible(false);
         extraPlayerRow.setEnabled(false);
 
-
+        designBox.removeAllItems();
+        for (String design : getDesigns(Settings.gameVersion, savestateCheck.isSelected())) {
+            designBox.addItem(design);
+        }
+        designBox.setSelectedIndex(0);
+        mainRow.revalidate();
         versionBox.addActionListener(e -> {
             Object selected = versionBox.getSelectedItem();
-            if (selected != null && !selected.toString().isEmpty()) {
-                // Update Settings
-                Settings.gameVersion = selected.toString();
+            // Update Settings
+            assert selected != null;
+            Settings.gameVersion = selected.toString();
 
-                List<String> designs = getDesigns(Objects.requireNonNull(versionBox.getSelectedItem()).toString(), savestateCheck.isSelected());
-                designBox.removeAllItems();
-                for (String design : designs) {
-                    designBox.addItem(design);
-                }
-                designBox.setSelectedIndex(0);
-                mainRow.revalidate();
+            designBox.removeAllItems();
+            for (String design : getDesigns(Settings.gameVersion, savestateCheck.isSelected())) {
+                designBox.addItem(design);
             }
+            designBox.setSelectedIndex(0);
+            mainRow.revalidate();
         });
 
         savestateCheck.addActionListener(e -> {
@@ -434,6 +508,11 @@ public class GUI {
         });
 
         leftPanel.add(designBox);
+        leftPanel.add(Box.createVerticalStrut(3));
+        leftPanel.add(schematicFileSelectLabel);
+        leftPanel.add(schematicFileRow);
+        downloadDesignButton.setMaximumSize(new Dimension(pref2.width*4, pref2.height*2));
+        leftPanel.add(downloadDesignButton);
         designBox.addActionListener(e -> {
             Object selected = designBox.getSelectedItem();
             if (selected != null && !selected.toString().isEmpty()) {
@@ -441,10 +520,17 @@ public class GUI {
             }
             // only show left panel if custom design is selected
             boolean isCustom = selected != null && selected.toString().equals("custom");
+            
             rightPanel.setVisible(isCustom);
             rightPanel.setEnabled(isCustom);
             savestateCheck.setVisible(!isCustom);
             savestateCheck.setEnabled(!isCustom);
+            schematicFileSelectLabel.setVisible(isCustom);
+            schematicFileSelectLabel.setEnabled(isCustom);
+            schematicFileRow.setVisible(isCustom);
+            schematicFileRow.setEnabled(isCustom);
+            downloadDesignButton.setVisible(!isCustom);
+            downloadDesignButton.setEnabled(!isCustom);
             mainRow.revalidate();
         });
 
@@ -512,18 +598,23 @@ public class GUI {
 
         });
 
-        versionBox.addActionListener(e -> {
-            String selected = (String) versionBox.getSelectedItem();
-            boolean enabled = selected != null && !selected.trim().isEmpty();
-
-            tabs.setEnabledAt(tabs.indexOfTab("Setup"), enabled);
-            tabs.setEnabledAt(tabs.indexOfTab("Cracker"), enabled);
-        });
+//        versionBox.addActionListener(e -> {
+//            String selected = (String) versionBox.getSelectedItem();
+//            boolean enabled = selected != null && !selected.trim().isEmpty();
+//
+//            tabs.setEnabledAt(tabs.indexOfTab("Setup"), enabled);
+//            tabs.setEnabledAt(tabs.indexOfTab("Cracker"), enabled);
+//        });
         mainRow.add(leftPanel);
-        mainRow.add(Box.createHorizontalStrut(5)); // spacing
         mainRow.add(rightPanel);
 
-        tabs.addTab("Settings", mainRow);
+        JScrollPane settingsScroll = new JScrollPane(mainRow);
+        settingsScroll.setBorder(BorderFactory.createEmptyBorder());
+        settingsScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        settingsScroll.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+        settingsScroll.getVerticalScrollBar().setUnitIncrement(16);
+        settingsScroll.getHorizontalScrollBar().setUnitIncrement(16);
+        tabs.addTab("Settings", settingsScroll);
     }
 
     private void createSetupPanel() {
@@ -532,13 +623,19 @@ public class GUI {
         panel.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
 
         panel.add(centeredLabel("Gameticks (Cracking → End Pillar)"));
-        panel.add(Box.createVerticalStrut(5));
+        panel.add(Box.createVerticalStrut(3));
         gameticksField = createNumberField(5);
         panel.add(gameticksField);
-        panel.add(Box.createVerticalStrut(5));
-
+        panel.add(Box.createVerticalStrut(3));
+        initialTickLabel = centeredLabel("Total world ticks modulus 400");
+        panel.add(initialTickLabel);
+        panel.add(Box.createVerticalStrut(3));
+        initialTickField = createNumberField(5);
+        initialTickField.setToolTipText("Passive mobs spawn every 400 ticks synced to the total world ticks.\nIf you cant detirmine the total world time to % 400 accuracy you need make a passive switch");
+        panel.add(initialTickField);
+        panel.add(Box.createVerticalStrut(3));
         panel.add(centeredLabel("Endstone platform height"));
-        panel.add(Box.createVerticalStrut(5));
+        panel.add(Box.createVerticalStrut(3));
         endstoneField = createNumberField(5);
         panel.add(endstoneField);
         panel.add(Box.createVerticalStrut(5));
@@ -576,7 +673,9 @@ public class GUI {
         playerChunkXField = createNumberField(4);
         playerChunkYField = createNumberField(4);
         playerChunkZField = createNumberField(4);
-        panel.add(centeredLabel("Player Chunk Coords"));
+        final JLabel playerChunkLabel = centeredLabel("Player Chunk Coords");
+        playerChunkLabel.setToolTipText("The chunk coordinates where the controll panel is built");
+        panel.add(playerChunkLabel);
         JPanel playerChunkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         playerChunkRow.add(new JLabel("X"));
         playerChunkRow.add(playerChunkXField);
@@ -607,7 +706,8 @@ public class GUI {
             bedrockXField.setText("21");
             bedrockYField.setText("13");
             bedrockZField.setText("6");
-            gameticksField.setText("1");
+            gameticksField.setText("1000");
+            initialTickField.setText("200");
             endstoneField.setText("0");
         });
 
@@ -712,6 +812,19 @@ private void crackClicked() {
     private void runClicked() {
         System.out.println("run clicked");
         updatePosFeilds();
+        if (Settings.design.contains("custom") && (Settings.mobSwitches != null ? Settings.mobSwitches.size() < 4 : true) /* no need for heightmap if no mob spawning */) {
+            if (schematicFile != null) {
+                Designs.loadHeightmap(schematicFile,"custom");
+            } else if (!new File(Settings.design + "_" + Settings.gameVersion + ".json").isFile()) {
+                JOptionPane.showMessageDialog(
+                    frame,
+                    "Please upload a schematic",
+                    "No Input Schematic",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+        }
         try {
             String xText = bedrockXField.getText().trim();
             int x;
@@ -746,7 +859,7 @@ private void crackClicked() {
             }
             
             int gameticks = Integer.parseInt(gameticksField.getText().trim());
-
+            Settings.initialTick = Integer.parseInt(initialTickField.getText().trim()) % 400;
             String version = (String) versionBox.getSelectedItem();
             System.out.println("Minecraft version: " + version);
 
@@ -829,6 +942,7 @@ private void crackClicked() {
             Designs.customExtraPlayerCoords[1] = Integer.parseInt(extraPlayerYField.getText().trim());
             Designs.customExtraPlayerCoords[2] = Integer.parseInt(extraPlayerZField.getText().trim());
         }
+
     }
 
     public List<String> getDesigns(String version, boolean savestate) {
@@ -851,4 +965,3 @@ private void crackClicked() {
     }
 
 }
-

@@ -20,9 +20,10 @@ public class Simulation {
     public static int advanceTimes;
 	public static int gametickDelay;
 	public static long targetSeed;
-
+    public static int initialTick;
 	public static final int limit = 100;
 	private static int playerChunkX;
+    private static int playerChunkY;
 	private static int playerChunkZ;
 	private static int RD;
     private static boolean isMultiplayer;
@@ -37,7 +38,9 @@ public class Simulation {
     private static final List<String> mobTypes = List.of("Hostile", "Passive", "Water", "Ambient");
 	private static void initializeSettings() {
 		playerChunkX = Settings.playerChunk[0];
-		playerChunkZ = Settings.playerChunk[1];
+        playerChunkY = Settings.playerChunk[1];
+		playerChunkZ = Settings.playerChunk[2];
+        initialTick = Settings.initialTick;
 		RD = Settings.renderDistance;
         isMultiplayer = Settings.multiplayer;
 		playersSize = Settings.numPlayers;
@@ -64,69 +67,69 @@ public class Simulation {
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         // Refresh settings from GUI each time simulate is called
         initializeSettings();
-        System.out.println("All settings: " + playerChunkX + ", " + playerChunkZ + ", " + RD + ", " + playersSize + ", " + loadedChunks + ", " + version + ", " + machine + ", " + switches);
+        System.out.println("All settings: "+ "playerChunkX: " + playerChunkX + ", "+ "playerChunkZ: " + playerChunkZ + ", "+ "RD: " + RD + ", "+ "playersSize: " + playersSize + ", "+ "loadedChunks: " + loadedChunks + ", "+ "version: " + version + ", "+ "machine: " + machine + ", "+ "switches: " + switches + ", "+ "jsonFile: " + jsonFile + ", "+ "Arrays.toString(mainPlayerPos): " + Arrays.toString(mainPlayerPos) + ", "+ "Arrays.toString(extraPlayerPos): " + Arrays.toString(extraPlayerPos) + ", "+ "initialTick);: " + initialTick);
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
-    	
+
         for (int hopper = 0; hopper < 16; hopper++) {
             random.nextInt(16);
         }
-        
+
         // Then we simulate the rest of the gametick.
-        
+
         //getConnectionSim(random); Does nothing.
         playerManagerSim(random);
         //saveWorlds(random); Does nothing either.
-        
+
         // Now we find the desired seed.
-        
+
         simulateGametick(random, inputGameticks);
-        
+
         Rand randAlgorithm = Rand.copyOf(random); // We save the seed for the algorithm.
-        
+
         boolean found = findTarget(random, pillar);
-        
+
         // If the seed is too far away from the one we would have after accounting for the gametick interval, we can add delay to it. We use the following algorithm.
-        
+
         int delay = 0;
-        
+
         do {
 
         	simulateGametick(randAlgorithm, 1);
-        	
+
         	Rand helperAlgorithm = Rand.copyOf(randAlgorithm);
-        	
+
         	found = findTarget(randAlgorithm, pillar);
-        	
+
         	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
-        	
+
             gametickDelay = delay;
 
     		delay++;
 //        	System.out.println("Delay: " + delay);
-        	
+
         } while (delay < 6000 - inputGameticks & !found);
 
     }
-    
+
     private static boolean findTarget(Rand random, pillarData pillar) {
 
         simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
-        
+
         Rand helperTargeting = Rand.copyOf(random);
         long target;
-        
+
         for (int advance = 0; advance < limit; advance++) { // This loop tests every seed after the one provided and finds the first one than would generate the pillar in the desired configuration.
-            
+
             random.setInternalSeed(helperTargeting.getSeed());
             target = random.getSeed();
-            
+
             simulatePopulation(random); // Simulates ore generation.
-            
+
             if (random.nextInt(5) == 0  // Pillar generates.
                 && random.nextInt(16) == pillar.x() // Pillar x coordinate coincides.
                 && random.nextInt(16) == pillar.z() // Pillar z coordinate coincides.
                 && random.nextInt(32) == pillar.height()) { // Pillar height coincides.
-                
+
                 if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) { // Either pillar width isn't considered or it coincides.
                     advanceTimes = advance;
                     targetSeed = target;
@@ -139,13 +142,13 @@ public class Simulation {
         }
         return false;
     }
-    
+
     private static void simulateGametick(Rand random, int gametickInterval) {
-    	
+
         for (int gametick = 0; gametick < gametickInterval; gametick++) {
-            
+
             // Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
-        	
+
             tickWeatherSim(random);
             //biomeSourceSim(random);
             //wakeSleepingPlayersSim(random);
@@ -168,11 +171,11 @@ public class Simulation {
         }
     }
 
-    
+
     private static void tickWeatherSim(Rand random) {
     	// We leave this method blank as weather calculations do not make calls in the end dimension.
     }
-    
+
     private static void mobSpawningSim(Rand random) {
         JSONObject chunksJson;  // global or in method scope
 
@@ -186,13 +189,20 @@ public class Simulation {
 
         // for every mob switch that was not made loop
         for(int i = 0; i < mobTypes.size() - (switches != null ? switches.size() : 0); i++) {
+            // passive mobs spawn on a % 400 timer synced to total world time
+            if (mobTypes.get(i).equals("Passive") && (switches == null || !switches.contains("Passive"))) {
+                if (initialTick + gametickDelay % 400L == 0L) {
+                    continue;
+                }
+            }
             // get mob spawning chunks
             for (int dx = -7; dx <= 7; ++dx) {
                 for (int dz = -7; dz <= 7; ++dz) {
 
 
 //                    random.nextFloat();
-
+//                     random.setSeedScrambled(123456789L); // test
+//                     System.out.println(random.nextInt(128)); // test
 
                     int chunkX = playerChunkX + dx;
                     int chunkZ = playerChunkZ + dz;
@@ -217,17 +227,20 @@ public class Simulation {
 
                         int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
                         int k = Cracker.roundUpToMultiple(surfaceY + 1, 16);
+//                         System.out.println("k is: " + k); // test
                         int bound = (k > 0) ? k : (sectionBase + 16 - 1);
 
                         y = random.nextInt(bound);
 
                     } else { // 1.7
+//                         System.out.println("version is" + version); // test
                         int highestSectionTop = ((Long) chunkObj.get("highestSectionTop")).intValue();
                         int bound = highestSectionTop + 16 - 1;
                         y = random.nextInt(bound);
                     }
+                    y += playerChunkY * 16;
                     // blockpos x y z
-//                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
+//                     System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ); // test
 
                     // spawn logic continues here
 
@@ -305,15 +318,15 @@ public class Simulation {
         }
 
     }
-    
+
     private static void doScheduledTicksSim(Rand random) {
     	// We leave this method blank as no calls will be made i < 4 - switches.size(); i++) {setup.
     }
-    
+
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
 
     	//super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
-	
+
 	    /* Ticking chunks are defined by players and their view distance.
 	    for (n4 = 0; n4 < this.players.size(); ++n4) {
 	        n = this.getChunkViewDistance();
@@ -325,28 +338,28 @@ public class Simulation {
 	    }
 	    */
 	    // the loadedChunks variable is the same as the function above, just multiply by the number of players.
-	        
-	                
+
+
 	    /*
 	    if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
 	        --this.ambientSoundCooldown;
 	    }
 	    */
-	    	
+
 	    //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
 	    //if (!this.players.isEmpty()) {
 	        random.nextInt(playersSize);
-	
+
 	        random.nextInt(11);
 	        random.nextInt(11);
 	        random.nextInt(11);
 	        //this.checkLight(n3, n2, n);
 	    //}
-	            
+
 	    for (int i = 0; i < loadedChunks ; i++) {
-	
+
 	    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
-	        
+
 	        /* We can notice there is uncertainty when trying to account for moodSound calls. But we can avoid bothering if we operate in a 6000 gametick margin from the last cave sound.
 	        this.profiler.swap("moodSound");
 	        if (this.ambientSoundCooldown == 0 && !this.isMultiplayer) {
@@ -364,14 +377,14 @@ public class Simulation {
 	        this.profiler.swap("checkLight");
 	        chunk.checkBorderLight();
 	        */
-	    	
+
 	        //this.profiler.swap("thunder"); // thunder makes a nextInt(1000) call every gametick even if not raining nor thundering.
 	        if (random.nextInt(100000) == 0 // && this.isRaining() && this.isThundering()) {
 	        ) { }
-	
+
 	        //this.profiler.swap("iceandsnow"); // iceandsnow makes a nextInt(16) call every gametick.
 	        if (random.nextInt(16) == 0) { }
-	
+
 	        //this.profiler.swap("tickBlocks"); // If anyone ever tries to actually account for random tick calls, they have our deepest respect.
 	        /*
 	        for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
@@ -671,7 +684,7 @@ public class Simulation {
             // Account for machine-specific calls here.
             int nonLineChunks = 0; // TODO: Set to the number of chunks that do not have custom machine lines.
             // control panel calls
-            System.out.println("Custom machine simulation not yet implemented.");
+            // System.out.println("Custom machine simulation not yet implemented.");
             // custom machine trigger line calls per chunk
             for (int i = 0; i < (RD - nonLineChunks /*the custom chunk exclusions */); i++) {
                 //custom machine line calls
