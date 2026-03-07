@@ -3,34 +3,32 @@ package com.cracker;
 import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.util.Rand;
 
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
-import java.io.FileReader;
-import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Simulation {
-
-    // Json loader for section base data
-
-
 
     public static int advanceTimes;
 	public static int gametickDelay;
 	public static long targetSeed;
 
-	public static final int limit = 100;
-	private static int playerChunkX = Settings.playerChunk[0];
-	private static int playerChunkZ = Settings.playerChunk[1];
-	private static final int RD = Settings.renderDistance;
-    private static final int playersSize = Settings.numPlayers; // square twice the render distance
-    private static final int loadedChunks = (1 + RD * 2) * (1 + RD * 2);
-    private static final String version = Settings.gameVersion;
-    private static final String machine = Settings.design;
-    private static List<String> switches = Settings.mobSwitches;
-    private static String jsonFile = machine + "_" + version + ".json";
-
+	public static final int limit = 255;
+	private static int RD() { return Settings.renderDistance; } 
+	private static int playersSize() { return Settings.numPlayers; } 
+	private static int loadedChunks() { int rd = Settings.renderDistance; return (1 + rd * 2) * (1 + rd * 2); } 
+	private static int playerChunkX() { return Settings.playerChunk[0]; } 
+	private static int playerChunkZ() { return Settings.playerChunk[1]; } 
+	private static String version() { return Settings.gameVersion; } 
+	private static String machine() { return Settings.design; } 
+	private static List<String> switches() { return Settings.mobSwitches; }
+	
+	private static final Map<String, Integer> MachineCalls = Map.of(
+		    "standard", 1,
+		    "kobra", 22,
+		    "flying machine", 1,
+		    "custom", 0
+		);
 
     public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
         
@@ -58,7 +56,11 @@ public class Simulation {
         
         int delay = 0;
         
-        do {
+        while (delay < 6000 - inputGameticks & !found) {
+        	
+    		delay++;
+    		
+    		gametickDelay = delay;
 
         	simulateGametick(randAlgorithm, 1);
         	
@@ -68,18 +70,33 @@ public class Simulation {
         	
         	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
         	
-            gametickDelay = delay;
-
-    		delay++;
-        	System.out.println("Delay: " + delay);
-        	
-        } while (delay < 6000 - inputGameticks & !found);
+        }
+        
+        System.out.println("Delay: " + gametickDelay);
 
     }
     
     private static boolean findTarget(Rand random, pillarData pillar) {
-
-        simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
+    	
+    	// Given every contraption in every version will make use of a piston in order to obtain the bedrock item, we need to simulate the final gametick up to the block event phase.
+    	
+        tickWeatherSim(random);
+        //biomeSourceSim(random);
+        //wakeSleepingPlayersSim(random);
+        //timeOfDaySim(random);
+        mobSpawningSim(random);
+        //chunkSourceSim(random);
+        //calculateAmbientDarknessSim(random);
+        doScheduledTicksSim(random);
+        tickChunksSim(random);
+        //chunkMapSim(random);
+        villagesSim(random);
+        villageSiegeSim(random);
+        //portalForcerSim(random);
+        
+        // Then comes the block event phase.
+        
+        simulateMachine(random); // This accounts for the calls pistons make before and including the last one, the one that moves/breaks the bedrock, in the final gametick.
         
         Rand helperTargeting = Rand.copyOf(random);
         long target = 0L;
@@ -103,7 +120,6 @@ public class Simulation {
                     return true;
                 }
             }
-            advance++;
             helperTargeting.advance(1);
         }
         return false;
@@ -143,73 +159,47 @@ public class Simulation {
     }
     
     private static void mobSpawningSim(Rand random) {
+    	
+    	HashMap<Chunk, Boolean> mobSpawningChunks = new HashMap<>();
 
-        JSONObject chunksJson;  // global or in method scope
+        for (int n = 0; n < playersSize(); ++n) {
+	        
+        	// We might change this so players can stay in different chunks (We are probably not doing that though).
 
-        try (FileReader reader = new FileReader(jsonFile)) {
-            JSONParser parser = new JSONParser();
-            JSONObject root = (JSONObject) parser.parse(reader);
-            chunksJson = (JSONObject) root.get("chunks"); // top-level "chunks" object
-        } catch (IOException | ParseException e) {
-            throw new RuntimeException("Failed to load chunk JSON", e);
+            for (int dx = -8; dx <= 8; ++dx) {
+                for (int dy = -8; dy <= 8; ++dy) {
+                    boolean bl = dx == -8 || dx == 8 || dy == -8 || dy == 8;
+                    Chunk object = new Chunk(dx + playerChunkX(), dy + playerChunkZ());
+                    if (!bl) {
+                        mobSpawningChunks.put(object, false);
+                        continue;
+                    }
+                    if (mobSpawningChunks.containsKey(object)) continue;
+                    mobSpawningChunks.put(object, true);
+                }
+            }
         }
 
         // for every mob switch that was not made loop
-        for(int i = 0; i < 4 - switches.size(); i++) {
+        for(int i = 0; i < 4 - switches().size(); i++) {
             // get mob spawning chunks
-            for (int dx = -7; dx <= 7; ++dx) {
-                for (int dz = -7; dz <= 7; ++dz) {
+            for (Chunk chunk : mobSpawningChunks.keySet()) {
+            	
+            	if (((Boolean)mobSpawningChunks.get(chunk)).booleanValue()) continue;
+            	
+            	// From getRandomPosInChunk():
 
-//                    random.setSeedScrambled(123456789L);
-//                    System.out.println(random.nextInt(128)); // test
+                int x = chunk.x * 16 + random.nextInt(16);
+                int z = chunk.z * 16 + random.nextInt(16);
+				int y = Heightmap.getHeight(x, z, chunk.x, chunk.z, 0, version(), random);
 
-                    int chunkX = playerChunkX + dx;
-                    int chunkZ = playerChunkZ + dz;
-
-                    int x = chunkX * 16 + random.nextInt(16);
-                    int z = chunkZ * 16 + random.nextInt(16);
-
-                    int lx = x & 15;
-                    int lz = z & 15;
-
-                    String chunkKey = chunkX + "," + chunkZ;
-                    JSONObject chunkObj = (JSONObject) chunksJson.get(chunkKey);
-
-                    int y; // version-dependent
-
-                    if (chunkObj == null) {
-                        y = random.nextInt(254);
-                    } else if (version.equals("1.8")) {
-                        JSONObject heightmap = (JSONObject) chunkObj.get("heightmap");
-                        Long hmY = (heightmap != null) ? (Long) heightmap.get(lx + "," + lz) : null;
-                        int surfaceY = (hmY != null) ? hmY.intValue() : 0;
-
-                        int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
-                        int k = Math.max(surfaceY + 1, 16);
-                        int bound = (k > 0) ? k : (sectionBase + 16 - 1);
-
-                        y = random.nextInt(bound);
-
-                    } else { // 1.7
-                        int highestSectionTop = ((Long) chunkObj.get("highestSectionTop")).intValue();
-                        int bound = highestSectionTop + 16 - 1;
-                        y = random.nextInt(bound);
-                    }
-//                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
-
-                    // spawn logic continues here
-                }
+                // spawn logic continues here
             }
-
-
-
-
         }
-    	// We leave this method blank for now because we will use mobswitches to prevent calls.
     }
     
     private static void doScheduledTicksSim(Rand random) {
-    	// We leave this method blank as no calls will be made i < 4 - switches.size(); i++) {setup.
+    	// We leave this method blank as no calls will be made.
     }
     
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
@@ -237,7 +227,7 @@ public class Simulation {
 	    	
 	    //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
 	    //if (!this.players.isEmpty()) {
-	        random.nextInt(playersSize);
+	        random.nextInt(playersSize());
 	
 	        random.nextInt(11);
 	        random.nextInt(11);
@@ -245,7 +235,7 @@ public class Simulation {
 	        //this.checkLight(n3, n2, n);
 	    //}
 	            
-	    for (int i = 0; i < loadedChunks ; i++) {
+	    for (int i = 0; i < loadedChunks() ; i++) {
 	
 	    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
 	        
@@ -319,7 +309,17 @@ public class Simulation {
     private static void playerManagerSim(Rand random) {
     	// TODO ?
     }
+    
+    private static void simulateMachine(Rand random) {
+        
+    	int pistons = MachineCalls.getOrDefault(machine(), 0);
 
+        for (int i = 0; i < pistons; i++) {
+        	
+            random.nextFloat(); // Piston playSound() call.
+            
+        }
+    }
 
     private static void simulatePopulation(Rand random) {
         int dirtSize = 33;
@@ -366,7 +366,7 @@ public class Simulation {
         int lapisCount = 1;
         int lapisSpread = 16;
 
-        // --- Dirt ---
+// --- Dirt ---
         for (int i = 0; i < dirtCount; i++) {
             random.nextInt(16);
             random.nextInt(dirtMaxHeight - dirtMinHeight);
@@ -510,83 +510,15 @@ public class Simulation {
             }
         }
     }
+    
+    public static class Chunk {
+        public final int x;
+        public final int z;
 
-    private static void simulateMachine(Rand random) {
-        // TODO ?
-
-        if (machine.equals("standard")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 2; // chunks that have instant line excluding the control chunk and 2 breaking chunks   
-            // control panel calls
-            
-            // redstone line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and 2 breaking chunks */); i++) {
-                //piston retract calls
-                random.nextFloat();
-            }
-            
-            // chunk load calls
-
-            // breaker calls
-            if (version.equals("1.8")) {
-                // 1.8 has slime so different calls
-
-            } else {
-                // other versions without slime
-
-            }
-
-        } else if (machine.equals("kobra")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 5; // chunks that have instant line excluding the control chunk and the kobra itself
-            // control panel calls
-
-            // infinity line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the kobra itself */); i++) {
-                //infinity line calls
-                //todo
-                random.nextFloat();
-                random.nextFloat();
-            }
-
-            // chunk load calls
-
-            // kobra calls
-            // for pistons in kobra?
-        } else if (machine.equals("flying machine")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 4; // chunks that have instant line excluding the control chunk and the flying machine itself
-            // control panel calls
-
-            // flying machine line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the flying machine itself */); i++) {
-                //flying machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // flying machine calls
-
-        } else if (machine.equals("custom")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 0; // TODO: Set to the number of chunks that do not have custom machine lines.
-            // control panel calls
-            System.out.println("Custom machine simulation not yet implemented.");
-            // custom machine trigger line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*the custom chunk exclusions */); i++) {
-                //custom machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // custom machine calls
-
+        public Chunk(int x, int z) {
+            this.x = x;
+            this.z = z;
         }
-            
     }
 
 }

@@ -15,6 +15,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -27,6 +28,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -35,6 +37,9 @@ import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.event.PopupMenuListener;
+
+import com.cracker.Heightmap.HeightMap;
+
 import javax.swing.event.PopupMenuEvent;
 
 public class GUI {
@@ -78,6 +83,7 @@ public class GUI {
     private final List<JTextField> hopperFields = new ArrayList<>();
     
     private JLabel resultLabel;
+    private JLabel schematicLabel;
 
     private JTextField gameticksField;
     private JTextField endstoneField;
@@ -89,6 +95,8 @@ public class GUI {
     private JCheckBox widthEnabledCheck;
 
     private JButton runButton;
+    
+    private File schematicFile;
 
     public void show() {
         frame = new JFrame("Bedrock Item RNG");
@@ -327,6 +335,63 @@ public class GUI {
         }
 
         panel.add(mobSwitchPanel);
+        
+        panel.add(Box.createVerticalStrut(10));
+
+        JLabel schematicTitle = new JLabel("Heightmap Schematic");
+        schematicTitle.setFont(schematicTitle.getFont().deriveFont(Font.BOLD));
+        schematicTitle.setAlignmentX(JLabel.CENTER_ALIGNMENT);
+        panel.add(schematicTitle);
+
+        JPanel schematicRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+        JButton chooseSchematic = new JButton("Choose File");
+        JButton showSchematic = new JButton("Show");
+        schematicLabel = new JLabel("No file selected");
+
+        chooseSchematic.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+                    "Schematic Files (*.schematic)", "schematic"
+            ));
+
+            if (chooser.showOpenDialog(frame) == JFileChooser.APPROVE_OPTION) {
+                schematicFile = chooser.getSelectedFile();
+                schematicLabel.setText(schematicFile.getName());
+            }
+        });
+
+        showSchematic.addActionListener(e -> {
+            if (schematicFile == null) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        "Please select a schematic file first.",
+                        "No File Selected",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            try {
+                SchematicLoader.SchematicData data = SchematicLoader.load(schematicFile);
+                new SchematicViewer(data);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        "Failed to load schematic.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                ex.printStackTrace();
+            }
+        });
+
+        schematicRow.add(chooseSchematic);
+        schematicRow.add(showSchematic);
+        schematicRow.add(schematicLabel);
+
+        panel.add(schematicRow);
+
 
         //savestate checkbox
         savestateCheck = new JCheckBox("Use Savestates");
@@ -578,32 +643,32 @@ public class GUI {
         tabs.addTab("Cracker", panel);
     }
 
-private void crackClicked() {
-    try {
-
-        List<Integer> readings = new ArrayList<>();
-        for (JTextField field : hopperFields) {
-            readings.add(Integer.valueOf(field.getText().trim()));
-        }
-//        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
-        Cracker.crackSeed(readings);
-
-        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
-
-        runButton.setEnabled(true);
-
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(
-            frame,
-            "Please enter valid numbers in all fields (Cracker)",
-            "Invalid Input",
-            JOptionPane.ERROR_MESSAGE
-        );
-    } catch (RuntimeException e) {
-        resultLabel.setText("No seed found");
-        runButton.setEnabled(false);
-    }
-}
+	private void crackClicked() {
+	    try {
+	
+	        List<Integer> readings = new ArrayList<>();
+	        for (JTextField field : hopperFields) {
+	            readings.add(Integer.valueOf(field.getText().trim()));
+	        }
+	//        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
+	        Cracker.crackSeed(readings);
+	
+	        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
+	
+	        runButton.setEnabled(true);
+	
+	    } catch (NumberFormatException e) {
+	        JOptionPane.showMessageDialog(
+	            frame,
+	            "Please enter valid numbers in all fields (Cracker)",
+	            "Invalid Input",
+	            JOptionPane.ERROR_MESSAGE
+	        );
+	    } catch (RuntimeException e) {
+	        resultLabel.setText("No seed found");
+	        runButton.setEnabled(false);
+	    }
+	}
 
     private void runClicked() {
         System.out.println("run clicked");
@@ -625,6 +690,7 @@ private void crackClicked() {
                 }
             }
         }
+
         if (!playerChunkXField.getText().isEmpty() && !playerChunkZField.getText().isEmpty()) {
             Settings.playerChunk[0] = Integer.parseInt(playerChunkXField.getText().trim());
             Settings.playerChunk[1] = Integer.parseInt(playerChunkZField.getText().trim());
@@ -632,6 +698,15 @@ private void crackClicked() {
 
 
         try {
+        	
+        	// Schematic reading and heightmap initialization.
+                
+            Settings.schematic = SchematicLoader.load(schematicFile);
+                
+            Settings.heightMap = new HeightMap();
+            
+            // Coordinate correction for negative zero values.
+        	
             String xText = bedrockXField.getText().trim();
             int x;
             if (xText.equals("-0")) {
@@ -647,6 +722,8 @@ private void crackClicked() {
             } else {
                 z = Integer.parseInt(zText);
             }
+            
+            // Pillar height calculation and boundaries.
             
             int y = Integer.parseInt(bedrockYField.getText().trim());
             int platformHeight = Integer.parseInt(endstoneField.getText().trim());
@@ -664,10 +741,9 @@ private void crackClicked() {
             	pillarWidth = Integer.parseInt(width.getText());
             }
             
+            // 
+            
             int gameticks = Integer.parseInt(gameticksField.getText().trim());
-
-            String version = (String) versionBox.getSelectedItem();
-            System.out.println("Minecraft version: " + version);
 
             Cracker.pillarData pData = new Cracker.pillarData(x, z, pillarHeight, pillarWidth, forceWidth);
 
@@ -689,7 +765,14 @@ private void crackClicked() {
                 "Invalid Input",
                 JOptionPane.ERROR_MESSAGE
             );
-        }
+		} catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Unless all mobswitches are selected, a schematic file must be selected in order to simulate mob spawning algorithm.",
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE
+                );
+		}
     }
     private void clearClicked(String tab) {
         // add confirmation dialog
