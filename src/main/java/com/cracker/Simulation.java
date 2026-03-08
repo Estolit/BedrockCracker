@@ -14,10 +14,6 @@ import java.util.Map;
 
 public class Simulation {
 
-    // Json loader for section base data
-
-
-
     public static int advanceTimes;
 	public static int gametickDelay;
 	public static long targetSeed;
@@ -232,8 +228,9 @@ public class Simulation {
                     int lx = x & 15;
                     int lz = z & 15;
 
-                    String chunkKey = chunkX + "," + chunkZ;
-                    JSONObject chunkObj = (JSONObject) chunksJson.get(chunkKey);
+                int x = chunk.x * 16 + random.nextInt(16);
+                int z = chunk.z * 16 + random.nextInt(16);
+				int y = Heightmap.getHeight(x, z, chunk.x, chunk.z, 0, version(), random);
 
                     int y; // version-dependent
 
@@ -330,16 +327,12 @@ public class Simulation {
                     }
                 }
             }
-
-
-
-
         }
 
     }
 
     private static void doScheduledTicksSim(Rand random) {
-    	// We leave this method blank as no calls will be made i < 4 - switches.size(); i++) {setup.
+    	// We leave this method blank as no calls will be made.
     }
 
     private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
@@ -449,7 +442,17 @@ public class Simulation {
     private static void playerManagerSim(Rand random) {
     	// TODO ?
     }
+    
+    private static void simulateMachine(Rand random) {
+        
+    	int pistons = MachineCalls.getOrDefault(machine(), 0);
 
+        for (int i = 0; i < pistons; i++) {
+        	
+            random.nextFloat(); // Piston playSound() call.
+            
+        }
+    }
 
     private static void simulatePopulation(Rand random) {
         int dirtSize = 33;
@@ -640,6 +643,10 @@ public class Simulation {
             }
         }
     }
+    
+    public static class Chunk {
+        public final int x;
+        public final int z;
 
     private static void simulateMachine(Rand random) {
         // TODO ?
@@ -716,7 +723,6 @@ public class Simulation {
             // custom machine calls
 
         }
-            
     }
 
 }

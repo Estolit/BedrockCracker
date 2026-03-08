@@ -55,6 +55,7 @@ public class GUI {
     private final List<JTextField> hopperFields = new ArrayList<>();
     
     private JLabel resultLabel;
+    private JLabel schematicLabel;
 
     private JTextField gameticksField;
     private JTextField endstoneField;
@@ -782,32 +783,32 @@ public class GUI {
         tabs.addTab("Cracker", panel);
     }
 
-private void crackClicked() {
-    try {
-
-        List<Integer> readings = new ArrayList<>();
-        for (JTextField field : hopperFields) {
-            readings.add(Integer.valueOf(field.getText().trim()));
-        }
-//        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
-        Cracker.crackSeed(readings);
-
-        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
-
-        runButton.setEnabled(true);
-
-    } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(
-            frame,
-            "Please enter valid numbers in all fields (Cracker)",
-            "Invalid Input",
-            JOptionPane.ERROR_MESSAGE
-        );
-    } catch (RuntimeException e) {
-        resultLabel.setText("No seed found");
-        runButton.setEnabled(false);
-    }
-}
+	private void crackClicked() {
+	    try {
+	
+	        List<Integer> readings = new ArrayList<>();
+	        for (JTextField field : hopperFields) {
+	            readings.add(Integer.valueOf(field.getText().trim()));
+	        }
+	//        readings = List.of(11, 3, 9, 7, 15, 0, 0, 13, 7, 5, 7, 0, 9, 6, 8, 8);
+	        Cracker.crackSeed(readings);
+	
+	        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
+	
+	        runButton.setEnabled(true);
+	
+	    } catch (NumberFormatException e) {
+	        JOptionPane.showMessageDialog(
+	            frame,
+	            "Please enter valid numbers in all fields (Cracker)",
+	            "Invalid Input",
+	            JOptionPane.ERROR_MESSAGE
+	        );
+	    } catch (RuntimeException e) {
+	        resultLabel.setText("No seed found");
+	        runButton.setEnabled(false);
+	    }
+	}
 
     private void runClicked() {
         System.out.println("run clicked");
@@ -826,6 +827,15 @@ private void crackClicked() {
             }
         }
         try {
+        	
+        	// Schematic reading and heightmap initialization.
+                
+            Settings.schematic = SchematicLoader.load(schematicFile);
+                
+            Settings.heightMap = new HeightMap();
+            
+            // Coordinate correction for negative zero values.
+        	
             String xText = bedrockXField.getText().trim();
             int x;
             if (xText.equals("-0")) {
@@ -842,6 +852,8 @@ private void crackClicked() {
                 z = Integer.parseInt(zText);
             }
             
+            // Pillar height calculation and boundaries.
+            
             int y = Integer.parseInt(bedrockYField.getText().trim());
             int platformHeight = Integer.parseInt(endstoneField.getText().trim());
             int pillarHeight = y - platformHeight;
@@ -857,6 +869,8 @@ private void crackClicked() {
             if (forceWidth) {
             	pillarWidth = Integer.parseInt(width.getText());
             }
+            
+            // 
             
             int gameticks = Integer.parseInt(gameticksField.getText().trim());
             Settings.initialTick = Integer.parseInt(initialTickField.getText().trim()) % 400;
@@ -883,7 +897,14 @@ private void crackClicked() {
                 "Invalid Input",
                 JOptionPane.ERROR_MESSAGE
             );
-        }
+		} catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Unless all mobswitches are selected, a schematic file must be selected in order to simulate mob spawning algorithm.",
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE
+                );
+		}
     }
     private void clearClicked(String tab) {
         // add confirmation dialog
