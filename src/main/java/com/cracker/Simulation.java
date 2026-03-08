@@ -10,6 +10,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class Simulation {
 
@@ -21,7 +22,7 @@ public class Simulation {
 	public static int gametickDelay;
 	public static long targetSeed;
     public static int initialTick;
-	public static final int limit = 100;
+	public static final int limit = 255;
 	private static int playerChunkX;
     private static int playerChunkY;
 	private static int playerChunkZ;
@@ -92,7 +93,11 @@ public class Simulation {
 
         int delay = 0;
 
-        do {
+        while (delay < 6000 - inputGameticks & !found) {
+
+    		delay++;
+
+    		gametickDelay = delay;
 
         	simulateGametick(randAlgorithm, 1);
 
@@ -102,21 +107,36 @@ public class Simulation {
 
         	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
 
-            gametickDelay = delay;
+        }
 
-    		delay++;
-//        	System.out.println("Delay: " + delay);
-
-        } while (delay < 6000 - inputGameticks & !found);
+        System.out.println("Delay: " + gametickDelay);
 
     }
 
     private static boolean findTarget(Rand random, pillarData pillar) {
 
-        simulateMachine(random); // This simulates every call inside the gametick the pillar generates in.
+    	// Given every contraption in every version will make use of a piston in order to obtain the bedrock item, we need to simulate the final gametick up to the block event phase.
+
+        tickWeatherSim(random);
+        //biomeSourceSim(random);
+        //wakeSleepingPlayersSim(random);
+        //timeOfDaySim(random);
+        mobSpawningSim(random);
+        //chunkSourceSim(random);
+        //calculateAmbientDarknessSim(random);
+        doScheduledTicksSim(random);
+        tickChunksSim(random);
+        //chunkMapSim(random);
+        villagesSim(random);
+        villageSiegeSim(random);
+        //portalForcerSim(random);
+
+        // Then comes the block event phase.
+
+        simulateMachine(random); // This accounts for the calls pistons make before and including the last one, the one that moves/breaks the bedrock, in the final gametick.
 
         Rand helperTargeting = Rand.copyOf(random);
-        long target;
+        long target = 0L;
 
         for (int advance = 0; advance < limit; advance++) { // This loop tests every seed after the one provided and finds the first one than would generate the pillar in the desired configuration.
 
@@ -137,7 +157,6 @@ public class Simulation {
                     return true;
                 }
             }
-            advance++;
             helperTargeting.advance(1);
         }
         return false;
@@ -477,7 +496,7 @@ public class Simulation {
         int lapisCount = 1;
         int lapisSpread = 16;
 
-        // --- Dirt ---
+// --- Dirt ---
         for (int i = 0; i < dirtCount; i++) {
             random.nextInt(16);
             random.nextInt(dirtMaxHeight - dirtMinHeight);
@@ -624,7 +643,7 @@ public class Simulation {
 
     private static void simulateMachine(Rand random) {
         // TODO ?
-
+        // move to Designs.java
         if (machine.equals("standard")) {
             // Account for machine-specific calls here.
             int nonLineChunks = 2; // chunks that have instant line excluding the control chunk and 2 breaking chunks   
