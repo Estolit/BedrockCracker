@@ -11,8 +11,8 @@ flowchart TB
     
     subgraph step1 [Step 1: Installation]
         direction LR
-        download["`Download the program from the <a href='https://github.com/Estolit/BedrockCracker/releases'>releases</a>`"]
-        clone["`Clone the <a href='https://github.com/Estolit/BedrockCracker'>repository</a> from GitHub`"]
+        download["Download the program from the <a href='https://github.com/Estolit/BedrockCracker/releases'>releases</a>"]
+        clone["Clone the <a href='https://github.com/Estolit/BedrockCracker'>repository</a> from GitHub"]
         --> buildProgram["`Build the program`"]
         buildProgram & download
         -->
@@ -23,10 +23,19 @@ flowchart TB
         direction LR
         subgraph preBuild[Preparation]
             watch["watch the <a href='https://www.youtube.com/watch?v=dQw4w9WgXcQ' target='_blank'>tutorial video</a>"] 
-            -->
-            run1["`run the \<*design?*\> program and input your settings`"]
-            -->
-            get["`get the outputed world download or .nbt schematic file`"]
+            -.->
+            choice{"`Choose Design`"}
+            
+            preset["`Use preset design`"]
+            custom["`Create custom design`"]
+            
+            choice -->|Preset| preset
+            choice -->|Custom| custom
+            
+            custom --> upload["`Upload .nbt schematic file`"]
+            preset --> get["`Get the preset world download`"]
+            upload --> get
+            
         end
         subgraph build[Build your setup]
             building["`build your setup in Minecraft using the provided files`"]

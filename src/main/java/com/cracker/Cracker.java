@@ -47,34 +47,28 @@ public class Cracker {
     	if (pData.z >= 0) { chunkZ = pData.z % 16; } else { chunkZ = 15 + (pData.z % -16); }
     	int randXoffset = chunkX;
     	int randZoffset = chunkZ;
-    	if (chunkX > 7) { randXoffset += -8; } else { randXoffset += 8; }
-    	if (chunkZ > 7) { randZoffset += -8; } else { randZoffset += 8; }
+    	if (chunkX > 7) { randXoffset -= 8; } else { randXoffset += 8; }
+    	if (chunkZ > 7) { randZoffset -= 8; } else { randZoffset += 8; }
     	int randHeight = pData.height - 7;
     	int randRadius = (pData.width - 1) / 2 - 1;
-    	pillarData updated = new pillarData(randXoffset, randZoffset, randHeight, randRadius, pData.forceWidth);
-    	return updated;
+        return new pillarData(randXoffset, randZoffset, randHeight, randRadius, pData.forceWidth);
     }
-    
-    public static final class pillarData {
-    	
-        private final int x;
-        private final int z;
-        private final int height;
-        private final int width;
-        private final boolean forceWidth;
-        
-        public pillarData(int x, int z, int height, int width, boolean forceWidth) {
-            this.x = x;
-            this.z = z;
-            this.height = height;
-            this.width = width;
-            this.forceWidth = forceWidth;
+    // steal from MathHelper class in Minecraft
+    public static int roundUpToMultiple(int dividend, int divisor) {
+        if (divisor == 0) {
+            return 0;
+        } else if (dividend == 0) {
+            return divisor;
+        } else {
+            if (dividend < 0) {
+                divisor *= -1;
+            }
+
+            int remainder = dividend % divisor;
+            return remainder == 0 ? dividend : dividend + divisor - remainder;
         }
-        
-        public int x() { return x; }
-        public int z() { return z; }
-        public int height() { return height; }
-        public int width() { return width; }
-        public boolean forceWidth() { return forceWidth; }
+    }
+    public record pillarData(int x, int z, int height, int width, boolean forceWidth) {
+
     }
 }
