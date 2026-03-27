@@ -39,6 +39,8 @@ public class Cracker {
         
         // We can now use Simulation.advanceTimes to know how many calls and which ones to make
 	}
+	
+    public record pillarData(int x, int z, int height, int width, boolean forceWidth) {}
     
     public static pillarData validData(pillarData pData) {
     	int chunkX;
@@ -67,8 +69,5 @@ public class Cracker {
             int remainder = dividend % divisor;
             return remainder == 0 ? dividend : dividend + divisor - remainder;
         }
-    }
-    public record pillarData(int x, int z, int height, int width, boolean forceWidth) {
-
     }
 }

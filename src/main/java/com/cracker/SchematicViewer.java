@@ -5,7 +5,7 @@ import java.awt.*;
 
 public class SchematicViewer extends JFrame {
 
-    public SchematicViewer(SchematicLoader.SchematicData schematic) {
+    public SchematicViewer(Schematic.SchematicData schematic) {
         setTitle("Schematic Viewer");
         setSize(800, 800);
         setLocationRelativeTo(null);
@@ -18,9 +18,9 @@ public class SchematicViewer extends JFrame {
 
     private static class SchematicPanel extends JPanel {
 
-        private final SchematicLoader.SchematicData schematic;
+        private final Schematic.SchematicData schematic;
 
-        public SchematicPanel(SchematicLoader.SchematicData schematic) {
+        public SchematicPanel(Schematic.SchematicData schematic) {
             this.schematic = schematic;
         }
 

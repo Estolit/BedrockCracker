@@ -10,7 +10,6 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 public class Simulation {
 
@@ -192,6 +191,9 @@ public class Simulation {
     }
 
     private static void mobSpawningSim(Rand random) {
+    	
+    	if (switches != null && switches.size() == mobTypes.size()) { return; }
+    	
         JSONObject chunksJson;  // global or in method scope
 
         try (FileReader reader = new FileReader(jsonFile)) {
@@ -216,6 +218,7 @@ public class Simulation {
 
 
 //                    random.nextFloat();
+
 //                     random.setSeedScrambled(123456789L); // test
 //                     System.out.println(random.nextInt(128)); // test
 
@@ -228,9 +231,8 @@ public class Simulation {
                     int lx = x & 15;
                     int lz = z & 15;
 
-                int x = chunk.x * 16 + random.nextInt(16);
-                int z = chunk.z * 16 + random.nextInt(16);
-				int y = Heightmap.getHeight(x, z, chunk.x, chunk.z, 0, version(), random);
+                    String chunkKey = chunkX + "," + chunkZ;
+                    JSONObject chunkObj = (JSONObject) chunksJson.get(chunkKey);
 
                     int y; // version-dependent
 
@@ -256,6 +258,7 @@ public class Simulation {
                     }
                     y += playerChunkY * 16;
                     // blockpos x y z
+//                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
 //                     System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ); // test
 
                     // spawn logic continues here
@@ -327,6 +330,10 @@ public class Simulation {
                     }
                 }
             }
+
+
+
+
         }
 
     }
@@ -445,7 +452,7 @@ public class Simulation {
     
     private static void simulateMachine(Rand random) {
         
-    	int pistons = MachineCalls.getOrDefault(machine(), 0);
+    	int pistons = 0; // TODO
 
         for (int i = 0; i < pistons; i++) {
         	
@@ -643,86 +650,4 @@ public class Simulation {
             }
         }
     }
-    
-    public static class Chunk {
-        public final int x;
-        public final int z;
-
-    private static void simulateMachine(Rand random) {
-        // TODO ?
-        // move to Designs.java
-        if (machine.equals("standard")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 2; // chunks that have instant line excluding the control chunk and 2 breaking chunks   
-            // control panel calls
-            
-            // redstone line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and 2 breaking chunks */); i++) {
-                //piston retract calls
-                random.nextFloat();
-            }
-            
-            // chunk load calls
-
-            // breaker calls
-            if (version.equals("1.8")) {
-                // 1.8 has slime so different calls
-
-            } else {
-                // other versions without slime
-
-            }
-
-        } else if (machine.equals("kobra")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 5; // chunks that have instant line excluding the control chunk and the kobra itself
-            // control panel calls
-
-            // infinity line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the kobra itself */); i++) {
-                //infinity line calls
-                //todo
-                random.nextFloat();
-                random.nextFloat();
-            }
-
-            // chunk load calls
-
-            // kobra calls
-            // for pistons in kobra?
-        } else if (machine.equals("flying machine")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 4; // chunks that have instant line excluding the control chunk and the flying machine itself
-            // control panel calls
-
-            // flying machine line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*chunks that have instant line excluding the control chunk and the flying machine itself */); i++) {
-                //flying machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // flying machine calls
-
-        } else if (machine.equals("custom")) {
-            // Account for machine-specific calls here.
-            int nonLineChunks = 0; // TODO: Set to the number of chunks that do not have custom machine lines.
-            // control panel calls
-            // System.out.println("Custom machine simulation not yet implemented.");
-            // custom machine trigger line calls per chunk
-            for (int i = 0; i < (RD - nonLineChunks /*the custom chunk exclusions */); i++) {
-                //custom machine line calls
-                //todo
-                
-            }
-
-            // chunk load calls
-
-            // custom machine calls
-
-        }
-    }
-
 }

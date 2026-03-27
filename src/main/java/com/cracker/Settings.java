@@ -2,8 +2,6 @@ package com.cracker;
 
 import java.util.List;
 
-import com.cracker.Heightmap.HeightMap;
-
 public class Settings {
     //public access stuff
     public static String design = "standard";
