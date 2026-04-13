@@ -5,7 +5,9 @@ import java.awt.*;
 
 public class SchematicViewer extends JFrame {
 
-    public SchematicViewer(Schematic.SchematicData schematic) {
+    private static final long serialVersionUID = 1L;
+
+	public SchematicViewer(Schematic.SchematicData schematic) {
         setTitle("Schematic Viewer");
         setSize(800, 800);
         setLocationRelativeTo(null);
@@ -18,7 +20,8 @@ public class SchematicViewer extends JFrame {
 
     private static class SchematicPanel extends JPanel {
 
-        private final Schematic.SchematicData schematic;
+        private static final long serialVersionUID = 1L;
+		private final Schematic.SchematicData schematic;
 
         public SchematicPanel(Schematic.SchematicData schematic) {
             this.schematic = schematic;
@@ -46,11 +49,14 @@ public class SchematicViewer extends JFrame {
                             break;
                         }
                     }
+                    
+                    int offsetX = (getWidth() - width * cellSize) / 2;
+                    int offsetZ = (getHeight() - length * cellSize) / 2;
 
                     g.setColor(getColorForBlock(topBlock));
                     g.fillRect(
-                            x * cellSize,
-                            z * cellSize,
+                            offsetX + x * cellSize,
+                            offsetZ + z * cellSize,
                             cellSize,
                             cellSize
                     );

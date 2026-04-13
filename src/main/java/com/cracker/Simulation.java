@@ -1,6 +1,5 @@
 package com.cracker;
 
-import com.cracker.Cracker.pillarData;
 import com.seedfinding.latticg.util.Rand;
 
 import org.json.simple.JSONObject;
@@ -12,15 +11,19 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Simulation {
-
+	
+	public static final int limit = 255;
+	
+	private static int populationPosX;
+	private static int populationPosZ;
+	private static int pillarHeight;
+	private static int pillarRadius;
+	
     public static int advanceTimes;
 	public static int gametickDelay;
+	
 	public static long targetSeed;
-    public static int initialTick;
-	public static final int limit = 255;
-	private static int playerChunkX;
-    private static int playerChunkY;
-	private static int playerChunkZ;
+	
 	private static int RD;
     private static boolean isMultiplayer;
     private static int playersSize;
@@ -33,10 +36,6 @@ public class Simulation {
     private static String jsonFile;
     private static final List<String> mobTypes = List.of("Hostile", "Passive", "Water", "Ambient");
 	private static void initializeSettings() {
-		playerChunkX = Settings.playerChunk[0];
-        playerChunkY = Settings.playerChunk[1];
-		playerChunkZ = Settings.playerChunk[2];
-        initialTick = Settings.initialTick;
 		RD = Settings.renderDistance;
         isMultiplayer = Settings.multiplayer;
 		playersSize = Settings.numPlayers;
@@ -59,11 +58,16 @@ public class Simulation {
         System.out.println(Arrays.toString(extraPlayerPos));
 	}
 
-
-    public static void simulate(Rand random, int inputGameticks, pillarData pillar) {
+    public static void simulate() {
+    	
+    	Rand random = Rand.ofInternalSeed(Cracker.lcg, Cracker.cracked);
+    	
         // Refresh settings from GUI each time simulate is called
         initializeSettings();
-        System.out.println("All settings: "+ "playerChunkX: " + playerChunkX + ", "+ "playerChunkZ: " + playerChunkZ + ", "+ "RD: " + RD + ", "+ "playersSize: " + playersSize + ", "+ "loadedChunks: " + loadedChunks + ", "+ "version: " + version + ", "+ "machine: " + machine + ", "+ "switches: " + switches + ", "+ "jsonFile: " + jsonFile + ", "+ "Arrays.toString(mainPlayerPos): " + Arrays.toString(mainPlayerPos) + ", "+ "Arrays.toString(extraPlayerPos): " + Arrays.toString(extraPlayerPos) + ", "+ "initialTick);: " + initialTick);
+        
+        obtainPopulationGoals();
+        
+        System.out.println("All settings: " + "RD: " + RD + ", "+ "playersSize: " + playersSize + ", "+ "loadedChunks: " + loadedChunks + ", "+ "version: " + version + ", "+ "machine: " + machine + ", "+ "switches: " + switches + ", "+ "jsonFile: " + jsonFile + ", "+ "Arrays.toString(mainPlayerPos): " + Arrays.toString(mainPlayerPos) + ", "+ "Arrays.toString(extraPlayerPos): " + Arrays.toString(extraPlayerPos));
         // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
 
         for (int hopper = 0; hopper < 16; hopper++) {
@@ -78,17 +82,17 @@ public class Simulation {
 
         // Now we find the desired seed.
 
-        simulateGametick(random, inputGameticks);
+        simulateGametick(random, Settings.defaultGameticks);
 
         Rand randAlgorithm = Rand.copyOf(random); // We save the seed for the algorithm.
 
-        boolean found = findTarget(random, pillar);
+        boolean found = findTarget(random);
 
         // If the seed is too far away from the one we would have after accounting for the gametick interval, we can add delay to it. We use the following algorithm.
 
         int delay = 0;
 
-        while (delay < 6000 - inputGameticks & !found) {
+        while (delay < 6000 - Settings.defaultGameticks & !found) {
 
     		delay++;
 
@@ -98,17 +102,16 @@ public class Simulation {
 
         	Rand helperAlgorithm = Rand.copyOf(randAlgorithm);
 
-        	found = findTarget(randAlgorithm, pillar);
+        	found = findTarget(randAlgorithm);
 
         	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
 
         }
 
-        System.out.println("Delay: " + gametickDelay);
-
+        System.out.println("Delay: " + gametickDelay);    	
     }
 
-    private static boolean findTarget(Rand random, pillarData pillar) {
+    private static boolean findTarget(Rand random) {
 
     	// Given every contraption in every version will make use of a piston in order to obtain the bedrock item, we need to simulate the final gametick up to the block event phase.
 
@@ -141,11 +144,11 @@ public class Simulation {
             simulatePopulation(random); // Simulates ore generation.
 
             if (random.nextInt(5) == 0  // Pillar generates.
-                && random.nextInt(16) == pillar.x() // Pillar x coordinate coincides.
-                && random.nextInt(16) == pillar.z() // Pillar z coordinate coincides.
-                && random.nextInt(32) == pillar.height()) { // Pillar height coincides.
+                && random.nextInt(16) == populationPosX // Pillar x coordinate coincides.
+                && random.nextInt(16) == populationPosZ // Pillar z coordinate coincides.
+                && random.nextInt(32) == pillarHeight) { // Pillar height coincides.
 
-                if (!pillar.forceWidth() || random.nextInt(4) == pillar.width()) { // Either pillar width isn't considered or it coincides.
+                if (Settings.forceWidth || random.nextInt(4) == pillarRadius) { // Either pillar width isn't considered or it coincides.
                     advanceTimes = advance;
                     targetSeed = target;
                     System.out.println("targetSeed: " + target);
@@ -208,7 +211,7 @@ public class Simulation {
         for(int i = 0; i < mobTypes.size() - (switches != null ? switches.size() : 0); i++) {
             // passive mobs spawn on a % 400 timer synced to total world time
             if (mobTypes.get(i).equals("Passive") && (switches == null || !switches.contains("Passive"))) {
-                if (initialTick + gametickDelay % 400L == 0L) {
+                if (gametickDelay % 400L == 0L) { // Maybe we need to rework how we keep track of game ticks? TODO
                     continue;
                 }
             }
@@ -222,8 +225,8 @@ public class Simulation {
 //                     random.setSeedScrambled(123456789L); // test
 //                     System.out.println(random.nextInt(128)); // test
 
-                    int chunkX = playerChunkX + dx;
-                    int chunkZ = playerChunkZ + dz;
+                    int chunkX = mainPlayerPos[0]/16 + dx;
+                    int chunkZ = mainPlayerPos[2]/16 + dz;
 
                     int x = chunkX * 16 + random.nextInt(16);
                     int z = chunkZ * 16 + random.nextInt(16);
@@ -244,7 +247,7 @@ public class Simulation {
                         int surfaceY = (hmY != null) ? hmY.intValue() : 0;
 
                         int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
-                        int k = Cracker.roundUpToMultiple(surfaceY + 1, 16);
+                        int k = roundUpToMultiple(surfaceY + 1, 16);
 //                         System.out.println("k is: " + k); // test
                         int bound = (k > 0) ? k : (sectionBase + 16 - 1);
 
@@ -256,7 +259,7 @@ public class Simulation {
                         int bound = highestSectionTop + 16 - 1;
                         y = random.nextInt(bound);
                     }
-                    y += playerChunkY * 16;
+                    y += (mainPlayerPos[1] + 15) & ~15;
                     // blockpos x y z
 //                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
 //                     System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ); // test
@@ -452,7 +455,7 @@ public class Simulation {
     
     private static void simulateMachine(Rand random) {
         
-    	int pistons = 0; // TODO
+    	int pistons = 22; // TODO
 
         for (int i = 0; i < pistons; i++) {
         	
@@ -648,6 +651,36 @@ public class Simulation {
             for (int l = 0; l < lapisSize; ++l) {
                 random.nextDouble();
             }
+        }
+    }
+    
+	private static void obtainPopulationGoals() {
+
+    	int chunkPosX = Settings.bedrockPos[0] >= 0 ? Settings.bedrockPos[0] % 16 : 15 + (Settings.bedrockPos[0] % -16);
+    	int chunkPosZ = Settings.bedrockPos[2] >= 0 ? Settings.bedrockPos[2] % 16 : 15 + (Settings.bedrockPos[2] % -16);
+    	
+    	populationPosX = chunkPosX > 7 ? chunkPosX - 8 : chunkPosX + 8;
+    	populationPosZ = chunkPosZ > 7 ? chunkPosZ - 8 : chunkPosZ + 8;
+
+    	pillarHeight = Settings.bedrockPos[1] - Settings.endstoneHeight - 7;
+    	
+    	pillarRadius = (Settings.pillarWidth - 1) / 2 - 1;
+	}
+	
+    // steal from MathHelper class in Minecraft
+    public static int roundUpToMultiple(int dividend, int divisor) {
+    	
+        if (divisor == 0) {
+            return 0;
+        } else if (dividend == 0) {
+            return divisor;
+        } else {
+            if (dividend < 0) {
+                divisor *= -1;
+            }
+
+            int remainder = dividend % divisor;
+            return remainder == 0 ? dividend : dividend + divisor - remainder;
         }
     }
 }
