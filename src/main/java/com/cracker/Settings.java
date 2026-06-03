@@ -1,24 +1,35 @@
 package com.cracker;
 
-import java.util.List;
+import java.io.File;
+
+import java.util.Map;
 
 public class Settings {
 	
-    public static String design = "Savestate";
-    public static String gameVersion = "1.5";
-    
-    public static Boolean multiplayer = false;
-    public static Boolean forceWidth = false;
-    
-    public static List<String> mobSwitches;
-    
-    public static int[] bedrockPos;
-    public static int[] controlPlayerPos;
-    public static int[] extraPlayerPos;
-    
-    public static int renderDistance = 10;
-    public static int numPlayers = 1;
-    public static int defaultGameticks = 1000;
-    public static int endstoneHeight = 1;
-    public static int pillarWidth;
+	public record Vec3i(int x, int y, int z) {}
+	
+	public record UserSettings(
+			
+		    String version,
+		    String design,
+		    
+		    boolean isMultiplayer,
+		    boolean forceWidth,
+		    boolean mobSpawning,
+		    
+		    Map<String,Boolean> switches,
+		    
+		    File schematicFile,
+		    
+		    Vec3i bedrockPos,
+		    Vec3i controlPlayerPos,
+		    Vec3i extraPlayerPos,
+		    int renderDistance,
+		    int numPlayers,
+		    int defaultGameticks,
+		    int endstoneHeight,
+		    int pillarWidth
+		    
+			) {}
+
 }
