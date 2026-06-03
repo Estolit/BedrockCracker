@@ -1,270 +1,341 @@
 package com.cracker;
 
+import com.cracker.Settings.Vec3i;
+import com.cracker.Settings.UserSettings;
+import com.cracker.Design.DesignEntry;
+import com.cracker.Design.Chunk;
+
 import com.seedfinding.latticg.util.Rand;
 
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
+import java.io.File;
+import java.util.Map;
 
 public class Simulation {
 	
-	public static final int limit = 255;
-	
-	private static int populationPosX;
-	private static int populationPosZ;
-	private static int pillarHeight;
-	private static int pillarRadius;
-	
-    public static int advanceTimes;
-	public static int gametickDelay;
-	
-	public static long targetSeed;
-	
-	private static int RD;
-    private static boolean isMultiplayer;
-    private static int playersSize;
-    private static int loadedChunks;
-    private static String version;
-    private static String machine;
-    private static int[] mainPlayerPos;
-    private static int[] extraPlayerPos;
-    private static List<String> switches;
-    private static String jsonFile;
-    private static final List<String> mobTypes = List.of("Hostile", "Passive", "Water", "Ambient");
-	private static void initializeSettings() {
-		RD = Settings.renderDistance;
-        isMultiplayer = Settings.multiplayer;
-		playersSize = Settings.numPlayers;
-		loadedChunks = (1 + RD * 2) * (1 + RD * 2);
-		version = Settings.gameVersion;
-		machine = Settings.design;
-		switches = Settings.mobSwitches;
-		jsonFile = machine + "_" + version + ".json";
-        mainPlayerPos = Designs.designs.stream()
-                .filter(d -> d.get("name").equals(machine))
-                .findFirst()
-                .map(d -> (int[]) d.get("controllingPlayerCoords"))
-                .orElseThrow(() -> new RuntimeException("Design not found: " + machine));
-        System.out.println(Arrays.toString(mainPlayerPos));
-        extraPlayerPos = Designs.designs.stream()
-                .filter(d -> d.get("name").equals(machine))
-                .findFirst()
-                .map(d -> (int[]) d.get("extraPlayersCoords"))
-                .orElseThrow(() -> new RuntimeException("Design not found: " + machine));
-        System.out.println(Arrays.toString(extraPlayerPos));
-	}
+    private static final int ADVANCE_LIMIT = 255;
+    private static final int GAMETICK_LIMIT = 6000;
+    
+    private static final int PILLAR_CHANCE = 5;
+    private static final int POPULATION_AREA_SIDE_LENGTH = 16;
+    private static final int HEIGHT_VARIATION = 32;
+    private static final int RADIUS_VARIATION = 4;
+    
+    private static final int POPULATION_AREA_OFFSET = 8;
+    private static final int BASE_PILLAR_HEIGHT = 6;
+    
+    private static final int CHECK_LIGHT_CUBE_SIDE_LENGTH = 11;
+    private static final int THUNDER_CHANCE = 10000;
+    private static final int ICE_AND_SNOW_CHANCE = 16;
+    
+    private static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
+    
+    private static final int PASSIVE_MOB_SPAWNING_INTERVAL = 400;
+    private static final int CHUNK_SIDE_LENGTH = 16;
+    private static final int SPAWNING_PROHIBITED_RADIUS = 24;
+    private static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
+    
+    private static final OreConfig OLD_DIRT = new OreConfig(33, 20, 0, 256);
+    private static final OreConfig OLD_GRAVEL = new OreConfig(33, 10, 0, 256);
+    private static final OreConfig NEW_DIRT = new OreConfig(33, 10, 0, 256);
+    private static final OreConfig NEW_GRAVEL = new OreConfig(33, 8, 0, 256);
+    private static final OreConfig GRANITE = new OreConfig(33, 10, 0, 80);
+    private static final OreConfig DIORITE = new OreConfig(33, 10, 0, 80);
+    private static final OreConfig ANDESITE = new OreConfig(33, 10, 0, 80);
+    private static final OreConfig COAL = new OreConfig(17, 20, 0, 128);
+    private static final OreConfig IRON = new OreConfig(9, 20, 0, 64);
+    private static final OreConfig GOLD = new OreConfig(9, 2, 0, 32);
+    private static final OreConfig REDSTONE = new OreConfig(8, 8, 0, 16);
+    private static final OreConfig DIAMOND = new OreConfig(8, 1, 0, 16);
+    private static final OreConfig LAPIS = new OreConfig(7, 1, 0, 16);
 
-    public static void simulate() {
-    	
-    	Rand random = Rand.ofInternalSeed(Cracker.lcg, Cracker.cracked);
-    	
-        // Refresh settings from GUI each time simulate is called
-        initializeSettings();
+    private int advanceTimes;
+    private int gametickDelay;
+    private long targetSeed;
+    
+    public int getAdvanceTimes() { return advanceTimes; }
+    public int getGametickDelay() { return gametickDelay; }
+    public long getTargetSeed() { return targetSeed; }
+    
+    private Rand random;
+
+    private final String version;
+    private final String design;
+    private final boolean isMultiplayer;
+    private final boolean forceWidth;
+    private final boolean mobSpawning;
+    private final Map<String,Boolean> switches;
+    private final File schematicFile;
+    private final Vec3i bedrockPos;
+    private final Vec3i controlPlayerPos;
+    private final Vec3i extraPlayerPos;
+    private final int renderDistance;
+    private final int numPlayers;
+    private final int defaultGameticks;
+    private final int endstoneHeight;
+    private final int pillarWidth;
+    
+    private final long reversedSeed;
+    
+    private final String[] mobTypes = {"Hostile", "Passive", "Water", "Ambient"};
+    
+    private final PopulationGoal goal;
+    
+    private final Design designData;
+    
+    /*
+     * Settings initialization.
+     * 
+     * The Simulation contains different internal objects that may be used along the attempt.
+     * Those are the settings previously generated from the user interface.
+     */
+
+    public Simulation(UserSettings settings, Reversal reversal) {
         
-        obtainPopulationGoals();
+        this.version = settings.version();
+        this.design = settings.design();
+        this.isMultiplayer = settings.isMultiplayer();
+        this.forceWidth = settings.forceWidth();
+        this.mobSpawning = settings.mobSpawning();
+        this.switches = settings.switches();
+        this.schematicFile = settings.schematicFile();
+        this.bedrockPos = settings.bedrockPos();
+        this.renderDistance = settings.renderDistance();
+        this.numPlayers = settings.numPlayers();
+        this.defaultGameticks = settings.defaultGameticks();
+        this.endstoneHeight = settings.endstoneHeight();
+        this.pillarWidth = settings.pillarWidth();
         
-        System.out.println("All settings: " + "RD: " + RD + ", "+ "playersSize: " + playersSize + ", "+ "loadedChunks: " + loadedChunks + ", "+ "version: " + version + ", "+ "machine: " + machine + ", "+ "switches: " + switches + ", "+ "jsonFile: " + jsonFile + ", "+ "Arrays.toString(mainPlayerPos): " + Arrays.toString(mainPlayerPos) + ", "+ "Arrays.toString(extraPlayerPos): " + Arrays.toString(extraPlayerPos));
-        // Cracked seed at this point is the exact seed before the hoppers made their calls, so we simulate them.
-
-        for (int hopper = 0; hopper < 16; hopper++) {
-            random.nextInt(16);
-        }
-
-        // Then we simulate the rest of the gametick.
-
-        //getConnectionSim(random); Does nothing.
-        playerManagerSim(random);
-        //saveWorlds(random); Does nothing either.
-
-        // Now we find the desired seed.
-
-        simulateGametick(random, Settings.defaultGameticks);
-
-        Rand randAlgorithm = Rand.copyOf(random); // We save the seed for the algorithm.
-
-        boolean found = findTarget(random);
-
-        // If the seed is too far away from the one we would have after accounting for the gametick interval, we can add delay to it. We use the following algorithm.
-
-        int delay = 0;
-
-        while (delay < 6000 - Settings.defaultGameticks & !found) {
-
-    		delay++;
-
-    		gametickDelay = delay;
-
-        	simulateGametick(randAlgorithm, 1);
-
-        	Rand helperAlgorithm = Rand.copyOf(randAlgorithm);
-
-        	found = findTarget(randAlgorithm);
-
-        	randAlgorithm.setInternalSeed(helperAlgorithm.getSeed());
-
-        }
-
-        System.out.println("Delay: " + gametickDelay);    	
+        DesignEntry designEntry = Design.designs.stream()
+                .filter(d -> design.equals(d.name()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
+        
+        this.controlPlayerPos = settings.controlPlayerPos() != null ? settings.controlPlayerPos() : designEntry.controlPlayerPos();
+        this.extraPlayerPos = settings.extraPlayerPos() != null ? settings.extraPlayerPos() : designEntry.extraPlayerPos();
+        
+        this.reversedSeed = reversal.getReversedSeed();
+        
+        this.designData = mobSpawning ? new Design(design, version, schematicFile) : null;
+        
+        this.goal = obtainPopulationGoal();
     }
+    
+    /*
+     * Population goal.
+     * 
+     * The record below stores the values the simulation will be compared directly to the ones obtain through nextInt() calls to our Random object.
+     * The method translates world x and z coordinates, previously entered by the user, into offsets inside the population area.
+     * It also converts pillar height into the randomly selected extra height, for the same reason.
+     * Lastly, pillar width allows for radius calculation, which the pillar creation algorithm actually uses.
+     */
+    
+    private record PopulationGoal(int x, int z, int height, int radius) {}
+    
+	private PopulationGoal obtainPopulationGoal() {
 
-    private static boolean findTarget(Rand random) {
+		int chunkPosX = bedrockPos.x() & (CHUNK_SIDE_LENGTH - 1);
+		int chunkPosZ = bedrockPos.z() & (CHUNK_SIDE_LENGTH - 1);
+    	
+		int populationPosX = (chunkPosX + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
+		int populationPosZ = (chunkPosZ + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
 
-    	// Given every contraption in every version will make use of a piston in order to obtain the bedrock item, we need to simulate the final gametick up to the block event phase.
+    	int extraHeight = (bedrockPos.y() - 1) - endstoneHeight - BASE_PILLAR_HEIGHT;
+    	
+    	int pillarRadius = (pillarWidth - 1) / 2 - 1;
+    	
+    	return new PopulationGoal(populationPosX, populationPosZ, extraHeight, pillarRadius);
+	}
+	
+	/*
+	 * Attempt execution.
+	 * 
+	 * Once the settings and the population goal have been set, the simulation will try to find the optimal seed, the target seed.
+	 * That target seed will be the nearest seed from the one at the moment previous to the End pillar generation.
+	 * It starts by defining the random object for the first time. It uses Java's LCG and the seed reversed from the hopper readings.
+	 * LattiCG will reverse the seed to the moment prior to the readings, so we need to consume them. The rest of the first gametick is also simulated.
+	 * Every seed advancing happened in the gameticks in between measurement and pillar generation are accounted for.
+	 * If the target seed requires more than ADVANCE_LIMIT advances to be reached, the search will fail. The limit is the maximum advancing that the setup allows for.
+	 * If the target seed is not found, the program will account for an additional gametick, as if the setup had an increased delay to the default one.
+	 * The loop continues upon failure until a near enough seed is found. The amount of delay gameticks is saved as a public value that will later be managed by the GUI.
+	 * If no seed is found after 6000 gameticks in total, the attempt will fail, and there is no fix to it.
+	 * The program will notify the user and it will be required to interrupt the setup default clock output to prevent chunk population.
+	 * Additional information on potential failure and how to prevent it can be found here: --- PATH TO OUR TESTLIMIT DATA AND PLOTS --- TODO
+	 */
+    
+    public void simulate() {
+    	
+    	random = Rand.ofInternalSeed(Reversal.lcg, reversedSeed);
 
-        tickWeatherSim(random);
-        //biomeSourceSim(random);
-        //wakeSleepingPlayersSim(random);
-        //timeOfDaySim(random);
-        mobSpawningSim(random);
-        //chunkSourceSim(random);
-        //calculateAmbientDarknessSim(random);
-        doScheduledTicksSim(random);
-        tickChunksSim(random);
-        //chunkMapSim(random);
-        villagesSim(random);
-        villageSiegeSim(random);
-        //portalForcerSim(random);
-
-        // Then comes the block event phase.
-
-        simulateMachine(random); // This accounts for the calls pistons make before and including the last one, the one that moves/breaks the bedrock, in the final gametick.
-
-        Rand helperTargeting = Rand.copyOf(random);
-        long target = 0L;
-
-        for (int advance = 0; advance < limit; advance++) { // This loop tests every seed after the one provided and finds the first one than would generate the pillar in the desired configuration.
-
-            random.setInternalSeed(helperTargeting.getSeed());
-            target = random.getSeed();
-
-            simulatePopulation(random); // Simulates ore generation.
-
-            if (random.nextInt(5) == 0  // Pillar generates.
-                && random.nextInt(16) == populationPosX // Pillar x coordinate coincides.
-                && random.nextInt(16) == populationPosZ // Pillar z coordinate coincides.
-                && random.nextInt(32) == pillarHeight) { // Pillar height coincides.
-
-                if (Settings.forceWidth || random.nextInt(4) == pillarRadius) { // Either pillar width isn't considered or it coincides.
+        for (int hopper = 0; hopper < Reversal.HOPPERS; hopper++) {
+            random.nextInt(Reversal.INVENTORIES_ABOVE_HOPPER);
+        }
+        
+        playerManagerSim();
+        
+        simulateGametick(defaultGameticks);
+        
+        boolean found = findTarget();
+        
+        while (gametickDelay < GAMETICK_LIMIT - defaultGameticks && !found) {
+        	
+        	simulateGametick(1);
+    		
+        	found = findTarget();
+        	
+    		gametickDelay++;
+        }
+        
+        if (!found) {
+        	throw new RuntimeException("Failed attempt. Do not proceed.");
+        }
+    }
+    
+    /*
+     * Search for a target seed.
+     * 
+     * The method below will try to find a valid target seed. If it fails to find one, the random object will remain the same.
+     * Given every contraption in every version will make use of a piston in order to obtain the bedrock item, it will simulate the final gametick up to the block event phase.
+     * Deliberate advancing, in every setup, will happen in the block event phase too, right before the pistons involved in the population trigger.
+     * Every advancing posterior to the deliberate one will need to be accounted for inside the loop, as the seed will vary.
+     * In the block event phase, it will account for the advancing the pistons activated before the last one make, the one that moves/breaks the bedrock.
+     * After that, population will have been triggered, and ore generation needs to be simulated.
+     * Finally the loop will check if the seed at that moment would generate an End pillar in the desired configuration.
+     * In that case the seed is saved as the target seed and the deliberate advancing needed is saved too, both as public values, for the GUI to handle later.
+     * If the loop fails to find a close enough target seed the random object is set to the same as it was at the moment of calling this method.
+     */
+    
+    private boolean findTarget() {
+    	
+    	Rand backup = Rand.copyOf(random);
+    	
+        tickWeatherSim();
+        mobSpawningSim();
+        doScheduledTicksSim();
+        tickChunksSim();
+        villagesSim();
+        villageSiegeSim();
+        
+        Rand helper = Rand.copyOf(random);
+        
+        for (int advance = 0; advance < ADVANCE_LIMIT; advance++) {
+        	
+            random.setInternalSeed(helper.getSeed());
+            
+            simulateMachine(); 
+            
+            simulatePopulation();
+            
+            targetSeed = random.getSeed();
+            
+            if (random.nextInt(PILLAR_CHANCE) == 0 
+                && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.x()
+                && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.z()
+                && random.nextInt(HEIGHT_VARIATION) == goal.height()) {
+            	
+                if (!forceWidth || random.nextInt(RADIUS_VARIATION) == goal.radius()) {
+                	
                     advanceTimes = advance;
-                    targetSeed = target;
-                    System.out.println("targetSeed: " + target);
+                    
                     return true;
                 }
             }
-            helperTargeting.advance(1);
+            helper.advance(1);
         }
+        
+        random = Rand.copyOf(backup);
+        
         return false;
     }
-
-    private static void simulateGametick(Rand random, int gametickInterval) {
-
+    
+    /*
+     * Gametick simulation.
+     * 
+     * This method will simulate every seed advancing occurred inside a gametick, from start to end, in every phase.
+     * It does so for a given amount of gameticks, gametickInterval.
+     * Some of Minecraft gametick phases do not advance the world random object seed.
+     * Many of other gametick phases do not either, as every setup is carefully prepared to minimize the complexity of the simulation.
+     * Those methods are simply left empty and do nothing.
+     * To find more information on the setup requirements please direct to: --- PATH TO THE TUTORIAL DOCUMENTATION --- TODO
+     */
+    
+    private void simulateGametick(int gametickInterval) {
+    	
         for (int gametick = 0; gametick < gametickInterval; gametick++) {
-
-            // Inside each gametick, we can simulate each phase. Commented phases NEVER make calls.
-
-            tickWeatherSim(random);
-            //biomeSourceSim(random);
-            //wakeSleepingPlayersSim(random);
-            //timeOfDaySim(random);
-            mobSpawningSim(random);
-            //chunkSourceSim(random);
-            //calculateAmbientDarknessSim(random);
-            doScheduledTicksSim(random);
-            tickChunksSim(random);
-            //chunkMapSim(random);
-            villagesSim(random);
-            villageSiegeSim(random);
-            //portalForcerSim(random);
-            doBlockEventsSim(random);
-            tickablesSim(random);
-            tickEntitiesSim(random); // and block entities.
-            //getConnectionSim(random);
-            playerManagerSim(random);
-            //saveWorlds(random);
+        	
+            tickWeatherSim();
+            mobSpawningSim();
+            doScheduledTicksSim();
+            tickChunksSim();
+            villagesSim();
+            villageSiegeSim();
+            doBlockEventsSim();
+            tickablesSim();
+            tickEntitiesSim();
+            playerManagerSim();
         }
     }
 
 
-    private static void tickWeatherSim(Rand random) {
-    	// We leave this method blank as weather calculations do not make calls in the end dimension.
-    }
+    private void tickWeatherSim( ) {}
+    
+    /*
+     * Mob spawning simulation.
+     * 
+     * 
+     */
 
-    private static void mobSpawningSim(Rand random) {
-    	
-    	if (switches != null && switches.size() == mobTypes.size()) { return; }
-    	
-        JSONObject chunksJson;  // global or in method scope
+    private void mobSpawningSim() {
+        
+        for(String type : mobTypes) {
+        	
+        	if (switches.get(type)) { continue; }
+        	
+            if (type.equals("Passive") && (defaultGameticks + gametickDelay) % PASSIVE_MOB_SPAWNING_INTERVAL != 0) { continue; }
+            
+            int spawningAreaRadius = Math.min(renderDistance, MAX_SPAWNING_CHUNK_DISTANCE);
+            
+            for (int dx = -spawningAreaRadius; dx <= spawningAreaRadius; dx++) {
+                for (int dz = -spawningAreaRadius; dz <= spawningAreaRadius; dz++) {
 
-        try (FileReader reader = new FileReader(jsonFile)) {
-            JSONParser parser = new JSONParser();
-            JSONObject root = (JSONObject) parser.parse(reader);
-            chunksJson = (JSONObject) root.get("chunks"); // top-level "chunks" object
-        } catch (IOException | ParseException e) {
-            throw new RuntimeException("Failed to load chunk JSON", e);
-        }
+                    int chunkX = controlPlayerPos.x()/CHUNK_SIDE_LENGTH + dx;
+                    int chunkZ = controlPlayerPos.z()/CHUNK_SIDE_LENGTH + dz;
 
-        // for every mob switch that was not made loop
-        for(int i = 0; i < mobTypes.size() - (switches != null ? switches.size() : 0); i++) {
-            // passive mobs spawn on a % 400 timer synced to total world time
-            if (mobTypes.get(i).equals("Passive") && (switches == null || !switches.contains("Passive"))) {
-                if (gametickDelay % 400L == 0L) { // Maybe we need to rework how we keep track of game ticks? TODO
-                    continue;
-                }
-            }
-            // get mob spawning chunks
-            for (int dx = -7; dx <= 7; ++dx) {
-                for (int dz = -7; dz <= 7; ++dz) {
+                    int x = chunkX * CHUNK_SIDE_LENGTH + random.nextInt(CHUNK_SIDE_LENGTH);
+                    int z = chunkZ * CHUNK_SIDE_LENGTH + random.nextInt(CHUNK_SIDE_LENGTH);
 
+                    int lx = x & (CHUNK_SIDE_LENGTH - 1);
+                    int lz = z & (CHUNK_SIDE_LENGTH - 1);
 
-//                    random.nextFloat();
+                    int y;
+                    
+                    Chunk chunk = designData.loadChunk(chunkX, chunkZ);
 
-//                     random.setSeedScrambled(123456789L); // test
-//                     System.out.println(random.nextInt(128)); // test
-
-                    int chunkX = mainPlayerPos[0]/16 + dx;
-                    int chunkZ = mainPlayerPos[2]/16 + dz;
-
-                    int x = chunkX * 16 + random.nextInt(16);
-                    int z = chunkZ * 16 + random.nextInt(16);
-
-                    int lx = x & 15;
-                    int lz = z & 15;
-
-                    String chunkKey = chunkX + "," + chunkZ;
-                    JSONObject chunkObj = (JSONObject) chunksJson.get(chunkKey);
-
-                    int y; // version-dependent
-
-                    if (chunkObj == null) {
+                    if (chunk.isVoid) {
+                    	
                         y = random.nextInt(254);
+                        
                     } else if (version.equals("1.8")) {
-                        JSONObject heightmap = (JSONObject) chunkObj.get("heightmap");
-                        Long hmY = (heightmap != null) ? (Long) heightmap.get(lx + "," + lz) : null;
-                        int surfaceY = (hmY != null) ? hmY.intValue() : 0;
 
-                        int sectionBase = ((Long) chunkObj.getOrDefault("sectionBase", 0L)).intValue();
-                        int k = roundUpToMultiple(surfaceY + 1, 16);
-//                         System.out.println("k is: " + k); // test
+                        int height = chunk.getHeightAt(lx, lz);
+                        
+                        int sectionBase = chunk.sectionBase;
+                        
+                        int k = (height + 1) % 16 == 0 ? height + 1 : height + 1 + 16 - (height + 1) % 16;
+                        
                         int bound = (k > 0) ? k : (sectionBase + 16 - 1);
 
                         y = random.nextInt(bound);
 
-                    } else { // 1.7
-//                         System.out.println("version is" + version); // test
-                        int highestSectionTop = ((Long) chunkObj.get("highestSectionTop")).intValue();
+                    } else {
+                    	
+                    	int highestSectionTop = chunk.sectionBase;
+                    	
                         int bound = highestSectionTop + 16 - 1;
                         y = random.nextInt(bound);
+                        
                     }
-                    y += (mainPlayerPos[1] + 15) & ~15;
-                    // blockpos x y z
-//                    System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ);
-//                     System.out.println("rand pos at: " + x + ", " + y + ", " + z + " in chunk " + chunkX + ", " + chunkZ); // test
-
-                    // spawn logic continues here
+                    
+                    y += (controlPlayerPos.y() + 15) & ~15;
 
                     for(int j = 0; j < 3; ++j) {
                         int l2 = x;
@@ -274,57 +345,26 @@ public class Simulation {
                             l2 += random.nextInt(6) - random.nextInt(6);
                             i3 += random.nextInt(1) - random.nextInt(1);
                             j3 += random.nextInt(6) - random.nextInt(6);
-                            // Check spawn conditions here if needed
+                            
                             float f = (float)l2 + 0.5F;
                             float f1 = (float)j3 + 0.5F;
-
-                            double range = 24.0D;
+                            
                             boolean playerInRange = false;
 
                             for(int ps = 0; ps < (isMultiplayer ? 2 : 1); ++ps) {
-                                var plPos = ps == 0 ? mainPlayerPos : extraPlayerPos;
-                                double d0 = plPos[0] - f;
-                                double d1 = plPos[1] - i3;
-                                double d2 = plPos[2] - f1;
-                                double theBigD = d0 * d0 + d1 * d1 + d2 * d2;
-                                if (theBigD < range * range) {
+                                var plPos = ps == 0 ? controlPlayerPos : extraPlayerPos;
+                                double d0 = plPos.x() - f;
+                                double d1 = plPos.y() - i3;
+                                double d2 = plPos.z() - f1;
+
+                                if (d0 * d0 + d1 * d1 + d2 * d2 < SPAWNING_PROHIBITED_RADIUS * SPAWNING_PROHIBITED_RADIUS) {
                                     playerInRange = true;
                                     break;
                                 }
                             }
                             if(!playerInRange) {continue;}
-
-                            /*
-                            public double getDistanceSq(double x, double y, double z) {
-                                double d0 = this.posX - x;
-                                double d1 = this.posY - y;
-                                double d2 = this.posZ - z;
-                                return d0 * d0 + d1 * d1 + d2 * d2;
-                            }
-                            */
-
-                            /*
-                            public boolean isAnyPlayerWithinRangeAt(double x, double y, double z, double range) {
-                                for(int i = 0; i < this.playerEntities.size(); ++i) {
-                                    EntityPlayer entityplayer = (EntityPlayer)this.playerEntities.get(i);
-                                    if(EntitySelectors.NOT_SPECTATING.apply(entityplayer)) {
-                                        double d0 = entityplayer.getDistanceSq(x, y, z);
-                                        if(range < 0.0D || d0 < range * range) {
-                                            return true;
-                                        }
-                                    }
-                                }
-
-                                return false;
-                            }
-                            */
-
-                            // THIS IS IMPORTANT:
-                            /*
-                            if(!worldServer.isAnyPlayerWithinRangeAt((double)f, (double)i3, (double)f1, 24.0D))
-                             */
-                            // next int 10 needs to be whenever the current mob type is hostile
-                            if (mobTypes.get(i).equals("Hostile") && (switches == null || !switches.contains("Hostile"))) {
+                            
+                            if (type.equals("Hostile")) {
                                 random.nextInt(10);
                             }
 
@@ -333,354 +373,143 @@ public class Simulation {
                     }
                 }
             }
-
-
-
-
         }
-
     }
+    
+    private void doScheduledTicksSim() {}
+    
+    /*
+     * Player check light, thunder, ice and snow and random tick simulation.
+     * 
+     * This gametick phase has three objectives that demand randomness.
+     * The first one is to select a random player in the world, and randomly chooses a near position were light will be checked and updated.
+     * The second goal is to, with a very low chance, summon a lightning bolt. Even if it's not thundering, as in the End dimension, the call will still be consumed.
+     * Similarly, the third one is to generate either a snow layer or an ice block, with a slim chance.
+     * Additionally, this phase manages random ticks, but we do not include them as seed advancing can be easily prevented.
+     */
 
-    private static void doScheduledTicksSim(Rand random) {
-    	// We leave this method blank as no calls will be made.
-    }
+    private void tickChunksSim() {
+    	
+        random.nextInt(numPlayers);
 
-    private static void tickChunksSim(Rand random) { // From tickChunks() in ServerWorld.java
+        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
 
-    	//super.tickChunks(); calls purgeTickingChunks() in World.java, that makes the following calls:
-
-	    /* Ticking chunks are defined by players and their view distance.
-	    for (n4 = 0; n4 < this.players.size(); ++n4) {
-	        n = this.getChunkViewDistance();
-	        for (int i = -n; i <= n; ++i) {
-	            for (int j = -n; j <= n; ++j) {
-	                this.tickingChunks.add(new ChunkPos(i + n3, j + n2));
-	            }
-	        }
-	    }
-	    */
-	    // the loadedChunks variable is the same as the function above, just multiply by the number of players.
-
-
-	    /*
-	    if (this.ambientSoundCooldown > 0) { // We now know that the cooldown gets reduced by one unit each gametick.
-	        --this.ambientSoundCooldown;
-	    }
-	    */
-
-	    //this.profiler.push("playerCheckLight"); // playerCheckLight makes a defined set of nextInt() calls.
-	    //if (!this.players.isEmpty()) {
-	        random.nextInt(playersSize);
-
-	        random.nextInt(11);
-	        random.nextInt(11);
-	        random.nextInt(11);
-	        //this.checkLight(n3, n2, n);
-	    //}
-
-	    for (int i = 0; i < loadedChunks ; i++) {
-
-	    	//tickAmbienceAndLight(n7, n8, worldChunk); makes the following calls:
-
-	        /* We can notice there is uncertainty when trying to account for moodSound calls. But we can avoid bothering if we operate in a 6000 gametick margin from the last cave sound.
-	        this.profiler.swap("moodSound");
-	        if (this.ambientSoundCooldown == 0 && !this.isMultiplayer) {
-	            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-	            int n = this.randomTickLCG >> 2;
-	            int n2 = n & 0xF;
-	            int n3 = n >> 8 & 0xF;
-	            int n4 = n >> 16 & 0xFF;
-	            Block block = chunk.getBlockAt(n2, n4, n3);
-	            if (block.getMaterial() == Material.AIR && this.getActualLight(n2 += x, n4, n3 += z) <= this.random.nextInt(8) && this.getLight(LightType.SKY, n2, n4, n3) <= 0 && (playerEntity = this.getNearestPlayer((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, 8.0)) != null && playerEntity.squaredDistanceTo((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5) > 4.0) {
-	                this.playSound((double)n2 + 0.5, (double)n4 + 0.5, (double)n3 + 0.5, "ambient.cave.cave", 0.7f, 0.8f + this.random.nextFloat() * 0.2f);
-	                this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
-	            }
-	        }
-	        this.profiler.swap("checkLight");
-	        chunk.checkBorderLight();
-	        */
-
-	        //this.profiler.swap("thunder"); // thunder makes a nextInt(1000) call every gametick even if not raining nor thundering.
-	        if (random.nextInt(100000) == 0 // && this.isRaining() && this.isThundering()) {
-	        ) { }
-
-	        //this.profiler.swap("iceandsnow"); // iceandsnow makes a nextInt(16) call every gametick.
-	        if (random.nextInt(16) == 0) { }
-
-	        //this.profiler.swap("tickBlocks"); // If anyone ever tries to actually account for random tick calls, they have our deepest respect.
-	        /*
-	        for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
-	            if (worldChunkSection == null || !worldChunkSection.hasRandomTickingBlocks()) continue;
-	            for (int i = 0; i < 3; ++i) {
-	                this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-	                int n9 = this.randomTickLCG >> 2;
-	                int n10 = n9 & 0xF;
-	                int n11 = n9 >> 8 & 0xF;
-	                int n12 = n9 >> 16 & 0xF;
-	                ++n2;
-	                Block block = worldChunkSection.getBlock(n10, n12, n11);
-	                if (!block.ticksRandomly()) continue;
-	                ++n;
-	                block.tick(this, n10 + n7, n12 + worldChunkSection.getOffsetY(), n11 + n8, this.random);
-	            }
-	        }
-	        this.profiler.pop();
-	        */
+	    for (int i = 0; i < (1 + renderDistance * 2) * (1 + renderDistance * 2) ; i++) {
+	    	
+	        random.nextInt(THUNDER_CHANCE);
+	        
+	        random.nextInt(ICE_AND_SNOW_CHANCE);
     	}
     }
     
-    private static void villagesSim(Rand random) {
-    	// We leave this method blank as no villages will attempt summoning iron golems in our setup.
-    }
+    private void villagesSim() {}
     
-    private static void villageSiegeSim(Rand random) {
-    	// We leave this method blank as no zombie will suffer damage in our setup.
-    }
+    private void villageSiegeSim() {}
     
-    private static void doBlockEventsSim(Rand random) {
-    	// We leave this blank as piston calls are already being accounted for.
-    }
+    private void doBlockEventsSim() {}
     
-    private static void tickablesSim(Rand random) {
-    	// We leave this blank as there will not be randomtickable blocks that would make calls in our setup.
-    }
+    private void tickablesSim() {}
     
-    private static void tickEntitiesSim(Rand random) {
-    	// We leave this blank as there will not be any entities in entity processing chunks in our setup.
-    }
+    private void tickEntitiesSim() {}
     
-    private static void playerManagerSim(Rand random) {
-    	// TODO ?
-    }
+    private void playerManagerSim() {}
     
-    private static void simulateMachine(Rand random) {
+    /*
+     * Machine simulation.
+     * 
+     * // TODO THE WHOLE METHOD AND ITS COMMENT
+     */
+    
+    private void simulateMachine() {
         
-    	int pistons = 22; // TODO
+    	int pistons = 22; 
 
         for (int i = 0; i < pistons; i++) {
         	
-            random.nextFloat(); // Piston playSound() call.
+            random.nextFloat();
             
         }
     }
+    
+    /*
+     * Population simulation.
+     * 
+     * Right before trying to generate an End pillar, the game performs a sequence of ore vein generation attempts.
+     * Four different parameters determine the how much the seed will be advanced.
+     * The value count is the number of vein generation attempts per type of ore the populating chunk will make.
+     * minHeight is the minimum height were a vein can generate in the world, however, it's rather trivial, as it's always 0.
+     * maxHeight on the other hand is the maximum height, and will vary between ores.
+     * Finally, size will set the length of the vein path, the number of interpolation steps and the maximum thickness, in a rather elaborated algorithm.
+     * A random position inside the population area and a random height between minHeight and maxHeight will be chosen.
+     * Three different random values also play hand on the shape and size of the generated vein.
+     * Lastly, in 1.8 dirt and gravel count values were shortened, and granite, diorite and andesite were added.
+     */
+    
+    private record OreConfig(int size, int count, int minHeight, int maxHeight) {}
 
-    private static void simulatePopulation(Rand random) {
-        int dirtSize = 33;
-        int dirtCount = 10;
-        int dirtMinHeight = 0;
-        int dirtMaxHeight = 256;
-        int gravelSize = 33;
-        int gravelCount = 8;
-        int gravelMinHeight = 0;
-        int gravelMaxHeight = 256;
-        int graniteSize = 33;
-        int graniteCount = 10;
-        int graniteMinHeight = 0;
-        int graniteMaxHeight = 80;
-        int dioriteSize = 33;
-        int dioriteCount = 10;
-        int dioriteMinHeight = 0;
-        int dioriteMaxHeight = 80;
-        int andesiteSize = 33;
-        int andesiteCount = 10;
-        int andesiteMinHeight = 0;
-        int andesiteMaxHeight = 80;
-        int coalSize = 17;
-        int coalCount = 20;
-        int coalMinHeight = 0;
-        int coalMaxHeight = 128;
-        int ironSize = 9;
-        int ironCount = 20;
-        int ironMinHeight = 0;
-        int ironMaxHeight = 64;
-        int goldSize = 9;
-        int goldCount = 2;
-        int goldMinHeight = 0;
-        int goldMaxHeight = 32;
-        int redstoneSize = 8;
-        int redstoneCount = 8;
-        int redstoneMinHeight = 0;
-        int redstoneMaxHeight = 16;
-        int diamondSize = 8;
-        int diamondCount = 1;
-        int diamondMinHeight = 0;
-        int diamondMaxHeight = 16;
-        int lapisSize = 7;
-        int lapisCount = 1;
-        int lapisSpread = 16;
+    private void simulatePopulation() {
+    	
+        if (version.equals("1.8")) {
 
-// --- Dirt ---
-        for (int i = 0; i < dirtCount; i++) {
-            random.nextInt(16);
-            random.nextInt(dirtMaxHeight - dirtMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < dirtSize; ++l) {
-                random.nextDouble();
-            }
+	        oreGen(NEW_DIRT);
+	        oreGen(NEW_GRAVEL);
+	        oreGen(GRANITE);
+	        oreGen(DIORITE);		
+	        oreGen(ANDESITE);
+	    	oreGen(COAL);
+	    	oreGen(IRON);
+	    	oreGen(GOLD);
+	    	oreGen(REDSTONE);
+	    	oreGen(DIAMOND);
+	    	lapisGen(LAPIS);
+	    	
+        } else {
+        	
+	        oreGen(OLD_DIRT);
+	        oreGen(OLD_GRAVEL);
+	    	oreGen(COAL);
+	    	oreGen(IRON);
+	    	oreGen(GOLD);
+	    	oreGen(REDSTONE);
+	    	oreGen(DIAMOND);
+	    	lapisGen(LAPIS);
         }
+    }
+    
+    private void oreGen(OreConfig ore) {
 
-// --- Gravel ---
-        for (int i = 0; i < gravelCount; i++) {
-            random.nextInt(16);
-            random.nextInt(gravelMaxHeight - gravelMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < gravelSize; ++l) {
-                random.nextDouble();
-            }
-        }
+        for (int i = 0; i < ore.count(); i++) {
 
-// --- Granite ---
-        for (int i = 0; i < graniteCount; i++) {
-            random.nextInt(16);
-            random.nextInt(graniteMaxHeight - graniteMinHeight);
-            random.nextInt(16);
+            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextInt(ore.maxHeight() - ore.minHeight());
+            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
             random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < graniteSize; ++l) {
-                random.nextDouble();
-            }
-        }
+            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
 
-// --- Diorite ---
-        for (int i = 0; i < dioriteCount; i++) {
-            random.nextInt(16);
-            random.nextInt(dioriteMaxHeight - dioriteMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < dioriteSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Andesite ---
-        for (int i = 0; i < andesiteCount; i++) {
-            random.nextInt(16);
-            random.nextInt(andesiteMaxHeight - andesiteMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < andesiteSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Coal ---
-        for (int i = 0; i < coalCount; i++) {
-            random.nextInt(16);
-            random.nextInt(coalMaxHeight - coalMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < coalSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Iron ---
-        for (int i = 0; i < ironCount; i++) {
-            random.nextInt(16);
-            random.nextInt(ironMaxHeight - ironMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < ironSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Gold ---
-        for (int i = 0; i < goldCount; i++) {
-            random.nextInt(16);
-            random.nextInt(goldMaxHeight - goldMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < goldSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Redstone ---
-        for (int i = 0; i < redstoneCount; i++) {
-            random.nextInt(16);
-            random.nextInt(redstoneMaxHeight - redstoneMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < redstoneSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Diamond ---
-        for (int i = 0; i < diamondCount; i++) {
-            random.nextInt(16);
-            random.nextInt(diamondMaxHeight - diamondMinHeight);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for(int l = 0; l < diamondSize; ++l) {
-                random.nextDouble();
-            }
-        }
-
-// --- Lapis (special case: genStandardOre2) ---
-        for (int i = 0; i < lapisCount; i++) {
-            random.nextInt(16);
-            random.nextInt(lapisSpread);
-            random.nextInt(lapisSpread);
-            random.nextInt(16);
-            random.nextFloat();
-            random.nextInt(3);
-            random.nextInt(3);
-            for (int l = 0; l < lapisSize; ++l) {
+            for (int l = 0; l < ore.size(); ++l) {
                 random.nextDouble();
             }
         }
     }
     
-	private static void obtainPopulationGoals() {
+    private void lapisGen(OreConfig ore) {
 
-    	int chunkPosX = Settings.bedrockPos[0] >= 0 ? Settings.bedrockPos[0] % 16 : 15 + (Settings.bedrockPos[0] % -16);
-    	int chunkPosZ = Settings.bedrockPos[2] >= 0 ? Settings.bedrockPos[2] % 16 : 15 + (Settings.bedrockPos[2] % -16);
-    	
-    	populationPosX = chunkPosX > 7 ? chunkPosX - 8 : chunkPosX + 8;
-    	populationPosZ = chunkPosZ > 7 ? chunkPosZ - 8 : chunkPosZ + 8;
+        for (int i = 0; i < ore.count(); i++) {
+        	
+        	random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextInt(ore.maxHeight());
+            random.nextInt(ore.maxHeight());
+            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextFloat();
+            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
 
-    	pillarHeight = Settings.bedrockPos[1] - Settings.endstoneHeight - 7;
-    	
-    	pillarRadius = (Settings.pillarWidth - 1) / 2 - 1;
-	}
-	
-    // steal from MathHelper class in Minecraft
-    public static int roundUpToMultiple(int dividend, int divisor) {
-    	
-        if (divisor == 0) {
-            return 0;
-        } else if (dividend == 0) {
-            return divisor;
-        } else {
-            if (dividend < 0) {
-                divisor *= -1;
+            for (int l = 0; l < ore.size(); ++l) {
+                random.nextDouble();
             }
-
-            int remainder = dividend % divisor;
-            return remainder == 0 ? dividend : dividend + divisor - remainder;
         }
     }
 }
