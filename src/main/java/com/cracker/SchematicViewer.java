@@ -1,5 +1,7 @@
 package com.cracker;
 
+import com.cracker.Schematic.SchematicData;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -7,7 +9,7 @@ public class SchematicViewer extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
-	public SchematicViewer(Schematic.SchematicData schematic) {
+	public SchematicViewer(SchematicData schematic) {
         setTitle("Schematic Viewer");
         setSize(800, 800);
         setLocationRelativeTo(null);
@@ -21,9 +23,9 @@ public class SchematicViewer extends JFrame {
     private static class SchematicPanel extends JPanel {
 
         private static final long serialVersionUID = 1L;
-		private final Schematic.SchematicData schematic;
+		private final SchematicData schematic;
 
-        public SchematicPanel(Schematic.SchematicData schematic) {
+        public SchematicPanel(SchematicData schematic) {
             this.schematic = schematic;
         }
 
@@ -63,6 +65,12 @@ public class SchematicViewer extends JFrame {
                 }
             }
         }
+        
+        /*
+         * Color assignment.
+         * 
+         * The method below will 
+         */
 
         private Color getColorForBlock(int id) {
 
