@@ -1,4 +1,4 @@
-package com.cracker;
+package com.cracker.manipulation;
 
 import com.seedfinding.latticg.reversal.DynamicProgram;
 import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;

@@ -1,4 +1,4 @@
-package com.cracker;
+package com.cracker.settings;
 
 import java.io.File;
 

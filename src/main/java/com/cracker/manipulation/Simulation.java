@@ -1,10 +1,10 @@
-package com.cracker;
+package com.cracker.manipulation;
 
-import com.cracker.Settings.Vec3i;
-import com.cracker.Settings.UserSettings;
-import com.cracker.Design.DesignEntry;
-import com.cracker.Design.Chunk;
-
+import com.cracker.design.Design;
+import com.cracker.design.Design.Chunk;
+import com.cracker.design.Design.DesignEntry;
+import com.cracker.settings.Settings.UserSettings;
+import com.cracker.settings.Settings.Vec3i;
 import com.seedfinding.latticg.util.Rand;
 
 import java.io.File;

@@ -1,8 +1,7 @@
-package com.cracker;
+package com.cracker.design;
 
-import com.cracker.Schematic.SchematicData;
-import com.cracker.Settings.Vec3i;
-
+import com.cracker.design.Schematic.SchematicData;
+import com.cracker.settings.Settings.Vec3i;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;

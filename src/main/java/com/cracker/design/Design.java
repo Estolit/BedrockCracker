@@ -1,7 +1,7 @@
-package com.cracker;
+package com.cracker.design;
 
-import com.cracker.Settings.Vec3i;
-
+import com.cracker.settings.Settings;
+import com.cracker.settings.Settings.Vec3i;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

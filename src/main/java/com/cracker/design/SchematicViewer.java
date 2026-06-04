@@ -1,8 +1,9 @@
-package com.cracker;
-
-import com.cracker.Schematic.SchematicData;
+package com.cracker.design;
 
 import javax.swing.*;
+
+import com.cracker.design.Schematic.SchematicData;
+
 import java.awt.*;
 
 public class SchematicViewer extends JFrame {

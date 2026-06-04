@@ -1,9 +1,15 @@
-package com.cracker;
+package com.cracker.gui;
 
-import com.cracker.Settings.Vec3i;
-import com.cracker.Settings.UserSettings;
-import com.cracker.Design.DesignEntry;
-import com.cracker.Schematic.SchematicData;
+import com.cracker.design.Design;
+import com.cracker.design.Schematic;
+import com.cracker.design.SchematicViewer;
+import com.cracker.design.Design.DesignEntry;
+import com.cracker.design.Schematic.SchematicData;
+import com.cracker.manipulation.Reversal;
+import com.cracker.manipulation.Simulation;
+import com.cracker.settings.Settings.UserSettings;
+import com.cracker.settings.Settings.Vec3i;
+import com.cracker.App;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
