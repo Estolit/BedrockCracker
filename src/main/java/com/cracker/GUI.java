@@ -1,5 +1,12 @@
 package com.cracker;
 
+import com.cracker.Settings.Vec3i;
+import com.cracker.Settings.UserSettings;
+import com.cracker.Design.DesignEntry;
+import com.cracker.Schematic.SchematicData;
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -30,9 +37,6 @@ import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-import com.formdev.flatlaf.FlatDarkLaf;
-import com.formdev.flatlaf.FlatLightLaf;
-
 public class GUI {
 	
 	/*
@@ -60,6 +64,10 @@ public class GUI {
 	private JTextField extraPlayerXField;
 	private JTextField extraPlayerYField;
 	private JTextField extraPlayerZField;
+	
+	private JCheckBox[] mobSwitches;
+	
+	private JTextField playerNumberField;
 
 	private JLabel extraPlayerLabel;
 
@@ -69,9 +77,10 @@ public class GUI {
 
 	private JSlider renderDistanceSlider;
 
-	private File schematicFile;
+	private FileDialog schematicDialog;
 
 	private JCheckBox widthEnabledCheck;
+	private JCheckBox multiplayerCheck;
 
 	// Setup panel
 
@@ -89,33 +98,44 @@ public class GUI {
 	private final List<JTextField> hopperFields = new ArrayList<>();
 
 	private JLabel resultLabel;
-	private JButton runButton;
     
     /*
-     * show()
-     * This method starts the program.
+     * Frame creation and initialization.
+     * 
+     * This method starts the program by creating a frame. The frame is set a name and a bedrock block icon.
+     * A tabbed panel is created and later added to the frame. Four panels are added: Info, Settings, Setup, and Cracker.
+     * At the bottom, the frame contains a label that will display information about the state and outputs of different processes in the program. It's blank on start.
+     * 
      */
 
     public void show() {
     	
-        frame = new JFrame("Bedrock Item RNG"); // TODO (The name)
+    	final String FRAME_NAME = "Bedrock Item RNG"; // TODO (Maybe change the name)
+    	
+    	final int MIN_FRAME_WIDTH = 350;
+    	final int MIN_FRAME_HEIGHT = 310;
+    	
+    	final int DEFAULT_FRAME_WIDTH = 580;
+    	final int DEFAULT_FRAME_HEIGHT = 500;
+    	
+    	final int PADDING = 8;
+    	
+        frame = new JFrame(FRAME_NAME); 
         
-        URL iconUrl = App.class.getResource("/icon.png"); // Bedrock icon.
+        URL iconUrl = App.class.getResource("/images/icon.png");
         frame.setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
         
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
         tabs = new JTabbedPane();
-        
-        // Panel creation.
 
         createInfoPanel();
         createSettingsPanel();
         createSetupPanel();
         createCrackerPanel();
 
-        resultLabel = new JLabel(" "); // Loads the result label and sets it blank.
-        resultLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        resultLabel = new JLabel(" ");
+        resultLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
 
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BorderLayout());
@@ -123,8 +143,8 @@ public class GUI {
         mainPanel.add(resultLabel, BorderLayout.SOUTH);
 
         frame.setContentPane(mainPanel);
-        frame.setSize(580, 500);
-        frame.setMinimumSize(new Dimension(350,350));
+        frame.setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
+        frame.setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         frame.setResizable(true);
         
         frame.addComponentListener(new ComponentAdapter() { // Notify the program the window size has changed.
@@ -143,14 +163,17 @@ public class GUI {
     /* 
      * Information tab.
      * 
-     * It contains a welcome message, a YouTube link to the tutorial on the usage, a GitHub link to the public repository, a credit section with more links, and a Developer Mode checkbox.
-     * The Developer Mode will display a test button in both Settings and Cracker tabs that will automatically fill the inputs with randomly generated working values. TODO
+     * It contains a welcome message, a YouTube link to the tutorial on the usage, a GitHub link to the public repository, a credit section with more links, a Dark Mode checkbox and a Developer Mode checkbox.
+     * The Dark Mode will switch between light mode and dark mode from FlatLaf. It defaults to dark mode on start.
+     * The Developer Mode will display a test button in both Settings and Cracker tabs that will automatically fill the inputs with randomly generated working values.
      */
 
     private void createInfoPanel() {
     	
+    	final int PADDING = 10;
+    	
         JPanel infoPanel = new JPanel(new BorderLayout());
-        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         
         infoPanel.add(createInfoNorth(), BorderLayout.NORTH);
         infoPanel.add(createInfoSouth(), BorderLayout.SOUTH);
@@ -228,11 +251,11 @@ public class GUI {
 
         panel.add(Box.createVerticalStrut(6));
         
-        List<String[]> creditList = List.of(
-        	    new String[]{"Estolit - Documentation and development", "https://github.com/Estolit/"},
-        	    new String[]{"Kittycat7J - Logger and development", "https://github.com/Kittycat7J"},
-        	    new String[]{"Matthew Bolan - LattiCG", "https://github.com/mjtb49"}
-        	);
+        String[][] creditList = {
+			    new String[]{"Estolit - Documentation and development", "https://github.com/Estolit/"},
+			    new String[]{"Kittycat7J - Logger and development", "https://github.com/Kittycat7J"},
+			    new String[]{"Matthew Bolan - LattiCG", "https://github.com/mjtb49"}
+        };
 
         for (String[] pair : creditList) {
         	panel.add(createLinkLabel(pair[0], pair[1]));
@@ -329,9 +352,9 @@ public class GUI {
         	
             Object selected = versionBox.getSelectedItem();
             
-            Settings.gameVersion = selected.toString();
 
-            if (Settings.gameVersion.equals("1.8")) {
+
+            if (selected.equals("1.8")) {
                 renderDistanceSlider.setMaximum(32);
             } else {
                 renderDistanceSlider.setMaximum(16);
@@ -342,7 +365,7 @@ public class GUI {
             }
 
             designBox.removeAllItems();
-            for (String design : getDesigns(Settings.gameVersion)) {
+            for (String design : getDesigns(selected.toString())) {
                 designBox.addItem(design);
             }
             designBox.setSelectedIndex(0);
@@ -372,11 +395,11 @@ public class GUI {
     	
     	JPanel multiplayerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
     	
-        JCheckBox multiplayerCheck = new JCheckBox();
+        multiplayerCheck = new JCheckBox();
         multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
         multiplayerRow.add(multiplayerCheck);
         
-        JTextField playerNumberField = createNumberField(5);
+        playerNumberField = createNumberField(5);
         playerNumberField.putClientProperty("JTextField.placeholderText", "Players");
         multiplayerRow.add(playerNumberField);
         playerNumberField.setEnabled(false);
@@ -386,22 +409,13 @@ public class GUI {
         panel.add(multiplayerPanel);
         
         multiplayerCheck.addActionListener(e -> { // Show or hide player number field and label.
-            boolean enabled = multiplayerCheck.isSelected();
-            
-            playerNumberField.setEnabled(enabled);
-            
-            Settings.multiplayer = enabled; // Update Settings
+        	
+        	playerNumberField.setEnabled(multiplayerCheck.isSelected());
             
             updatePosFields();
             
         });
-        
-        playerNumberField.addActionListener(e -> {
-            if (!playerNumberField.getText().isEmpty()) {
-                Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim()); // Save the number of players in settings.
-            }
-        });
-        
+
         playerNumberField.getDocument().addDocumentListener(new DocumentListener() { // Will change "player" to "players" if the number of extra players is 2 or more.
             @Override
            public void insertUpdate(DocumentEvent e) {
@@ -417,18 +431,10 @@ public class GUI {
 
            }
            private void update() {
-               Settings.numPlayers = Integer.parseInt(playerNumberField.getText().trim()) + 1;
-               if (Settings.numPlayers < 2) {
-                   Settings.numPlayers = 2;
-               }
-               if (Settings.numPlayers > 2) {
-                   extraPlayerLabel.setText("Extra players coordinates");
-               } else {
-                   extraPlayerLabel.setText("Extra player coordinates");
-               }
+        	   
+        	   String dynamicPlurality = Integer.parseInt(playerNumberField.getText().trim()) > 2 ? "Extra players coordinates" : "Extra player coordinates";
 
-               Settings.numPlayers = 2;
-               extraPlayerLabel.setText("Extra player coordinates");
+               extraPlayerLabel.setText(dynamicPlurality);
            }
 
        });
@@ -451,9 +457,8 @@ public class GUI {
         renderDistanceSlider.setMaximumSize(new Dimension(200, 60));
         
         renderDistanceSlider.addChangeListener(e -> {
-            int value = renderDistanceSlider.getValue();
-            Settings.renderDistance = value; // Save the value in settings.
-            renderDistanceLabel.setText("Render distance: " + String.valueOf(value)); // Update the displayed value over the slider.
+        	
+            renderDistanceLabel.setText("Render distance: " + String.valueOf(renderDistanceSlider.getValue())); // Update the displayed value over the slider.
         });
 
         renderDistancePanel.add(renderDistanceSlider);
@@ -504,24 +509,29 @@ public class GUI {
         JLabel mobSwitchLabel = new JLabel("Mob Switches");
         mobSwitchPanel.add(mobSwitchLabel);
         
-        mobSwitchPanel.add(Box.createVerticalStrut(5));
+        mobSwitchPanel.add(Box.createVerticalStrut(5));   
+        
+        mobSwitches = new JCheckBox[] {
+        		new JCheckBox("Hostile"), 
+        		new JCheckBox("Passive"), 
+        		new JCheckBox("Water"), 
+        		new JCheckBox("Ambient")};
 
-        String[] mobs = {"Hostile", "Passive", "Ambient", "Water"}; // Checkboxes.
-        for (String mob : mobs) {
-            JCheckBox checkBox = new JCheckBox(mob);
-            checkBox.setSelected(true);
-            checkBox.addActionListener(e -> { // Toggle the total world time entry in the Setup tab dynamically.
-                updateMobSwitches(mobSwitchPanel);
+        for (JCheckBox mobSwitch : mobSwitches) {
+        	
+            mobSwitch.setSelected(true);
+            
+            mobSwitch.addActionListener(e -> {
+                updatePosFields();
                 /* TODO ?
                 if (Objects.equals(checkBox.getText(), "Passive")) {
                     System.out.println("Passive mob switch toggled: " + checkBox.isSelected());
                 }
                 */
-                updatePosFields();
             });
-            mobSwitchPanel.add(checkBox);
+
+            mobSwitchPanel.add(mobSwitch);
         }
-        updateMobSwitches(mobSwitchPanel);
         
         mobSwitchPanel.add(Box.createVerticalStrut(5));
         
@@ -639,7 +649,7 @@ public class GUI {
         designBox.setMaximumSize(new Dimension(pref2.width*4, pref2.height*2));
         
         designBox.removeAllItems();
-        for (String design : getDesigns(Settings.gameVersion)) {
+        for (String design : getDesigns(versionBox.getSelectedItem().toString())) {
             designBox.addItem(design);
         }
         designBox.setSelectedIndex(0);
@@ -650,11 +660,9 @@ public class GUI {
         
         designBox.addActionListener(e -> { // Saves the design in settings. Displays the right panel if the selected design is custom.
         	
-            Object selected = designBox.getSelectedItem();
+        	updatePosFields();
             
-            Settings.design = selected.toString();
-            
-            boolean isCustom = selected != null && selected.toString().equals("Custom");
+            boolean isCustom = designBox.getSelectedItem() != null && designBox.getSelectedItem().toString().equals(Design.CUSTOM);
             
             schematicChooseButton.setEnabled(isCustom);
             schematicShowButton.setEnabled(isCustom);
@@ -704,19 +712,23 @@ public class GUI {
         panel.add(schematicFilePanel);
 
         schematicChooseButton.addActionListener(e -> {
-            FileDialog dialog = new FileDialog(frame, "Select .schematic file", FileDialog.LOAD);
-            dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
-            dialog.setVisible(true);
-            String fileName = dialog.getFile();
-            String dirName = dialog.getDirectory();
-            if (fileName != null && dirName != null) {
-                schematicFile = new File(dirName, fileName);
-                schematicSelectedLabel.setText(schematicFile.getName());
-            }
+        	
+            schematicDialog = new FileDialog(frame, "Select .schematic file", FileDialog.LOAD);
+            schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
+            schematicDialog.setVisible(true);
+            
         });
         
         schematicShowButton.addActionListener(e -> {
-            if (schematicFile == null) {
+        	
+        	File schematicFile;
+            
+            String fileName = schematicDialog.getFile();
+            String dirName = schematicDialog.getDirectory();
+            if (fileName != null && dirName != null) {
+                schematicFile = new File(dirName, fileName);
+                schematicSelectedLabel.setText(schematicFile.getName());
+            } else {
                 JOptionPane.showMessageDialog(
                         frame,
                         "Please select a schematic file first.",
@@ -727,7 +739,7 @@ public class GUI {
             }
 
             try {
-                Schematic.SchematicData data = Schematic.load(schematicFile);
+                SchematicData data = Schematic.load(schematicFile);
                 new SchematicViewer(data);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(
@@ -743,6 +755,7 @@ public class GUI {
     
     /*
      * Setup tab.
+     * 
      * It contains entries for time control. The amount of gameticks both for total world time and inherent delay of the setup.
      * Below those there are cells for the desired End pillar coordinates, height and possibly the width.
      * Finally there is a player chunk coordinates entry TODO ?
@@ -786,10 +799,6 @@ public class GUI {
         gameticksField = createNumberField(5);
         panel.add(gameticksField);
         panel.add(Box.createVerticalStrut(3));
-        
-        gameticksField.addActionListener(e -> {
-            Settings.defaultGameticks = Integer.parseInt(gameticksField.getText().trim());
-        });
     }
     
     private void addEndstoneEntry(JPanel panel) {
@@ -799,10 +808,6 @@ public class GUI {
         endstoneField = createNumberField(5);
         panel.add(endstoneField);
         panel.add(Box.createVerticalStrut(5));
-        
-        endstoneField.addActionListener(e -> {
-            Settings.endstoneHeight = Integer.parseInt(endstoneField.getText().trim());
-        });
     }
     
     private void addWidthEntry(JPanel panel) {
@@ -819,17 +824,11 @@ public class GUI {
         width.setEnabled(false);
         widthEnabledCheck.addActionListener(e -> {
         	width.setEnabled(widthEnabledCheck.isSelected());
-        	Settings.forceWidth = widthEnabledCheck.isSelected();
         });
         widthRow.add(widthEnabledCheck);
         widthRow.add(width);
         panel.add(widthRow);
         panel.add(Box.createVerticalStrut(12));
-        
-        width.addActionListener(e -> {
-        	
-            Settings.pillarWidth = (int) width.getSelectedItem();
-        });
     }
     
     private void addBedrockEntry(JPanel panel) {
@@ -854,14 +853,13 @@ public class GUI {
     	
         JPanel buttonPanel = new JPanel();
         
-        JButton clearButton = new JButton("Clear");
-        
-        JButton testButton = new JButton("Test");
-        
-        testButton.setEnabled(false);
-        testButton.setVisible(false);
-        
         if ("setupTab".equals(tab)) {
+        	
+            JButton clearButton = new JButton("Clear");
+            JButton testButton = new JButton("Test");
+            
+            testButton.setEnabled(false);
+            testButton.setVisible(false);
 
             buttonPanel.add(clearButton);
             buttonPanel.add(testButton);
@@ -869,29 +867,33 @@ public class GUI {
             clearButton.addActionListener(e -> clearClicked(tab));
             testButton.addActionListener(e -> testClicked(tab));
             
-        } else if ("crackerTab".equals(tab)){
-
-            runButton = new JButton("Run");
-            runButton.setEnabled(false);
+            devMode.addActionListener(e -> {
+                testButton.setEnabled(devMode.isSelected());
+                testButton.setVisible(devMode.isSelected());
+            });
             
-            JButton crackButton = new JButton("Crack");
+        } else if ("crackerTab".equals(tab)){
+        	
+        	JButton runButton = new JButton("Run");
+            JButton clearButton = new JButton("Clear");
+            JButton testButton = new JButton("Test");
+            
+            testButton.setEnabled(false);
+            testButton.setVisible(false);
             
             buttonPanel.add(runButton);
-            buttonPanel.add(crackButton);
             buttonPanel.add(clearButton);
             buttonPanel.add(testButton);
             
             clearButton.addActionListener(e -> clearClicked(tab));
             testButton.addActionListener(e -> testClicked(tab));
             runButton.addActionListener(e -> runClicked());
-            crackButton.addActionListener(e -> crackClicked());
-
+            
+            devMode.addActionListener(e -> {
+                testButton.setEnabled(devMode.isSelected());
+                testButton.setVisible(devMode.isSelected());
+            });
         }
-        
-        devMode.addActionListener(e -> {
-            testButton.setEnabled(devMode.isSelected());
-            testButton.setVisible(devMode.isSelected());
-        });
         
         return buttonPanel;
     }
@@ -899,6 +901,7 @@ public class GUI {
     
     /*
      * Cracker tab.
+     * 
      * bla bla bla
      */
 
@@ -988,114 +991,97 @@ public class GUI {
         
         panel.add(wrapper, BorderLayout.CENTER);
     }
-    
-    /*
-     * Crack action.
-     * The following method is called once the user clicks on the "Crack" button.
-     * If the hopper readings are valid, the program will use the tool LattiCG in an attempt of reversing the world random seed at the moment the hoppers have not yet attempted to pull items.
-     * If LattiCG isn't able to reverse the seed, the result label will display that no seed has been found.
-     */
-    
-	private void crackClicked() {
-		
-	    try {
-	    	
-	        List<Integer> readings = new ArrayList<>();
-	        for (JTextField field : hopperFields) {
-	            readings.add(Integer.valueOf(field.getText().trim()));
-	        }
-	        
-	        Cracker.crackSeed(readings);
-	        
-	        resultLabel.setText("Cracked Seed: " + Cracker.cracked);
-	        
-	        runButton.setEnabled(true); // Once the seed has been reversed, the user will be able to run the simulation and perform the attempt.
-	        
-	    } catch (NumberFormatException e) {
-	        JOptionPane.showMessageDialog(
-	            frame,
-	            "Please enter valid numbers in all fields (Cracker)",
-	            "Invalid Input",
-	            JOptionPane.ERROR_MESSAGE
-	        );
-	    } catch (RuntimeException e) {
-	        resultLabel.setText("No seed found");
-	        runButton.setEnabled(false); // If no seed is found, the run button is disabled again, in case the program had previously successfully reversed another seed.
-	    }
-	}
 	
 	/*
 	 * Run action.
-	 * 
+     * The following method is called once the user clicks on the "Run" button.
+     * If 
+     * ...
 	 */
 
     private void runClicked() {
     	
-        updatePosValues();
-        
-        checkRestrictions();
-        
-        if (!loadSchematic()) { return; }
-        
-        try {
+	    try {
+	    	
+        	UserSettings settings = generateSettings();
+            checkRestrictions(settings);
+	    	
+	        List<Integer> readings = new ArrayList<>();
+	        
+	        for (JTextField field : hopperFields) {
+	            readings.add(Integer.valueOf(field.getText().trim()));
+	        }
+	        
+	        Reversal reversal = new Reversal(readings);
+	        reversal.reverseSeed();
             
-            Simulation.simulate();
+        	Simulation sim = new Simulation(settings, reversal);
+        	sim.simulate();
+        	
+            resultLabel.setText("Target Seed: " + sim.getTargetSeed());
             
-            resultLabel.setText("Target Seed: " + Simulation.targetSeed);
-            
-            displaySteps();
-            
-        } catch (NumberFormatException e) {
+            displaySteps(sim);
+	        
+	    } catch (NumberFormatException e) {
+	    	
+	    	resultLabel.setText("Incorrect number format.");
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            "Please enter valid numbers in all enabled fields.",
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (IllegalArgumentException e) {
+	    	
+	    	resultLabel.setText("Incorrect information provided.");	
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            e.getMessage(),
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (IOException e) {
+	    	
+	    	resultLabel.setText(e.getMessage());	
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            e.getMessage(),
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (RuntimeException e) {
+	    	
+	        resultLabel.setText(e.getMessage());
+	        
             JOptionPane.showMessageDialog(
-                frame,
-                "Please enter valid numbers in all fields (Setup)",
-                "Invalid Input",
-                JOptionPane.ERROR_MESSAGE
-            );
-        } catch (RuntimeException e) {
-            JOptionPane.showMessageDialog(
-                frame,
-                e.getMessage(),
-                "Invalid Input",
-                JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
-    
-    private boolean loadSchematic() {
-    	
-    	boolean ableToLoad = true;
-    	
-        if (Settings.design.contains("Custom") && (Settings.mobSwitches != null ? Settings.mobSwitches.size() < 4 : true) /* no need for heightmap if no mob spawning */) {
-            if (schematicFile != null) {
-                Designs.loadHeightmap(schematicFile,"custom");
-                
-            } else if (!new File(Settings.design + "_" + Settings.gameVersion + ".json").isFile()) {
-                JOptionPane.showMessageDialog(
                     frame,
-                    "Please upload a schematic",
-                    "No Input Schematic",
+                    "Fatal failure. Avoid chunk population and try again.",
+                    "Attempt failure",
                     JOptionPane.ERROR_MESSAGE
-                );
-                ableToLoad = false;
-            }
-        }
-        return ableToLoad;
+            );
+            e.printStackTrace();
+	    } 
     }
     
-    private void checkRestrictions() {
+    private void checkRestrictions(UserSettings settings) {
     	
-        if (Settings.bedrockPos[1] - Settings.endstoneHeight < 7) {
+        if (settings.bedrockPos().y() - settings.endstoneHeight() < 7) {
             throw new IllegalArgumentException("End Pillar can't be that short.");
         }
         
-        if (Settings.bedrockPos[1] - Settings.endstoneHeight > 38) {
+        if (settings.bedrockPos().y() - settings.endstoneHeight() > 38) {
             throw new IllegalArgumentException("End Pillar can't be that tall.");
         }
         
     }
     
-    private void displaySteps() {
+    private void displaySteps(Simulation sim) {
     	
         JPanel stepsPanel = new JPanel();
         stepsPanel.setLayout(new BoxLayout(stepsPanel, BoxLayout.Y_AXIS));
@@ -1106,9 +1092,9 @@ public class GUI {
         
         stepsPanel.add(new JSeparator());
         
-        addDelay(stepsPanel);
+        addDelay(stepsPanel, sim.getGametickDelay());
         
-        addAdvance(stepsPanel);
+        addAdvance(stepsPanel, sim.getAdvanceTimes());
         
         
         JOptionPane.showMessageDialog(
@@ -1119,12 +1105,12 @@ public class GUI {
         );
     }
     
-    private void addDelay(JPanel panel) {
+    private void addDelay(JPanel panel, int delay) {
     	
         panel.add(Box.createVerticalStrut(5));
     	
-    	int items = Simulation.gametickDelay / 8;
-    	int reducedDelay = Simulation.gametickDelay % 8;
+    	int items = delay / 8;
+    	int reducedDelay = delay % 8;
 
         int[] delayLevers = {1, 2, 4};
         String message = new String();
@@ -1153,13 +1139,13 @@ public class GUI {
         resultLabel.setText(resultLabel.getText() + " | D: " + message + " | I: " + items);
     }
     
-    private void addAdvance(JPanel panel) {
+    private void addAdvance(JPanel panel, int advance) {
 
         int[] advanceLevers = {1, 2, 4, 8, 16, 32, 64, 128};
         String message = new String();
 
         for (int lever : advanceLevers) {
-            if ((Simulation.advanceTimes & lever) != 0) {
+            if ((advance & lever) != 0) {
                 if (message.length() > 0) {
                     message += (", ");
                 }
@@ -1179,6 +1165,7 @@ public class GUI {
     
     /*
      * Clear action.
+     * 
      * The method below is called whenever the user decides to clear every entry in both the Setup and the Cracker tab.
      * It displays a window with a warning message and and requires confirmation from the user.
      */
@@ -1198,7 +1185,6 @@ public class GUI {
             for (JTextField field : hopperFields) {
                 field.setText("");
             }
-        runButton.setEnabled(false);
         } else if ("setupTab".equals(tab)) { // Clears the Setup entries.
             gameticksField.setText("");
             endstoneField.setText("");
@@ -1237,53 +1223,108 @@ public class GUI {
     	}
     	
     }
-
-    private void updateMobSwitches(JPanel panel) {
-        Settings.mobSwitches = new ArrayList<>();
-        for (java.awt.Component comp : panel.getComponents()) {
-            if (comp instanceof JCheckBox checkBox) {
-                if (checkBox.isSelected()) {
-                    Settings.mobSwitches.add(checkBox.getText());
-                }
-            }
-        }
-    }
     
-    private void updatePosFields() {
-        boolean enabled = Settings.mobSwitches != null && Settings.mobSwitches.size() == 4;
-        controlPlayerXField.setEnabled(!enabled);
-        controlPlayerYField.setEnabled(!enabled);
-        controlPlayerZField.setEnabled(!enabled);
-        extraPlayerXField.setEnabled(!enabled && Settings.multiplayer);
-        extraPlayerYField.setEnabled(!enabled && Settings.multiplayer);
-        extraPlayerZField.setEnabled(!enabled && Settings.multiplayer);
+	/*
+	 * Read the values the user has entered and return a UserSettings record.
+	 * 
+	 * We consider -0 values for x and z coordinates for the bedrockPos entry. It's overwritten by -16, a valid integer, as both will behave as any negative 16 multiple in the simulation.
+	 * numPlayers is defaulted to 1 in case the user doesn't mark the multiplayer check box. (Only one player in singleplayer worlds)
+	 * pillarWidth is defaulted to 0 in case the user chooses not to force a particular width for the pillar. 0 is arbitrary and will not have an effect later in the simulation.
+	 */
+    
+    private UserSettings generateSettings() throws IOException {
+    			
+		String version = versionBox.getSelectedItem().toString();
+		String design = designBox.getSelectedItem().toString();
+    			
+		boolean multiplayer = multiplayerCheck.isSelected();
+		boolean forceWidth = widthEnabledCheck.isSelected();
+		boolean mobSpawning = !(
+				mobSwitches[0].isSelected() && 
+        		mobSwitches[1].isSelected() && 
+        		mobSwitches[2].isSelected() && 
+        		mobSwitches[3].isSelected());
+    			
+		Map<String,Boolean> switches = Map.of(
+		    "Hostile", mobSwitches[0].isSelected(),
+		    "Passive", mobSwitches[1].isSelected(),
+		    "Water", mobSwitches[2].isSelected(),
+		    "Ambient", mobSwitches[3].isSelected()
+		);
+		
+		File schematicFile = !design.equals(Design.CUSTOM) || !mobSpawning ? null : new File(schematicDialog.getDirectory(), schematicDialog.getFile());
+    			
+		Vec3i bedrockPos = new Vec3i(
+				bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim()),
+				Integer.parseInt(bedrockYField.getText().trim()),
+				bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));	
+		
+		
+		Vec3i controlPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning ? null : new Vec3i(
+	            Integer.parseInt(controlPlayerXField.getText().trim()),
+	            Integer.parseInt(controlPlayerYField.getText().trim()),
+	            Integer.parseInt(controlPlayerZField.getText().trim()));
+		
+		Vec3i extraPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning || !multiplayer ? null : new Vec3i(
+            Integer.parseInt(extraPlayerXField.getText().trim()),
+            Integer.parseInt(extraPlayerYField.getText().trim()),
+            Integer.parseInt(extraPlayerZField.getText().trim()));
+    			
+		int renderDistance = renderDistanceSlider.getValue();
+		int numPlayers = (multiplayerCheck.isSelected()) ? Integer.parseInt(playerNumberField.getText().trim()) : 1;
+		int defaultGameticks = Integer.parseInt(gameticksField.getText().trim());
+		int endstoneHeight = Integer.parseInt(endstoneField.getText().trim());
+		int pillarWidth = (widthEnabledCheck.isSelected()) ? (Integer) width.getSelectedItem() : 0;
+    	
+    	return new UserSettings(
+    			version, 
+    			design, 
+    			multiplayer, 
+    			forceWidth, 
+    			mobSpawning, 
+    			switches, 
+    			schematicFile, 
+    			bedrockPos, 
+    			controlPlayerPos, 
+    			extraPlayerPos, 
+    			renderDistance, 
+    			numPlayers, 
+    			defaultGameticks, 
+    			endstoneHeight, 
+    			pillarWidth);
     }
 
-    private void updatePosValues() {
-    	
-        Settings.bedrockPos[0] = bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim());
-        Settings.bedrockPos[1] = Integer.parseInt(bedrockYField.getText().trim());
-        Settings.bedrockPos[2] = bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim());
-    	
-        Designs.customControlledPlayerCoords[0] = Integer.parseInt(controlPlayerXField.getText().trim());
-        Designs.customControlledPlayerCoords[1] = Integer.parseInt(controlPlayerYField.getText().trim());
-        Designs.customControlledPlayerCoords[2] = Integer.parseInt(controlPlayerZField.getText().trim());
+    private void updatePosFields() {
 
-        Designs.customExtraPlayerCoords[0] = Integer.parseInt(extraPlayerXField.getText().trim());
-        Designs.customExtraPlayerCoords[1] = Integer.parseInt(extraPlayerYField.getText().trim());
-        Designs.customExtraPlayerCoords[2] = Integer.parseInt(extraPlayerZField.getText().trim());
+        boolean multiplayer = multiplayerCheck.isSelected();
 
+        boolean allMobswitches =
+                mobSwitches[0].isSelected() &&
+                mobSwitches[1].isSelected() &&
+                mobSwitches[2].isSelected() &&
+                mobSwitches[3].isSelected();
+
+        Object selected = designBox.getSelectedItem();
+        boolean custom = selected != null && selected.toString().equals(Design.CUSTOM);
+
+        controlPlayerXField.setEnabled(custom && !allMobswitches);
+        controlPlayerYField.setEnabled(custom && !allMobswitches);
+        controlPlayerZField.setEnabled(custom && !allMobswitches);
+
+        extraPlayerXField.setEnabled(custom && !allMobswitches && multiplayer);
+        extraPlayerYField.setEnabled(custom && !allMobswitches && multiplayer);
+        extraPlayerZField.setEnabled(custom && !allMobswitches && multiplayer);
     }
 
     public List<String> getDesigns(String version) {
         List<String> matches = new ArrayList<>();
 
-        for (Map<String, Object> design : Designs.designs) {
-            @SuppressWarnings("unchecked") List<String> versions = (List<String>) design.get("versions");
+        for (DesignEntry design : Design.designs) {
+            List<String> versions = design.versions();
             boolean versionMatches = (versions == null) || versions.contains(version);
 
             if (versionMatches) {
-                matches.add((String) design.get("name"));
+                matches.add((String) design.name());
             }
 
         }
@@ -1293,6 +1334,7 @@ public class GUI {
     
     /*
      * Scroll panel.
+     * 
      * The method below will create and return a scroll pane from a given panel.
      */
     
@@ -1308,6 +1350,7 @@ public class GUI {
     
     /*
      * Wrap panel.
+     * 
      * This will put a given panel inside another one
      */
     
@@ -1323,6 +1366,7 @@ public class GUI {
     
     /*
      * Dynamic font size.
+     * 
      * This method will scale the font accordingly to the window size. The method below applies the change recursively along every container.
      */
     
@@ -1354,6 +1398,7 @@ public class GUI {
     
     /*
      * External links.
+     * 
      * The following methods manage external links.
      * The first one creates blue labels containing the desired display text, associated to a URL.
      * The second method is called whenever the user clicks on the label, it will try opening the URL on the default web browser.
