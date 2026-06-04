@@ -121,8 +121,8 @@ public class GUI {
     	final int MIN_FRAME_WIDTH = 350;
     	final int MIN_FRAME_HEIGHT = 310;
     	
-    	final int DEFAULT_FRAME_WIDTH = 580;
-    	final int DEFAULT_FRAME_HEIGHT = 500;
+    	final int DEFAULT_FRAME_WIDTH = 620;
+    	final int DEFAULT_FRAME_HEIGHT = 580;
     	
     	final int PADDING = 8;
     	
@@ -137,7 +137,6 @@ public class GUI {
 
         createInfoPanel();
         createSettingsPanel();
-        createSetupPanel();
         createCrackerPanel();
 
         resultLabel = new JLabel(" ");
@@ -295,17 +294,23 @@ public class GUI {
     	final int MAX_CELL_HEIGHT = 500;
     	
     	final int PADDING = 10;
+    	
+        JPanel settingsPanel = new JPanel(new BorderLayout());
+        settingsPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         
     	JPanel settingsGrid = new JPanel(new GridLayout(GRID_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
     	
     	settingsGrid.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
     	
     	settingsGrid.add(wrapPanel(minecraftSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(wrapPanel(createMobSpawningSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(wrapPanel(createDesignSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(new JPanel()); // TODO
+    	settingsGrid.add(wrapPanel(setupSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(wrapPanel(designSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(wrapPanel(mobSpawningSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
     	
-        tabs.addTab("Settings", getScrollPane(wrapPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
+        settingsPanel.add(getScrollPane(wrapPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
+        settingsPanel.add(createButtonPanel(), BorderLayout.SOUTH);
+        
+        tabs.addTab("Settings", settingsPanel);
     }
     
     private JPanel minecraftSettings() {
@@ -476,7 +481,7 @@ public class GUI {
      * Mob Spawning settings
      */
     
-    private JPanel createMobSpawningSettings() {
+    private JPanel mobSpawningSettings() {
     	
     	final int DYNAMIC_ROWS = 0;
     	final int GRID_COLUMNS = 1;
@@ -609,7 +614,7 @@ public class GUI {
      * 
      */
     
-    private JPanel createDesignSettings() {
+    private JPanel designSettings() {
     	
     	final int DYNAMIC_ROWS = 0;
     	final int GRID_COLUMNS = 1;
@@ -767,59 +772,72 @@ public class GUI {
      * Finally there is a player chunk coordinates entry TODO ?
      */
 
-    private void createSetupPanel() {
+    private JPanel setupSettings() {
+        
+    	final int DYNAMIC_ROWS = 0;
+    	final int GRID_COLUMNS = 1;
+    	
+    	final int GAP_X = 10;
+    	final int GAP_Y = 10;
     	
     	final int PADDING = 10;
     	
-        JPanel setupPanel = new JPanel(new BorderLayout());
-        setupPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+        JPanel southEastPanel = new JPanel(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
+        TitledBorder titledBorder = new TitledBorder("Setup");
+        titledBorder.setTitleFont(titledBorder.getTitleFont().deriveFont(Font.BOLD));
         
-        setupPanel.add(createSetupNorth(), BorderLayout.NORTH);
+        southEastPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
-        setupPanel.add(createButtonPanel("setupTab"), BorderLayout.SOUTH);
+        addDefaultDelayEntry(southEastPanel);
         
-        tabs.addTab("Setup", getScrollPane(setupPanel));
+        addEndstoneEntry(southEastPanel);
         
-    }
-    
-    private JPanel createSetupNorth() {
-    	
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        
-        addDefaultDelayEntry(panel);
-        
-        addEndstoneEntry(panel);
-        
-        addWidthEntry(panel);
+        addWidthEntry(southEastPanel);
 
-        addBedrockEntry(panel);
+        addBedrockEntry(southEastPanel);
         
-        return panel;
+    	return southEastPanel;
+        
     }
     
     private void addDefaultDelayEntry(JPanel panel) {
-    	panel.add(Box.createVerticalStrut(6));
-        panel.add(centeredLabel("Gameticks (Cracking → End Pillar)"));
-        panel.add(Box.createVerticalStrut(3));
+    	
+    	JPanel defaultDelayPanel = new JPanel();
+    	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
+    	
+    	defaultDelayPanel.add(Box.createVerticalStrut(6));
+    	defaultDelayPanel.add(centeredLabel("Gameticks (Cracking → End Pillar)"));
+    	defaultDelayPanel.add(Box.createVerticalStrut(3));
         gameticksField = createNumberField(5);
-        panel.add(gameticksField);
-        panel.add(Box.createVerticalStrut(3));
+        defaultDelayPanel.add(gameticksField);
+        defaultDelayPanel.add(Box.createVerticalStrut(3));
+        
+        panel.add(defaultDelayPanel);
     }
     
     private void addEndstoneEntry(JPanel panel) {
+    	
+    	JPanel endstonePanel = new JPanel();
+    	endstonePanel.setLayout(new BoxLayout(endstonePanel, BoxLayout.Y_AXIS));
+    	
         JLabel endstoneLabel = centeredLabel("Endstone platform height");
-        panel.add(endstoneLabel);
-        panel.add(Box.createVerticalStrut(3));
+        endstonePanel.add(endstoneLabel);
+        endstonePanel.add(Box.createVerticalStrut(3));
         endstoneField = createNumberField(5);
-        panel.add(endstoneField);
-        panel.add(Box.createVerticalStrut(5));
+        endstonePanel.add(endstoneField);
+        endstonePanel.add(Box.createVerticalStrut(5));
+        
+        panel.add(endstonePanel);
     }
     
     private void addWidthEntry(JPanel panel) {
+    	
+    	JPanel widthPanel = new JPanel();
+    	widthPanel.setLayout(new BoxLayout(widthPanel, BoxLayout.Y_AXIS));
+    	
         JLabel widthLabel = centeredLabel("Pillar width");
-        panel.add(widthLabel);
-        panel.add(Box.createVerticalStrut(5));
+        widthPanel.add(widthLabel);
+        widthPanel.add(Box.createVerticalStrut(5));
         JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         widthEnabledCheck = new JCheckBox();
         width = new JComboBox<>(new Integer[]{3, 5, 7, 9});
@@ -833,13 +851,19 @@ public class GUI {
         });
         widthRow.add(widthEnabledCheck);
         widthRow.add(width);
-        panel.add(widthRow);
-        panel.add(Box.createVerticalStrut(12));
+        widthPanel.add(widthRow);
+        widthPanel.add(Box.createVerticalStrut(12));
+        
+        panel.add(widthPanel);
     }
     
     private void addBedrockEntry(JPanel panel) {
-        panel.add(centeredLabel("Bedrock position"));
-        panel.add(Box.createVerticalStrut(5));
+    	
+    	JPanel bedrockPanel = new JPanel();
+    	bedrockPanel.setLayout(new BoxLayout(bedrockPanel, BoxLayout.Y_AXIS));
+    	
+    	bedrockPanel.add(centeredLabel("Bedrock position"));
+    	bedrockPanel.add(Box.createVerticalStrut(5));
         JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
         bedrockXField = createNumberField(4);
         bedrockYField = createNumberField(4);
@@ -850,56 +874,44 @@ public class GUI {
         bedrockRow.add(bedrockXField);
         bedrockRow.add(bedrockYField);
         bedrockRow.add(bedrockZField);
-        panel.add(Box.createVerticalStrut(5));
-        panel.add(bedrockRow);
+        bedrockPanel.add(Box.createVerticalStrut(5));
+        bedrockPanel.add(bedrockRow);
+        
+        panel.add(bedrockPanel);
         
     }
     
-    private JPanel createButtonPanel(String tab) {
+    private JPanel createButtonPanel() {
     	
         JPanel buttonPanel = new JPanel();
+        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
+    	
+        JPanel buttonRow = new JPanel();
+        	
+    	JButton runButton = new JButton("Run");
+        JButton clearButton = new JButton("Clear");
+        JButton testButton = new JButton("Test");
         
-        if ("setupTab".equals(tab)) {
-        	
-            JButton clearButton = new JButton("Clear");
-            JButton testButton = new JButton("Test");
-            
-            testButton.setEnabled(false);
-            testButton.setVisible(false);
-
-            buttonPanel.add(clearButton);
-            buttonPanel.add(testButton);
-            
-            clearButton.addActionListener(e -> clearClicked(tab));
-            testButton.addActionListener(e -> testClicked(tab));
-            
-            devMode.addActionListener(e -> {
-                testButton.setEnabled(devMode.isSelected());
-                testButton.setVisible(devMode.isSelected());
+        testButton.setEnabled(false);
+        testButton.setVisible(false);
+        
+        buttonRow.add(runButton);
+        buttonRow.add(clearButton);
+        buttonRow.add(testButton);
+        
+        clearButton.addActionListener(e -> clearClicked());
+        testButton.addActionListener(e -> testClicked());
+        runButton.addActionListener(e -> runClicked());
+        
+        devMode.addActionListener(e -> {
+            testButton.setEnabled(devMode.isSelected());
+            testButton.setVisible(devMode.isSelected());
             });
-            
-        } else if ("crackerTab".equals(tab)){
-        	
-        	JButton runButton = new JButton("Run");
-            JButton clearButton = new JButton("Clear");
-            JButton testButton = new JButton("Test");
-            
-            testButton.setEnabled(false);
-            testButton.setVisible(false);
-            
-            buttonPanel.add(runButton);
-            buttonPanel.add(clearButton);
-            buttonPanel.add(testButton);
-            
-            clearButton.addActionListener(e -> clearClicked(tab));
-            testButton.addActionListener(e -> testClicked(tab));
-            runButton.addActionListener(e -> runClicked());
-            
-            devMode.addActionListener(e -> {
-                testButton.setEnabled(devMode.isSelected());
-                testButton.setVisible(devMode.isSelected());
-            });
-        }
+        
+        buttonPanel.add(Box.createVerticalStrut(5));
+        buttonPanel.add(new JSeparator());
+        buttonPanel.add(Box.createVerticalStrut(10));
+        buttonPanel.add(buttonRow);
         
         return buttonPanel;
     }
@@ -918,14 +930,14 @@ public class GUI {
         JPanel crackerPanel = new JPanel(new BorderLayout());
         crackerPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         
-        createHopperGrid(crackerPanel);
+        crackerPanel.add(getScrollPane(createHopperGrid()));
         
-        crackerPanel.add(createButtonPanel("crackerTab"), BorderLayout.SOUTH);
+        crackerPanel.add(createButtonPanel(), BorderLayout.SOUTH);
 
-        tabs.addTab("Cracker", getScrollPane(crackerPanel));
+        tabs.addTab("Cracker", crackerPanel);
     }
     
-    private void createHopperGrid(JPanel panel) {
+    private JPanel createHopperGrid() {
     	
     	final int TOTAL_CELLS = 16;
     	
@@ -995,7 +1007,7 @@ public class GUI {
         wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
         wrapper.add(grid);
         
-        panel.add(wrapper, BorderLayout.CENTER);
+        return wrapper;
     }
 	
 	/*
@@ -1176,7 +1188,9 @@ public class GUI {
      * It displays a window with a warning message and and requires confirmation from the user.
      */
     
-    private void clearClicked(String tab) {
+    private void clearClicked() {
+    	
+    	int tabIndex = tabs.getSelectedIndex();
         
         int response = JOptionPane.showConfirmDialog(
             frame,
@@ -1187,11 +1201,11 @@ public class GUI {
         if (response != JOptionPane.YES_OPTION) {
             return;
         }
-        if ("crackerTab".equals(tab)) { // Clears the hopper reading entries.
+        if (tabIndex == 2) { // Clears the hopper reading entries.
             for (JTextField field : hopperFields) {
                 field.setText("");
             }
-        } else if ("setupTab".equals(tab)) { // Clears the Setup entries.
+        } else if (tabIndex == 1) { // Clears the Setup entries.
             gameticksField.setText("");
             endstoneField.setText("");
             width.setSelectedIndex(-1);
@@ -1208,9 +1222,11 @@ public class GUI {
      * bla bla bla
      */
     
-    private void testClicked(String tab) {
+    private void testClicked() {
     	
-    	if ("crackerTab".equals(tab)) {
+    	int tabIndex = tabs.getSelectedIndex();
+    	
+    	if (tabIndex == 2) {
     		
     		Random testRandom = new Random();
     		
@@ -1218,7 +1234,7 @@ public class GUI {
                 field.setText(Integer.toString(testRandom.nextInt(16)));
             }
     		
-    	} else if ("setupTab".equals(tab)){
+    	} else if (tabIndex == 1){
     		
             bedrockXField.setText("239");
             bedrockYField.setText("15");
