@@ -5,9 +5,9 @@ import com.cracker.design.Design.Chunk;
 import com.cracker.design.Design.DesignEntry;
 import com.cracker.settings.Settings.UserSettings;
 import com.cracker.settings.Settings.Vec3i;
-import com.seedfinding.latticg.util.Rand;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Map;
 
 public class Simulation {
@@ -24,7 +24,7 @@ public class Simulation {
     private static final int BASE_PILLAR_HEIGHT = 6;
     
     private static final int CHECK_LIGHT_CUBE_SIDE_LENGTH = 11;
-    private static final int THUNDER_CHANCE = 10000;
+    private static final int THUNDER_CHANCE = 100000;
     private static final int ICE_AND_SNOW_CHANCE = 16;
     
     private static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
@@ -56,7 +56,7 @@ public class Simulation {
     public int getGametickDelay() { return gametickDelay; }
     public long getTargetSeed() { return targetSeed; }
     
-    private Rand random;
+    private LogRandom random;
 
     private final String version;
     private final String design;
@@ -132,13 +132,16 @@ public class Simulation {
     private record PopulationGoal(int x, int z, int height, int radius) {}
     
 	private PopulationGoal obtainPopulationGoal() {
-
-		int chunkPosX = bedrockPos.x() & (CHUNK_SIDE_LENGTH - 1);
-		int chunkPosZ = bedrockPos.z() & (CHUNK_SIDE_LENGTH - 1);
+		
+		int posX = (bedrockPos.x() < 0) ? bedrockPos.x() - 1 : bedrockPos.x();
+		int posZ = (bedrockPos.z() < 0) ? bedrockPos.z() - 1 : bedrockPos.z();
+		
+		int chunkPosX = posX & (CHUNK_SIDE_LENGTH - 1);
+		int chunkPosZ = posZ & (CHUNK_SIDE_LENGTH - 1);
     	
 		int populationPosX = (chunkPosX + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
 		int populationPosZ = (chunkPosZ + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
-
+		
     	int extraHeight = (bedrockPos.y() - 1) - endstoneHeight - BASE_PILLAR_HEIGHT;
     	
     	int pillarRadius = (pillarWidth - 1) / 2 - 1;
@@ -162,9 +165,9 @@ public class Simulation {
 	 * Additional information on potential failure and how to prevent it can be found here: --- PATH TO OUR TESTLIMIT DATA AND PLOTS --- TODO
 	 */
     
-    public void simulate() {
+    public void simulate() throws IOException {
     	
-    	random = Rand.ofInternalSeed(Reversal.lcg, reversedSeed);
+    	random = new LogRandom(reversedSeed, false);
 
         for (int hopper = 0; hopper < Reversal.HOPPERS; hopper++) {
             random.nextInt(Reversal.INVENTORIES_ABOVE_HOPPER);
@@ -176,13 +179,11 @@ public class Simulation {
         
         boolean found = findTarget();
         
-        while (gametickDelay < GAMETICK_LIMIT - defaultGameticks && !found) {
+        while (!found && gametickDelay++ < GAMETICK_LIMIT - defaultGameticks) {
         	
         	simulateGametick(1);
     		
         	found = findTarget();
-        	
-    		gametickDelay++;
         }
         
         if (!found) {
@@ -204,9 +205,9 @@ public class Simulation {
      * If the loop fails to find a close enough target seed the random object is set to the same as it was at the moment of calling this method.
      */
     
-    private boolean findTarget() {
+    private boolean findTarget() throws IOException {
     	
-    	Rand backup = Rand.copyOf(random);
+    	long backup = random.getSeed();
     	
         tickWeatherSim();
         mobSpawningSim();
@@ -215,11 +216,11 @@ public class Simulation {
         villagesSim();
         villageSiegeSim();
         
-        Rand helper = Rand.copyOf(random);
+        LogRandom helper = random.copy();
         
         for (int advance = 0; advance < ADVANCE_LIMIT; advance++) {
         	
-            random.setInternalSeed(helper.getSeed());
+            random = helper.copy();
             
             simulateMachine(); 
             
@@ -230,20 +231,16 @@ public class Simulation {
             if (random.nextInt(PILLAR_CHANCE) == 0 
                 && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.x()
                 && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.z()
-                && random.nextInt(HEIGHT_VARIATION) == goal.height()) {
-            	
-                if (!forceWidth || random.nextInt(RADIUS_VARIATION) == goal.radius()) {
+                && random.nextInt(HEIGHT_VARIATION) == goal.height()
+                && (!forceWidth || random.nextInt(RADIUS_VARIATION) == goal.radius())) {
                 	
-                    advanceTimes = advance;
-                    
-                    return true;
-                }
+                advanceTimes = advance;
+                return true;
             }
             helper.advance(1);
         }
         
-        random = Rand.copyOf(backup);
-        
+        random.setInternalSeed(backup);
         return false;
     }
     
@@ -511,5 +508,40 @@ public class Simulation {
                 random.nextDouble();
             }
         }
+    }
+    
+    public void log() throws IOException {
+    	
+    	random = new LogRandom(reversedSeed, true);
+
+        for (int hopper = 0; hopper < Reversal.HOPPERS; hopper++) {
+            random.nextInt(Reversal.INVENTORIES_ABOVE_HOPPER);
+        }
+        
+        playerManagerSim();
+        
+        simulateGametick(defaultGameticks + gametickDelay);
+    	
+        tickWeatherSim();
+        mobSpawningSim();
+        doScheduledTicksSim();
+        tickChunksSim();
+        villagesSim();
+        villageSiegeSim();
+        
+        for (int advance = 0; advance < advanceTimes; advance++) { random.nextFloat(); }
+        
+        simulateMachine(); 
+        
+        simulatePopulation();
+        
+        random.nextInt(PILLAR_CHANCE);
+        random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+        random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+        random.nextInt(HEIGHT_VARIATION);	
+        if (forceWidth) { random.nextInt(RADIUS_VARIATION); }
+        
+        random.close();
+        
     }
 }
