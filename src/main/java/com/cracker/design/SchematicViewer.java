@@ -6,9 +6,8 @@ import com.cracker.design.Schematic.SchematicData;
 
 import java.awt.*;
 
+@SuppressWarnings("serial")
 public class SchematicViewer extends JFrame {
-
-    private static final long serialVersionUID = 1L;
 
 	public SchematicViewer(SchematicData schematic) {
         setTitle("Schematic Viewer");
@@ -22,8 +21,7 @@ public class SchematicViewer extends JFrame {
     }
 
     private static class SchematicPanel extends JPanel {
-
-        private static final long serialVersionUID = 1L;
+    	
 		private final SchematicData schematic;
 
         public SchematicPanel(SchematicData schematic) {
