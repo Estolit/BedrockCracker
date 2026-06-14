@@ -1,0 +1,348 @@
+package com.cracker.gui;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Toolkit;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.io.IOException;
+import java.net.URL;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSeparator;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
+import com.cracker.manipulation.Reversal;
+import com.cracker.manipulation.Simulation;
+import com.cracker.settings.Settings.UserSettings;
+
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+
+public class AppWindow {
+	
+	private static final String FRAME_NAME = "Bedrock Item RNG"; // TODO (Maybe change the name)
+	
+	private static final int MIN_FRAME_WIDTH = 350;
+	private static final int MIN_FRAME_HEIGHT = 310;
+	
+	private static final int DEFAULT_FRAME_WIDTH = 620;
+	private static final int DEFAULT_FRAME_HEIGHT = 580;
+	
+	private static final float BASE_FONT_SIZE = 14f;
+	
+	private static final int PADDING = 8;
+	
+	private JFrame frame;
+	private JTabbedPane tabs;
+	
+	private InfoPanel infoPanel;
+	private SettingsPanel settingsPanel;
+	private ReversalPanel reversalPanel;
+
+	private JLabel statusLabel;
+    public void setStatus(String text) { statusLabel.setText(text); }
+    
+    public boolean isDevMode() { return infoPanel.isDevMode(); }
+    
+    /*
+     * Frame creation and initialization.
+     * 
+     * This method starts the program by creating a frame. The frame is set a name and a bedrock block icon.
+     * A tabbed panel is created and later added to the frame. Three tabs are added: Info, Settings, and Reversal.
+     * At the bottom, the frame contains a label that will display information about the state and outputs of different processes in the program. It's blank on start.
+     * Dark mode is enabled by default.
+     */
+
+    public void show() {
+    	
+        frame = new JFrame(FRAME_NAME);
+        
+        URL iconUrl = AppWindow.class.getResource("/images/icon.png");
+        frame.setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
+        
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        
+        tabs = new JTabbedPane();
+        
+        infoPanel = new InfoPanel(this);
+        settingsPanel = new SettingsPanel(this);
+        reversalPanel = new ReversalPanel(this);
+        
+        infoPanel.addDevListener(e -> { // Probably move this kind of stuff into its own method.
+            settingsPanel.setDevMode(isDevMode());
+            reversalPanel.setDevMode(isDevMode());
+        });
+
+        tabs.addTab("Info", infoPanel);
+        tabs.addTab("Settings", settingsPanel);
+        tabs.addTab("Reversal", reversalPanel);
+
+        statusLabel = new JLabel(" ");
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BorderLayout());
+        mainPanel.add(tabs, BorderLayout.CENTER);
+        mainPanel.add(statusLabel, BorderLayout.SOUTH);
+
+        frame.setContentPane(mainPanel);
+        frame.setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
+        frame.setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
+        frame.setResizable(true);
+        
+        frame.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) { 
+                updateFontSizes();
+            }
+        });
+        
+        toggleDarkMode(true);
+        
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+    
+    /*
+     * Dark Mode
+     * 
+     * This method simply toggles dark mode.
+     */
+    
+    public void toggleDarkMode(boolean dark) {
+    	
+        try {
+        	
+            UIManager.setLookAndFeel(dark ? new FlatDarkLaf() : new FlatLightLaf());
+
+            SwingUtilities.updateComponentTreeUI(frame);
+
+        } catch (Exception e) {
+        	
+            e.printStackTrace();
+        }
+    }
+    
+    /*
+     * Dynamic font size.
+     * 
+     * This method will scale the font accordingly to the window size. The method below applies the change recursively along every container.
+     */
+    
+    private void updateFontSizes() {
+    	
+        int width = frame.getWidth();
+        int height = frame.getHeight();
+        float base = Math.min(width, height) / 600f;
+        float scaleFactor = Math.max(0.75f, Math.min(1.10f, base));
+        float newFontSize = BASE_FONT_SIZE * scaleFactor;
+        
+        updateComponentFonts(frame, newFontSize);
+    }
+    
+    private void updateComponentFonts(java.awt.Component component, float fontSize) {
+        if (component instanceof javax.swing.JComponent) {
+            Font currentFont = component.getFont();
+            if (currentFont != null) {
+                component.setFont(currentFont.deriveFont(fontSize));
+            }
+        }
+        
+        if (component instanceof java.awt.Container) {
+            for (java.awt.Component child : ((java.awt.Container) component).getComponents()) {
+                updateComponentFonts(child, fontSize);
+            }
+        }
+    }
+    
+	/*
+	 * Run action.
+	 * 
+     * The following method is called once the user clicks on the "Run" button.
+     * Settings are read from the settings tab and hopper readings from the reversal one.
+     * If the requirements are met, the program will first try to reverse the seed from the readings, then make an attempt on that reversed seed.
+     * Finally, if both succeed, the steps the user needs to make in Minecraft are displayed.
+	 */
+
+    public void runClicked() {
+    	
+	    try {
+	    	
+        	UserSettings settings = settingsPanel.generateSettings();
+	        List<Integer> readings = reversalPanel.getReadings();
+	        
+            checkRestrictions(settings);
+	        
+	        Reversal reversal = new Reversal(readings);
+	        reversal.reverseSeed();
+            
+        	Simulation sim = new Simulation(settings, reversal);
+        	sim.simulate();
+        	
+        	statusLabel.setText("Target Seed: " + sim.getTargetSeed());
+            
+            displaySteps(sim);
+            
+            if (isDevMode()) { sim.log(); }
+	        
+	    } catch (NumberFormatException e) {
+	    	
+	    	statusLabel.setText("Incorrect number format.");
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            "Please enter valid numbers in all enabled fields.",
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (IllegalArgumentException e) {
+	    	
+	    	statusLabel.setText("Incorrect information provided.");	
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            e.getMessage(),
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (IOException e) {
+	    	
+	    	statusLabel.setText(e.getMessage());	
+	    	
+	        JOptionPane.showMessageDialog(
+		            frame,
+		            e.getMessage(),
+		            "Invalid Input",
+		            JOptionPane.ERROR_MESSAGE
+	        );
+	        
+	    } catch (RuntimeException e) {
+	    	
+	    	statusLabel.setText(e.getMessage());
+	        
+            JOptionPane.showMessageDialog(
+                    frame,
+                    "Fatal failure. Avoid chunk population and try again.",
+                    "Attempt failure",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            e.printStackTrace();
+	    } 
+    }
+    
+    /*
+     * Restrictions
+     * 
+     * This method will check that every requirement is met.
+     * End pillar must be between 6 to 37 blocks high.
+     * ... TODO (Add more)
+     */
+    
+    private void checkRestrictions(UserSettings settings) {
+    	
+        if (settings.bedrockPos().y() - settings.endstoneHeight() < 7) {
+            throw new IllegalArgumentException("End Pillar can't be that short.");
+        }
+        
+        if (settings.bedrockPos().y() - settings.endstoneHeight() > 38) {
+            throw new IllegalArgumentException("End Pillar can't be that tall.");
+        }
+        
+    }
+    
+    private void displaySteps(Simulation sim) {
+    	
+        JPanel stepsPanel = new JPanel();
+        stepsPanel.setLayout(new BoxLayout(stepsPanel, BoxLayout.Y_AXIS));
+        
+        stepsPanel.add(new JLabel("Please follow the next steps:"));
+        
+        stepsPanel.add(Box.createVerticalStrut(10));
+        
+        stepsPanel.add(new JSeparator());
+        
+        addDelay(stepsPanel, sim.getGametickDelay());
+        
+        addAdvance(stepsPanel, sim.getAdvanceTimes());
+        
+        
+        JOptionPane.showMessageDialog(
+            frame,
+            stepsPanel,
+            "Success!",
+            JOptionPane.PLAIN_MESSAGE
+        );
+    }
+    
+    private void addDelay(JPanel panel, int delay) {
+    	
+        panel.add(Box.createVerticalStrut(5));
+    	
+    	int items = delay / 8;
+    	int reducedDelay = delay % 8;
+
+        int[] delayLevers = {1, 2, 4};
+        String message = new String();
+
+        for (int lever : delayLevers) {
+            if ((reducedDelay & lever) != 0) {
+                if (message.length() > 0) {
+                    message += (", ");
+                }
+                message += lever;
+            }
+        }
+
+        if (message.length() == 0) {
+            message += " none";
+        }
+        
+        panel.add(Box.createVerticalStrut(5));
+        
+        panel.add(new JLabel("Add " + items + " items to the dropper."));
+        
+        panel.add(Box.createVerticalStrut(5));
+        
+        panel.add(new JLabel("Flick the delay levers: " + message + "."));
+        
+        statusLabel.setText(statusLabel.getText() + " | D: " + message + " | I: " + items);
+    }
+    
+    private void addAdvance(JPanel panel, int advance) {
+
+        int[] advanceLevers = {1, 2, 4, 8, 16, 32, 64, 128};
+        String message = new String();
+
+        for (int lever : advanceLevers) {
+            if ((advance & lever) != 0) {
+                if (message.length() > 0) {
+                    message += (", ");
+                }
+                message += lever;
+            }
+        }
+
+        if (message.length() == 0) {
+            message += " none";
+        }
+        
+        panel.add(Box.createVerticalStrut(5));
+
+        panel.add(new JLabel("Flick the advancer levers: " + message + "."));
+        statusLabel.setText(statusLabel.getText() + " | A: " + message);
+    }
+    
+}
