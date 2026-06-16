@@ -262,10 +262,13 @@ public class SettingsPanel extends JPanel {
            }
            private void update() {
         	   
-        	   String dynamicPlurality = Integer.parseInt(playerNumberField.getText().trim()) > 2 ? "Extra players coordinates" : "Extra player coordinates";
+        	    String dynamicPlurality =
+        	    		(playerNumberField.getText().trim().isEmpty() || !(Integer.parseInt(playerNumberField.getText().trim()) > 2))
+        	                    ? "Extra player coordinates"
+        	                    : "Extra players coordinates";
 
-               extraPlayerLabel.setText(dynamicPlurality);
-           }
+        	    extraPlayerLabel.setText(dynamicPlurality);
+        	}
 
        });
     }
