@@ -26,32 +26,36 @@ public class Design {
 	public static final String FLYING_MACHINE = "Flying machine";
 	public static final String CUSTOM = "Custom";
     
-    public record DesignEntry(String name, List<String> versions, Vec3i controlPlayerPos, Vec3i extraPlayerPos) {}
+    public record DesignEntry(String name, List<String> versions, Vec3i controlPlayerPos, Vec3i extraPlayerPos, int instantLineCalls) {}
     
     public static final List<DesignEntry> designs = List.of(
     	    new DesignEntry(
 	    	    	SAVESTATE,
 	    	        List.of("1.5", "1.6", "1.7", "1.8"),
 	    	        new Vec3i(8, 2, 0),
-	    	        new Vec3i(7, 2, 0)
+	    	        new Vec3i(7, 2, 0),
+	    	        0
     	    ),
     	    new DesignEntry(
 	    	        KOBRA,
 	    	        List.of("1.5", "1.6", "1.7", "1.8"),
 	    	        new Vec3i(8, 2, 0),
-	    	        new Vec3i(7, 2, 0)
+	    	        new Vec3i(7, 2, 0),
+	    	        22
     	    ),
     	    new DesignEntry(
 	    	    	FLYING_MACHINE,
 	    	        List.of("1.8"),
 	    	        new Vec3i(8, 2, 0),
-	    	        new Vec3i(7, 2, 0)
+	    	        new Vec3i(7, 2, 0),
+	    	        999 //TODO
     	    ),
     	    new DesignEntry(
     	    		CUSTOM,
 	    	        List.of("1.5", "1.6", "1.7", "1.8"),
 	    	        null,
-	    	        null
+	    	        null,
+	    	        -1
     	    ));
     
     private static final ObjectMapper MAPPER = new ObjectMapper();

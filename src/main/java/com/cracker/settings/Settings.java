@@ -24,6 +24,7 @@ public class Settings {
 		    Vec3i bedrockPos,
 		    Vec3i controlPlayerPos,
 		    Vec3i extraPlayerPos,
+		    int instantLineCalls,
 		    int renderDistance,
 		    int numPlayers,
 		    int defaultGameticks,

@@ -61,6 +61,8 @@ public class SettingsPanel extends JPanel {
 	private JButton schematicChooseButton;
 	private JButton schematicShowButton;
 	private JLabel schematicSelectedLabel;
+	
+	private JTextField instantLineField;
 
 	private JSlider renderDistanceSlider;
 
@@ -128,6 +130,8 @@ public class SettingsPanel extends JPanel {
     	
         add(SwingUtil.getScrollPane(SwingUtil.wrapPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
         add(new ButtonPanel(), BorderLayout.SOUTH);
+        
+        updatePosFields();
     }
     
     private JPanel minecraftSettings() {
@@ -176,11 +180,9 @@ public class SettingsPanel extends JPanel {
         
         panel.add(versionPanel);
         
-        versionBox.addActionListener(e -> { // If the version changes, render distance slider maximum value and designs may vary.
+        versionBox.addActionListener(e -> {
         	
             Object selected = versionBox.getSelectedItem();
-            
-
 
             if (selected.equals("1.8")) {
                 renderDistanceSlider.setMaximum(32);
@@ -191,7 +193,7 @@ public class SettingsPanel extends JPanel {
                     renderDistanceSlider.setValue(16);
                 }
             }
-
+            
             designBox.removeAllItems();
             for (String design : getDesigns(selected.toString())) {
                 designBox.addItem(design);
@@ -382,13 +384,6 @@ public class SettingsPanel extends JPanel {
         controlPlayerXField = SwingUtil.createNumberField(4);
         controlPlayerYField = SwingUtil.createNumberField(4);
         controlPlayerZField = SwingUtil.createNumberField(4);
-        controlPlayerXField.setEnabled(false);
-        controlPlayerYField.setEnabled(false);
-        controlPlayerZField.setEnabled(false);
-        controlPlayerXField.putClientProperty("JTextField.placeholderText", "X");
-        controlPlayerYField.putClientProperty("JTextField.placeholderText", "Y");
-        controlPlayerZField.putClientProperty("JTextField.placeholderText", "Z");
-
         controlPlayerRow.add(controlPlayerXField);
         controlPlayerRow.add(controlPlayerYField);
         controlPlayerRow.add(controlPlayerZField);
@@ -410,13 +405,6 @@ public class SettingsPanel extends JPanel {
         extraPlayerXField = SwingUtil.createNumberField(4);
         extraPlayerYField = SwingUtil.createNumberField(4);
         extraPlayerZField = SwingUtil.createNumberField(4);
-        extraPlayerXField.setEnabled(false);
-        extraPlayerYField.setEnabled(false);
-        extraPlayerZField.setEnabled(false);
-        extraPlayerXField.putClientProperty("JTextField.placeholderText", "X");
-        extraPlayerYField.putClientProperty("JTextField.placeholderText", "Y");
-        extraPlayerZField.putClientProperty("JTextField.placeholderText", "Z");
-
         extraPlayerRow.add(extraPlayerXField);
         extraPlayerRow.add(extraPlayerYField);
         extraPlayerRow.add(extraPlayerZField);
@@ -448,6 +436,8 @@ public class SettingsPanel extends JPanel {
         southWestPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
         addDesignEntry(southWestPanel);
+        
+        addInstantLineEntry(southWestPanel);
 
         addSchematicEntry(southWestPanel);
         
@@ -458,8 +448,6 @@ public class SettingsPanel extends JPanel {
         
     	JPanel designPanel = new JPanel();
     	designPanel.setLayout(new BoxLayout(designPanel, BoxLayout.Y_AXIS));
-    	
-    	designPanel.add(Box.createVerticalStrut(15));
     	
     	/*
     	
@@ -490,11 +478,14 @@ public class SettingsPanel extends JPanel {
         	
         	updatePosFields();
             
-            boolean isCustom = designBox.getSelectedItem() != null && designBox.getSelectedItem().toString().equals(Design.CUSTOM);
+            Object design = designBox.getSelectedItem();
+            boolean custom = design != null && design.toString().equals(Design.CUSTOM);
             
-            schematicChooseButton.setEnabled(isCustom);
-            schematicShowButton.setEnabled(isCustom);
-            schematicSelectedLabel.setText(isCustom ? "No file selected" : "No file needed");
+            instantLineField.setEnabled(custom);
+            schematicChooseButton.setEnabled(custom);
+            schematicShowButton.setEnabled(custom);
+            schematicSelectedLabel.setText(custom ? "No file selected" : "No file needed");
+            
         });
         
         /*
@@ -509,6 +500,21 @@ public class SettingsPanel extends JPanel {
         panel.add(downloadDesignButton);
         
         */
+    }
+    
+    private void addInstantLineEntry(JPanel panel) {
+    	
+    	JPanel instantLinePanel = new JPanel();
+    	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
+    	
+    	instantLinePanel.add(SwingUtil.centeredLabel("Instant line calls"));
+    	instantLinePanel.add(Box.createVerticalStrut(3));
+        instantLineField = SwingUtil.createNumberField(5);
+        instantLineField.setMaximumSize(new Dimension(120, 45));
+        instantLineField.setEnabled(false);
+        instantLinePanel.add(instantLineField);
+        
+        panel.add(instantLinePanel);
     }
     
     private void addSchematicEntry(JPanel panel) {
@@ -534,7 +540,7 @@ public class SettingsPanel extends JPanel {
         schematicFilePanel.add(schematicChooseButton);
         schematicFilePanel.add(Box.createVerticalStrut(5));
         schematicFilePanel.add(schematicSelectedLabel);
-        schematicFilePanel.add(Box.createVerticalStrut(20));
+        schematicFilePanel.add(Box.createVerticalStrut(5));
         schematicFilePanel.add(schematicShowButton);
         
         panel.add(schematicFilePanel);
@@ -709,8 +715,13 @@ public class SettingsPanel extends JPanel {
                 mobSwitches[2].isSelected() &&
                 mobSwitches[3].isSelected();
 
-        Object selected = designBox.getSelectedItem();
-        boolean custom = selected != null && selected.toString().equals(Design.CUSTOM);
+        Object design = designBox.getSelectedItem();
+        if (design == null) { return; }
+        boolean custom = design != null && design.toString().equals(Design.CUSTOM);
+        DesignEntry designEntry = Design.designs.stream()
+                .filter(d -> design.toString().equals(d.name()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
 
         controlPlayerXField.setEnabled(custom && !allMobswitches);
         controlPlayerYField.setEnabled(custom && !allMobswitches);
@@ -719,6 +730,23 @@ public class SettingsPanel extends JPanel {
         extraPlayerXField.setEnabled(custom && !allMobswitches && multiplayer);
         extraPlayerYField.setEnabled(custom && !allMobswitches && multiplayer);
         extraPlayerZField.setEnabled(custom && !allMobswitches && multiplayer);
+        
+        String controlPlayerXPH = (allMobswitches) ? "-" : ((custom) ? "X" : String.valueOf(designEntry.controlPlayerPos().x()));
+        String controlPlayerYPH = (allMobswitches) ? "-" : ((custom) ? "Y" : String.valueOf(designEntry.controlPlayerPos().y()));
+        String controlPlayerZPH = (allMobswitches) ? "-" : ((custom) ? "Z" : String.valueOf(designEntry.controlPlayerPos().z()));
+        
+        String extraPlayerXPH = (allMobswitches || !multiplayer) ? "-" : ((custom) ? "X" : String.valueOf(designEntry.extraPlayerPos().x()));
+        String extraPlayerYPH = (allMobswitches || !multiplayer) ? "-" : ((custom) ? "Y" : String.valueOf(designEntry.extraPlayerPos().y()));
+        String extraPlayerZPH = (allMobswitches || !multiplayer) ? "-" : ((custom) ? "Z" : String.valueOf(designEntry.extraPlayerPos().z()));
+        
+        controlPlayerXField.putClientProperty("JTextField.placeholderText", controlPlayerXPH);
+        controlPlayerYField.putClientProperty("JTextField.placeholderText", controlPlayerYPH);
+        controlPlayerZField.putClientProperty("JTextField.placeholderText", controlPlayerZPH);
+        
+        extraPlayerXField.putClientProperty("JTextField.placeholderText", extraPlayerXPH);
+        extraPlayerYField.putClientProperty("JTextField.placeholderText", extraPlayerYPH);
+        extraPlayerZField.putClientProperty("JTextField.placeholderText", extraPlayerZPH);
+            
     }
 
     public List<String> getDesigns(String version) {
@@ -750,6 +778,10 @@ public class SettingsPanel extends JPanel {
     			
 		String version = versionBox.getSelectedItem().toString();
 		String design = designBox.getSelectedItem().toString();
+        DesignEntry designEntry = Design.designs.stream()
+                .filter(d -> design.equals(d.name()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
     			
 		boolean multiplayer = multiplayerCheck.isSelected();
 		boolean forceWidth = widthEnabledCheck.isSelected();
@@ -771,19 +803,19 @@ public class SettingsPanel extends JPanel {
 		Vec3i bedrockPos = new Vec3i(
 				bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim()),
 				Integer.parseInt(bedrockYField.getText().trim()),
-				bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));	
+				bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));
 		
-		
-		Vec3i controlPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning ? null : new Vec3i(
+		Vec3i controlPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning ? designEntry.controlPlayerPos() : new Vec3i(
 	            Integer.parseInt(controlPlayerXField.getText().trim()),
 	            Integer.parseInt(controlPlayerYField.getText().trim()),
 	            Integer.parseInt(controlPlayerZField.getText().trim()));
 		
-		Vec3i extraPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning || !multiplayer ? null : new Vec3i(
+		Vec3i extraPlayerPos = !design.equals(Design.CUSTOM) || !mobSpawning || !multiplayer ? designEntry.extraPlayerPos() : new Vec3i(
             Integer.parseInt(extraPlayerXField.getText().trim()),
             Integer.parseInt(extraPlayerYField.getText().trim()),
             Integer.parseInt(extraPlayerZField.getText().trim()));
-    			
+		
+    	int instantLineCalls = (!design.equals(Design.CUSTOM)) ? designEntry.instantLineCalls() : Integer.parseInt(instantLineField.getText().trim()); 
 		int renderDistance = renderDistanceSlider.getValue();
 		int numPlayers = (multiplayerCheck.isSelected()) ? Integer.parseInt(playerNumberField.getText().trim()) : 1;
 		int defaultGameticks = Integer.parseInt(gameticksField.getText().trim());
@@ -791,20 +823,21 @@ public class SettingsPanel extends JPanel {
 		int pillarWidth = (widthEnabledCheck.isSelected()) ? (Integer) width.getSelectedItem() : 0;
     	
     	return new UserSettings(
-    			version, 
-    			design, 
-    			multiplayer, 
-    			forceWidth, 
-    			mobSpawning, 
-    			switches, 
-    			schematicFile, 
-    			bedrockPos, 
-    			controlPlayerPos, 
-    			extraPlayerPos, 
-    			renderDistance, 
-    			numPlayers, 
-    			defaultGameticks, 
-    			endstoneHeight, 
+    			version,
+    			design,
+    			multiplayer,
+    			forceWidth,
+    			mobSpawning,
+    			switches,
+    			schematicFile,
+    			bedrockPos,
+    			controlPlayerPos,
+    			extraPlayerPos,
+    			instantLineCalls,
+    			renderDistance,
+    			numPlayers,
+    			defaultGameticks,
+    			endstoneHeight,
     			pillarWidth);
     }
     

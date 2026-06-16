@@ -68,6 +68,7 @@ public class Simulation {
     private final Vec3i bedrockPos;
     private final Vec3i controlPlayerPos;
     private final Vec3i extraPlayerPos;
+    private final int instantLineCalls;
     private final int renderDistance;
     private final int numPlayers;
     private final int defaultGameticks;
@@ -99,19 +100,14 @@ public class Simulation {
         this.switches = settings.switches();
         this.schematicFile = settings.schematicFile();
         this.bedrockPos = settings.bedrockPos();
+        this.controlPlayerPos = settings.controlPlayerPos();
+        this.extraPlayerPos = settings.extraPlayerPos();
+        this.instantLineCalls = settings.instantLineCalls();
         this.renderDistance = settings.renderDistance();
         this.numPlayers = settings.numPlayers();
         this.defaultGameticks = settings.defaultGameticks();
         this.endstoneHeight = settings.endstoneHeight();
         this.pillarWidth = settings.pillarWidth();
-        
-        DesignEntry designEntry = Design.designs.stream()
-                .filter(d -> design.equals(d.name()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
-        
-        this.controlPlayerPos = settings.controlPlayerPos() != null ? settings.controlPlayerPos() : designEntry.controlPlayerPos();
-        this.extraPlayerPos = settings.extraPlayerPos() != null ? settings.extraPlayerPos() : designEntry.extraPlayerPos();
         
         this.reversedSeed = reversal.getReversedSeed();
         
@@ -416,14 +412,12 @@ public class Simulation {
     /*
      * Machine simulation.
      * 
-     * // TODO THE WHOLE METHOD AND ITS COMMENT
+     * // TODO ITS COMMENT
      */
     
     private void simulateMachine() {
-        
-    	int pistons = 22; 
 
-        for (int i = 0; i < pistons; i++) {
+        for (int i = 0; i < instantLineCalls; i++) {
         	
             random.nextFloat();
             
