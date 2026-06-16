@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FileDialog;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.File;
 import java.io.IOException;
@@ -110,8 +109,8 @@ public class SettingsPanel extends JPanel {
     	final int GAP_X = 10;
     	final int GAP_Y = 10;
     	
-    	final int MAX_CELL_WIDTH = 600;
-    	final int MAX_CELL_HEIGHT = 500;
+    	final int MAX_CELL_WIDTH = 420;
+    	final int MAX_CELL_HEIGHT = 450;
     	
     	final int PADDING = 10;
     	
@@ -139,12 +138,12 @@ public class SettingsPanel extends JPanel {
     	final int GAP_X = 10;
     	final int GAP_Y = 10;
     	
-    	final int PADDING = 10;
+    	final int PADDING = 25;
     	
         JPanel northWestPanel = new JPanel(new GridLayout(GRID_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
         TitledBorder titledBorder = new TitledBorder("Minecraft");
-        titledBorder.setTitleFont(titledBorder.getTitleFont().deriveFont(Font.BOLD));
+        titledBorder.setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
         northWestPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
 
         addVersionEntry(northWestPanel);
@@ -307,12 +306,12 @@ public class SettingsPanel extends JPanel {
     	final int GAP_X = 10;
     	final int GAP_Y = 10;
     	
-    	final int PADDING = 10;
+    	final int PADDING = 25;
 
         JPanel rightPanel = new JPanel(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
         TitledBorder titledBorder = new TitledBorder("Mob Spawning");
-        titledBorder.setTitleFont(titledBorder.getTitleFont().deriveFont(Font.BOLD));
+        titledBorder.setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
         rightPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
     	
         addMobSwitchPanel(rightPanel);
@@ -440,11 +439,11 @@ public class SettingsPanel extends JPanel {
     	final int GAP_X = 10;
     	final int GAP_Y = 10;
     	
-    	final int PADDING = 10;
+    	final int PADDING = 25;
     	
         JPanel southWestPanel = new JPanel(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         TitledBorder titledBorder = new TitledBorder("Design");
-        titledBorder.setTitleFont(titledBorder.getTitleFont().deriveFont(Font.BOLD));
+        titledBorder.setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
         
         southWestPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
@@ -598,11 +597,11 @@ public class SettingsPanel extends JPanel {
     	final int GAP_X = 10;
     	final int GAP_Y = 10;
     	
-    	final int PADDING = 10;
+    	final int PADDING = 25;
     	
         JPanel southEastPanel = new JPanel(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         TitledBorder titledBorder = new TitledBorder("Setup");
-        titledBorder.setTitleFont(titledBorder.getTitleFont().deriveFont(Font.BOLD));
+        titledBorder.setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
         
         southEastPanel.setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
@@ -623,10 +622,10 @@ public class SettingsPanel extends JPanel {
     	JPanel defaultDelayPanel = new JPanel();
     	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
     	
-    	defaultDelayPanel.add(Box.createVerticalStrut(6));
-    	defaultDelayPanel.add(SwingUtil.centeredLabel("Gameticks (Cracking → End Pillar)"));
+    	defaultDelayPanel.add(SwingUtil.centeredLabel("Default delay"));
     	defaultDelayPanel.add(Box.createVerticalStrut(3));
         gameticksField = SwingUtil.createNumberField(5);
+        gameticksField.setMaximumSize(new Dimension(120, 45));
         defaultDelayPanel.add(gameticksField);
         defaultDelayPanel.add(Box.createVerticalStrut(3));
         
@@ -638,10 +637,11 @@ public class SettingsPanel extends JPanel {
     	JPanel endstonePanel = new JPanel();
     	endstonePanel.setLayout(new BoxLayout(endstonePanel, BoxLayout.Y_AXIS));
     	
-        JLabel endstoneLabel = SwingUtil.centeredLabel("Endstone platform height");
+        JLabel endstoneLabel = SwingUtil.centeredLabel("Endstone height");
         endstonePanel.add(endstoneLabel);
         endstonePanel.add(Box.createVerticalStrut(3));
         endstoneField = SwingUtil.createNumberField(5);
+        endstoneField.setMaximumSize(new Dimension(120, 45));
         endstonePanel.add(endstoneField);
         endstonePanel.add(Box.createVerticalStrut(5));
         

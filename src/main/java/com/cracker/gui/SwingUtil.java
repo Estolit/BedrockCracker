@@ -1,7 +1,16 @@
 package com.cracker.gui;
 
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.TexturePaint;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -11,6 +20,58 @@ import javax.swing.JTextField;
 import javax.swing.ScrollPaneConstants;
 
 public class SwingUtil {
+
+	@SuppressWarnings("serial")
+	public static class TexturedPanel extends JPanel {
+
+	    private TexturePaint texture;
+	    
+	    public void paint(String path) {
+	    	
+	    	try {
+	            BufferedImage image = ImageIO.read(getClass().getResource(path));
+	            
+	            Rectangle r = new Rectangle(
+		                0, 0,
+		                image.getWidth(),
+		                image.getHeight()
+		            );
+
+	            texture = new TexturePaint(image, r);
+	            
+	            repaint();
+
+	        } catch (IOException e) {
+	            e.printStackTrace();
+	        }
+	    }
+
+	    public TexturedPanel() {}
+
+	    @Override
+	    protected void paintComponent(Graphics g) {
+	        super.paintComponent(g);
+
+	        if (texture != null) {
+	            Graphics2D g2 = (Graphics2D) g;
+	            g2.setPaint(texture);
+	            g2.fillRect(0, 0, getWidth(), getHeight());
+	        }
+	    }
+	}
+	
+	@SuppressWarnings("serial")
+	public static class TransparentPanel extends JPanel {
+
+	    public TransparentPanel() {
+	    	setOpaque(false);
+	    }
+
+	    @Override
+	    protected void paintComponent(Graphics g) {
+	    	super.paintComponent(g);
+	    }
+	}
 	
     /*
      * Scroll panel.
@@ -72,5 +133,18 @@ public class SwingUtil {
         });
 
         return field;
+    }
+    
+    public static Font loadFont(String path) {
+    	
+    	Font font = null;
+
+    	try {
+			font = Font.createFont(Font.TRUETYPE_FONT, SwingUtil.class.getResourceAsStream(path));	
+		} catch (FontFormatException | IOException e) {
+			e.printStackTrace();
+		}
+    	
+    	return font;
     }
 }

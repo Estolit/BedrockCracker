@@ -25,6 +25,8 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.Settings.UserSettings;
+import com.cracker.gui.SwingUtil.TexturedPanel;
+import com.cracker.gui.SwingUtil.TransparentPanel;
 
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
@@ -36,15 +38,19 @@ public class AppWindow {
 	private static final int MIN_FRAME_WIDTH = 350;
 	private static final int MIN_FRAME_HEIGHT = 310;
 	
-	private static final int DEFAULT_FRAME_WIDTH = 620;
-	private static final int DEFAULT_FRAME_HEIGHT = 580;
+	private static final int DEFAULT_FRAME_WIDTH = 690;
+	private static final int DEFAULT_FRAME_HEIGHT = 650;
 	
-	private static final float BASE_FONT_SIZE = 14f;
+	public static final float BASE_FONT_SIZE = 14f;
+	public static final Font MINECRAFT_FONT = SwingUtil.loadFont("/fonts/MinecraftRegular-Bmg3.otf");
+	public static final Font MINECRAFT_FONT_BOLD = SwingUtil.loadFont("/fonts/MinecraftBold-nMK1.otf");
 	
 	private static final int PADDING = 8;
 	
 	private JFrame frame;
 	private JTabbedPane tabs;
+	
+	private TexturedPanel backgroundPanel;
 	
 	private InfoPanel infoPanel;
 	private SettingsPanel settingsPanel;
@@ -79,7 +85,7 @@ public class AppWindow {
         settingsPanel = new SettingsPanel(this);
         reversalPanel = new ReversalPanel(this);
         
-        infoPanel.addDevListener(e -> { // Probably move this kind of stuff into its own method.
+        infoPanel.addDevListener(e -> {
             settingsPanel.setDevMode(isDevMode());
             reversalPanel.setDevMode(isDevMode());
         });
@@ -90,13 +96,20 @@ public class AppWindow {
 
         statusLabel = new JLabel(" ");
         statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-
-        JPanel mainPanel = new JPanel();
+        statusLabel.setOpaque(true);
+        
+        TransparentPanel mainPanel = new TransparentPanel();
         mainPanel.setLayout(new BorderLayout());
         mainPanel.add(tabs, BorderLayout.CENTER);
         mainPanel.add(statusLabel, BorderLayout.SOUTH);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        mainPanel.setMaximumSize(new Dimension(1000, 1000));
+        
+    	backgroundPanel = new TexturedPanel();
+    	backgroundPanel.setLayout(new BoxLayout(backgroundPanel, BoxLayout.Y_AXIS));
+        backgroundPanel.add(mainPanel);
 
-        frame.setContentPane(mainPanel);
+        frame.setContentPane(backgroundPanel);
         frame.setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
         frame.setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         frame.setResizable(true);
@@ -117,7 +130,8 @@ public class AppWindow {
     /*
      * Dark Mode
      * 
-     * This method simply toggles dark mode.
+     * This method simply toggles dark mode. 
+     * It selects either FlatDarkLaf or FlatLightLaft, and paints the background panel either with a dark bedrock texture or a light one.
      */
     
     public void toggleDarkMode(boolean dark) {
@@ -125,8 +139,11 @@ public class AppWindow {
         try {
         	
             UIManager.setLookAndFeel(dark ? new FlatDarkLaf() : new FlatLightLaf());
-
             SwingUtilities.updateComponentTreeUI(frame);
+            
+            String path = (dark) ? "/images/tile_dark.png" : "/images/tile_light.png";
+        	backgroundPanel.paint(path);
+            
 
         } catch (Exception e) {
         	
@@ -153,10 +170,8 @@ public class AppWindow {
     
     private void updateComponentFonts(java.awt.Component component, float fontSize) {
         if (component instanceof javax.swing.JComponent) {
-            Font currentFont = component.getFont();
-            if (currentFont != null) {
-                component.setFont(currentFont.deriveFont(fontSize));
-            }
+        	
+            component.setFont(MINECRAFT_FONT_BOLD.deriveFont(fontSize));
         }
         
         if (component instanceof java.awt.Container) {
