@@ -1,5 +1,6 @@
 package com.cracker.design;
 
+import com.cracker.manipulation.Simulation;
 import com.cracker.design.Schematic.SchematicData;
 import com.cracker.settings.Settings.Vec3i;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,13 +11,24 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class DesignBuilder {
 
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    
+    private SchematicData schematic;
+    private ArrayNode designNode;
+    private final String version;
+    
+    public ArrayNode getDesignNode() { return designNode; }
+    
+    public DesignBuilder(String version) {
+    	
+    	this.version = version;
+    	this.designNode = MAPPER.createArrayNode();
+    	
+    }
     
     /*
      * JSON file generation from SchematicData.
@@ -31,124 +43,114 @@ public final class DesignBuilder {
      * At the end, the ArrayNode is returned and the JSON file is written to disk.
      */
 
-    public static ArrayNode generateJson(File path, String name, String version) {
+    public void generateJson(File path, String name) throws IOException {
     	
-        try {
-        	
-            SchematicData schematic = Schematic.load(path);
-            List<Vec3i> heightmap = heightmap(schematic);
+        schematic = Schematic.load(path);
+        
+        for (int chunkPosX = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX++) {
+        	for (int chunkPosZ = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ++) {
+        		
+        		int maxY = -1;
+        		
+        		int worldPosX = (chunkPosX + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
+        		int worldPosZ = (chunkPosZ + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
+        		
+        		List<Vec3i> chunkHeightmap = new ArrayList<>();
+				List<Vec3i> invalidBlocks = new ArrayList<>();
+        		
+        		for (int dx = 0; dx < Simulation.CHUNK_SIDE_LENGTH; dx++) {
+        			for (int dz = 0; dz < Simulation.CHUNK_SIDE_LENGTH; dz++) {
+        				
+        				int x = worldPosX + dx;
+        				int z = worldPosZ + dz;
+        				int y = getHeightAt(x, z);
+        				
+        				maxY = y > maxY ? y : maxY;
+        				
+        				chunkHeightmap.add(new Vec3i(x, y, z));
+        				
+        				for (int dy = 0; dy <= y; dy++) {
+        					
+        					if (isInvalidBlock(x, dy, z)) {
+        						
+        					    invalidBlocks.add(new Vec3i(dx, dy, dz));
+        					}
+        				}
+        			}
+        		}
+        		
+        		if (maxY < 0) { continue; }
 
-            Map<String, ChunkBuilder> chunks = new LinkedHashMap<>();
-
-            for (Vec3i pos : heightmap) {
-
-                if (pos.y() < 0) continue;
-
-                int chunkX = Math.floorDiv(pos.x() - 112, 16);
-                int chunkZ = Math.floorDiv(pos.z() - 112, 16);
-
-                int localX = Math.floorMod(pos.x() - 112, 16);
-                int localZ = Math.floorMod(pos.z() - 112, 16);
-
-                String chunkKey = chunkX + "," + chunkZ;
-                ChunkBuilder chunk = chunks.computeIfAbsent(chunkKey, k -> new ChunkBuilder(chunkX, chunkZ));
-                
-                if (version.equals("1.8")) {
-                	
-		            ObjectNode heightEntry = MAPPER.createObjectNode();
-		            
-		            heightEntry.put("x", localX);
-		            heightEntry.put("y", pos.y());
-		            heightEntry.put("z", localZ);
-		            
-		            chunk.heightmap.add(heightEntry);  
-                }
-
-                if (pos.y() > chunk.maxY) {
-                	
-                    chunk.maxY = pos.y();
-                }
-            }
-
-            ArrayNode finalOutput = MAPPER.createArrayNode();
-
-            for (ChunkBuilder chunk : chunks.values()) {
                 ObjectNode chunkObj = MAPPER.createObjectNode();
 
                 ArrayNode pos = MAPPER.createArrayNode();
-                pos.add(chunk.x);
-                pos.add(chunk.z);
+                pos.add(chunkPosX);
+                pos.add(chunkPosZ);
 
-                chunkObj.putArray("pos").add(chunk.x).add(chunk.z);
-                chunkObj.put("sectionBase", chunk.maxY < 0 ? 0 : Math.floorDiv(chunk.maxY, 16) * 16);
-                chunkObj.set("heightmap", chunk.heightmap);
-
-                finalOutput.add(chunkObj);
-            }
-
-            String outputName = name + "_" + version + ".json";
-            MAPPER.writeValue(new File(outputName), finalOutput);
-
-            System.out.println("Heightmap saved to: " + outputName);
-            System.out.println("Schematic: " + path.getName());
-            System.out.println("Version: " + version);
-            System.out.println("Chunks exported: " + chunks.size());
-
-            return finalOutput;
-
-        } catch (IOException e) {
-            System.err.println("Error loading schematic: " + e.getMessage());
-            e.printStackTrace();
-            return null;
-        }
-    }
-    
-    /*
-     * Heightmap generation.
-     * 
-     * The method below will generate a list of 3D vectors. 
-     * It will cover all (x,z) positions in the schematic boundaries, and will search the highest non-air block in their columns.
-     * The schematic boundaries are read from the SchematicData.
-     */
-
-    private static List<Vec3i> heightmap(SchematicData schematic) {
-    	
-        int width = schematic.width();
-        int height = schematic.height();
-        int length = schematic.length();
-        
-        List<Vec3i> posList= new ArrayList<>();
-        
-        for (int x = 0; x < width; x++) {
-            for (int z = 0; z < length; z++) {
+                chunkObj.putArray("pos").add(chunkPosX).add(chunkPosZ);
+                chunkObj.put("sectionTop", maxY | (Simulation.CHUNK_SIDE_LENGTH - 1));
+                
+                ArrayNode heightmapNode = MAPPER.createArrayNode();
             	
-                int topY = -1;
-
-                for (int y = height - 1; y >= 0; y--) {
+                if (version.equals(Design.VERSION_1_8)) {
                     
-                    if (schematic.getBlockId(x, y, z) != 0) { // Add here the rest of block IDs that won't raise the heightmap.
-                    	
-                        topY = y;
-                        break;
-                    }
+                    for (Vec3i block : chunkHeightmap) { heightmapNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
                 }
                 
-                posList.add(new Vec3i(x,topY,z));
+                chunkObj.set("heightmap", heightmapNode);
+                
+                ArrayNode invalidBlocksNode = MAPPER.createArrayNode();
+                
+                for (Vec3i block : invalidBlocks) { invalidBlocksNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
+                
+                chunkObj.set("invalidBlocks", invalidBlocksNode);
+                
+                designNode.add(chunkObj);
+        	}
+        }
+
+        String outputName = name + "_" + version + ".json";
+        MAPPER.writeValue(new File(outputName), designNode);
+
+        System.out.println("Heightmap saved to: " + outputName);
+        System.out.println("Schematic: " + path.getName());
+        System.out.println("Version: " + version);
+
+    }
+
+    private int getHeightAt(int x, int z) {
+    	
+        int height = schematic.height();
+        
+        int topY = -1;
+
+        for (int y = height - 1; y >= 0; y--) {
+            
+            if (schematic.getBlockId(x, y, z) != 0) { // Add here the rest of block IDs that won't raise the heightmap.
+            	
+                topY = y;
+                break;
             }
         }
         
-        return posList;
+        return topY;
     }
-
-    private static final class ChunkBuilder {
-        final int x;
-        final int z;
-        int maxY = -1;
-        final ArrayNode heightmap = MAPPER.createArrayNode();
-
-        ChunkBuilder(int x, int z) {
-            this.x = x;
-            this.z = z;
-        }
+    
+    private boolean isInvalidBlock(int x, int y, int z) {
+    	
+    	boolean invalid = false;
+    	
+    	if (version.equals(Design.VERSION_1_8)) {
+    		
+    		// Here we need to check for every non-solid block ID. TODO
+    		
+    	} else {
+    		
+    		invalid = schematic.getBlockId(x, y, z) != 0 &&
+    				schematic.getBlockId(x, y, z) != 19;
+    		
+    		
+    	}
+    	return invalid;
     }
 }

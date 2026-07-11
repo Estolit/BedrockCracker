@@ -1,13 +1,15 @@
 package com.cracker.manipulation;
 
 import com.cracker.design.Design;
-import com.cracker.design.Design.Chunk;
-import com.cracker.design.Design.DesignEntry;
+import com.cracker.design.Design.ChunkPos;
+import com.cracker.design.Design.ChunkData;
 import com.cracker.settings.Settings.UserSettings;
 import com.cracker.settings.Settings.Vec3i;
+import com.seedfinding.latticg.util.Rand;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 public class Simulation {
@@ -29,10 +31,12 @@ public class Simulation {
     
     private static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
     
+    public static final String[] MOB_TYPES = {"Hostile", "Passive", "Ambient", "Water"};
+    public static final int CHUNK_SIDE_LENGTH = 16;
+    public static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
     private static final int PASSIVE_MOB_SPAWNING_INTERVAL = 400;
-    private static final int CHUNK_SIDE_LENGTH = 16;
-    private static final int SPAWNING_PROHIBITED_RADIUS = 24;
-    private static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
+    private static final int PACKS_PER_MOBTYPE = 3;
+    private static final int MOBS_PER_PACK = 4;
     
     private static final OreConfig OLD_DIRT = new OreConfig(33, 20, 0, 256);
     private static final OreConfig OLD_GRAVEL = new OreConfig(33, 10, 0, 256);
@@ -56,18 +60,17 @@ public class Simulation {
     public int getGametickDelay() { return gametickDelay; }
     public long getTargetSeed() { return targetSeed; }
     
-    private LogRandom random;
+    private Rand random;
+    private HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
 
     private final String version;
     private final String design;
-    private final boolean isMultiplayer;
     private final boolean forceWidth;
     private final boolean mobSpawning;
     private final Map<String,Boolean> switches;
     private final File schematicFile;
+    private final ChunkPos controlChunk;
     private final Vec3i bedrockPos;
-    private final Vec3i controlPlayerPos;
-    private final Vec3i extraPlayerPos;
     private final int instantLineCalls;
     private final int renderDistance;
     private final int numPlayers;
@@ -76,8 +79,6 @@ public class Simulation {
     private final int pillarWidth;
     
     private final long reversedSeed;
-    
-    private final String[] mobTypes = {"Hostile", "Passive", "Water", "Ambient"};
     
     private final PopulationGoal goal;
     
@@ -90,18 +91,16 @@ public class Simulation {
      * Those are the settings previously generated from the user interface.
      */
 
-    public Simulation(UserSettings settings, Reversal reversal) {
+    public Simulation(UserSettings settings, Reversal reversal) throws IOException {
         
         this.version = settings.version();
         this.design = settings.design();
-        this.isMultiplayer = settings.isMultiplayer();
         this.forceWidth = settings.forceWidth();
         this.mobSpawning = settings.mobSpawning();
         this.switches = settings.switches();
         this.schematicFile = settings.schematicFile();
+        this.controlChunk = settings.controlChunk();
         this.bedrockPos = settings.bedrockPos();
-        this.controlPlayerPos = settings.controlPlayerPos();
-        this.extraPlayerPos = settings.extraPlayerPos();
         this.instantLineCalls = settings.instantLineCalls();
         this.renderDistance = settings.renderDistance();
         this.numPlayers = settings.numPlayers();
@@ -163,7 +162,7 @@ public class Simulation {
     
     public void simulate() throws IOException {
     	
-    	random = new LogRandom(reversedSeed, false);
+    	random = Rand.ofInternalSeed(Reversal.lcg, reversedSeed);
 
         for (int hopper = 0; hopper < Reversal.HOPPERS; hopper++) {
             random.nextInt(Reversal.INVENTORIES_ABOVE_HOPPER);
@@ -212,11 +211,11 @@ public class Simulation {
         villagesSim();
         villageSiegeSim();
         
-        LogRandom helper = random.copy();
+        Rand helper = Rand.copyOf(random);
         
         for (int advance = 0; advance < ADVANCE_LIMIT; advance++) {
         	
-            random = helper.copy();
+        	random = Rand.copyOf(helper);
             
             simulateMachine(); 
             
@@ -278,91 +277,71 @@ public class Simulation {
      */
 
     private void mobSpawningSim() {
+    	
+    	if (!mobSpawning) return;
+    	
+    	if (mobSpawningChunks.isEmpty()) {
+            
+            for (int dx = -MAX_SPAWNING_CHUNK_DISTANCE - 1; dx <= MAX_SPAWNING_CHUNK_DISTANCE + 1; dx++) {
+                for (int dz = -MAX_SPAWNING_CHUNK_DISTANCE - 1; dz <= MAX_SPAWNING_CHUNK_DISTANCE + 1; dz++) {
+                	
+                    boolean border = dx == -8 || dx == 8 || dz == -8 || dz == 8; // Maybe forget about the border chunks? TODO
+                    mobSpawningChunks.put(new ChunkPos(controlChunk.getX() + dx, controlChunk.getZ() + dz), border);
+                }
+            }
+    	}
         
-        for(String type : mobTypes) {
+        for (String type : MOB_TYPES) {
         	
-        	if (switches.get(type)) { continue; }
+        	if (switches.get(type)) continue;
         	
-            if (type.equals("Passive") && (defaultGameticks + gametickDelay) % PASSIVE_MOB_SPAWNING_INTERVAL != 0) { continue; }
+            if (type.equals(MOB_TYPES[1]) && (defaultGameticks + gametickDelay) % PASSIVE_MOB_SPAWNING_INTERVAL != 0) continue; // TODO
             
-            int spawningAreaRadius = Math.min(renderDistance, MAX_SPAWNING_CHUNK_DISTANCE);
-            
-            for (int dx = -spawningAreaRadius; dx <= spawningAreaRadius; dx++) {
-                for (int dz = -spawningAreaRadius; dz <= spawningAreaRadius; dz++) {
+            for (ChunkPos chunkPos : mobSpawningChunks.keySet()) {
+            	
+            	if (mobSpawningChunks.get(chunkPos)) continue;
+            	
+                int x = random.nextInt(CHUNK_SIDE_LENGTH);
+                int y;
+                int z = random.nextInt(CHUNK_SIDE_LENGTH);
+                
+                int dx = chunkPos.getX() - controlChunk.getX();
+                int dz = chunkPos.getZ() - controlChunk.getZ();
+                
+                ChunkData chunkData = designData.getChunkMap().get(new ChunkPos(dx, dz));
 
-                    int chunkX = controlPlayerPos.x()/CHUNK_SIDE_LENGTH + dx;
-                    int chunkZ = controlPlayerPos.z()/CHUNK_SIDE_LENGTH + dz;
-
-                    int x = chunkX * CHUNK_SIDE_LENGTH + random.nextInt(CHUNK_SIDE_LENGTH);
-                    int z = chunkZ * CHUNK_SIDE_LENGTH + random.nextInt(CHUNK_SIDE_LENGTH);
-
-                    int lx = x & (CHUNK_SIDE_LENGTH - 1);
-                    int lz = z & (CHUNK_SIDE_LENGTH - 1);
-
-                    int y;
+                if (chunkData == null) {
+                	
+                    y = random.nextInt(CHUNK_SIDE_LENGTH - 1);
                     
-                    Chunk chunk = designData.loadChunk(chunkX, chunkZ);
+                } else if (version.equals(Design.VERSION_1_8)) {
 
-                    if (chunk.isVoid) {
-                    	
-                        y = random.nextInt(254);
-                        
-                    } else if (version.equals("1.8")) {
-
-                        int height = chunk.getHeightAt(lx, lz);
-                        
-                        int sectionBase = chunk.sectionBase;
-                        
-                        int k = (height + 1) % 16 == 0 ? height + 1 : height + 1 + 16 - (height + 1) % 16;
-                        
-                        int bound = (k > 0) ? k : (sectionBase + 16 - 1);
-
-                        y = random.nextInt(bound);
-
-                    } else {
-                    	
-                    	int highestSectionTop = chunk.sectionBase;
-                    	
-                        int bound = highestSectionTop + 16 - 1;
-                        y = random.nextInt(bound);
-                        
-                    }
+                    int height = chunkData.heightmap()[x][z];
+                                           
+                    int k = (height + 1) % 16 == 0 ? height + 1 : height + 1 + 16 - (height + 1) % 16;
                     
-                    y += (controlPlayerPos.y() + 15) & ~15;
+                    int bound = (k > 0) ? k : chunkData.sectionTop();
 
-                    for(int j = 0; j < 3; ++j) {
-                        int l2 = x;
-                        int i3 = y;
-                        int j3 = z;
-                        for (int k3 = 0; k3 < 4; ++k3) {
-                            l2 += random.nextInt(6) - random.nextInt(6);
-                            i3 += random.nextInt(1) - random.nextInt(1);
-                            j3 += random.nextInt(6) - random.nextInt(6);
-                            
-                            float f = (float)l2 + 0.5F;
-                            float f1 = (float)j3 + 0.5F;
-                            
-                            boolean playerInRange = false;
+                    y = random.nextInt(bound);
 
-                            for(int ps = 0; ps < (isMultiplayer ? 2 : 1); ++ps) {
-                                var plPos = ps == 0 ? controlPlayerPos : extraPlayerPos;
-                                double d0 = plPos.x() - f;
-                                double d1 = plPos.y() - i3;
-                                double d2 = plPos.z() - f1;
+                } else {
+                	
+                    y = random.nextInt(chunkData.sectionTop());
+                    
+                }
+                
+                if (chunkData != null && chunkData.invalidBlocks().contains(new Vec3i(x, y, z))) continue;
+                if (type.equals(MOB_TYPES[3])) continue;
 
-                                if (d0 * d0 + d1 * d1 + d2 * d2 < SPAWNING_PROHIBITED_RADIUS * SPAWNING_PROHIBITED_RADIUS) {
-                                    playerInRange = true;
-                                    break;
-                                }
-                            }
-                            if(!playerInRange) {continue;}
-                            
-                            if (type.equals("Hostile")) {
-                                random.nextInt(10);
-                            }
-
-                            // next float if a mob spawns, but then you have larger problems
-                        }
+                for(int pack = 0; pack < PACKS_PER_MOBTYPE; ++pack) {
+                    for (int mob = 0; mob < MOBS_PER_PACK; ++mob) {
+                    	
+                        random.nextInt(6);
+                        random.nextInt(6);
+                        random.nextInt(1);
+                        random.nextInt(1);
+                        random.nextInt(6);
+                		random.nextInt(6);
                     }
                 }
             }
@@ -442,7 +421,7 @@ public class Simulation {
 
     private void simulatePopulation() {
     	
-        if (version.equals("1.8")) {
+        if (version.equals(Design.VERSION_1_8)) {
 
 	        oreGen(NEW_DIRT);
 	        oreGen(NEW_GRAVEL);
@@ -502,40 +481,5 @@ public class Simulation {
                 random.nextDouble();
             }
         }
-    }
-    
-    public void log() throws IOException {
-    	
-    	random = new LogRandom(reversedSeed, true);
-
-        for (int hopper = 0; hopper < Reversal.HOPPERS; hopper++) {
-            random.nextInt(Reversal.INVENTORIES_ABOVE_HOPPER);
-        }
-        
-        playerManagerSim();
-        
-        simulateGametick(defaultGameticks + gametickDelay);
-    	
-        tickWeatherSim();
-        mobSpawningSim();
-        doScheduledTicksSim();
-        tickChunksSim();
-        villagesSim();
-        villageSiegeSim();
-        
-        for (int advance = 0; advance < advanceTimes; advance++) { random.nextFloat(); }
-        
-        simulateMachine(); 
-        
-        simulatePopulation();
-        
-        random.nextInt(PILLAR_CHANCE);
-        random.nextInt(POPULATION_AREA_SIDE_LENGTH);
-        random.nextInt(POPULATION_AREA_SIDE_LENGTH);
-        random.nextInt(HEIGHT_VARIATION);	
-        if (forceWidth) { random.nextInt(RADIUS_VARIATION); }
-        
-        random.close();
-        
     }
 }

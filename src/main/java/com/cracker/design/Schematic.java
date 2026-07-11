@@ -105,7 +105,7 @@ public final class Schematic {
                 }
             }
 
-            if (width == 0 || height == 0 || length == 0) {
+            if (width != 240 || height == 0 || length != 240) {
                 throw new IOException("Invalid schematic dimensions");
             }
             if (blocks == null) {
