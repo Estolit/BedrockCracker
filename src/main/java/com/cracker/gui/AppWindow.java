@@ -9,10 +9,12 @@ import java.awt.event.ComponentEvent;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -35,7 +37,7 @@ public class AppWindow {
 	
 	private static final String FRAME_NAME = "Bedrock Item RNG"; // TODO (Maybe change the name)
 	
-	private static final int MIN_FRAME_WIDTH = 350;
+	private static final int MIN_FRAME_WIDTH = 390;
 	private static final int MIN_FRAME_HEIGHT = 310;
 	
 	private static final int DEFAULT_FRAME_WIDTH = 690;
@@ -44,6 +46,20 @@ public class AppWindow {
 	public static final float BASE_FONT_SIZE = 14f;
 	public static final Font MINECRAFT_FONT = SwingUtil.loadFont("/fonts/MinecraftRegular-Bmg3.otf");
 	public static final Font MINECRAFT_FONT_BOLD = SwingUtil.loadFont("/fonts/MinecraftBold-nMK1.otf");
+	
+	private static final String[] TAB_NAMES = {"Info", "Settings", "Reversal"};
+	
+	private static final Map<String, String> ACTIVE_ICONS = Map.of(
+			TAB_NAMES[0], "/images/oxeyedaisy_animation.gif",
+			TAB_NAMES[1], "/images/gear_animation.gif",
+			TAB_NAMES[2], "/images/hopper_animation.gif"
+		);
+
+	private static final Map<String, String> INACTIVE_ICONS = Map.of(
+			TAB_NAMES[0], "/images/oxeyedaisy_icon.png",
+			TAB_NAMES[1], "/images/gear_icon.png",
+			TAB_NAMES[2], "/images/hopper_icon.png"
+		);
 	
 	private static final int PADDING = 8;
 	
@@ -74,7 +90,7 @@ public class AppWindow {
     	
         frame = new JFrame(FRAME_NAME);
         
-        URL iconUrl = AppWindow.class.getResource("/images/icon.png");
+        URL iconUrl = AppWindow.class.getResource("/images/bedrock_icon.png");
         frame.setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
         
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -86,13 +102,12 @@ public class AppWindow {
         reversalPanel = new ReversalPanel(this);
         
         infoPanel.addDevListener(e -> {
-            settingsPanel.setDevMode(isDevMode());
             reversalPanel.setDevMode(isDevMode());
         });
-
-        tabs.addTab("Info", infoPanel);
-        tabs.addTab("Settings", settingsPanel);
-        tabs.addTab("Reversal", reversalPanel);
+        
+        tabs.addTab(TAB_NAMES[0], infoPanel);
+        tabs.addTab(TAB_NAMES[1], settingsPanel);
+        tabs.addTab(TAB_NAMES[2], reversalPanel);
 
         statusLabel = new JLabel(" ");
         statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
@@ -114,6 +129,8 @@ public class AppWindow {
         frame.setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         frame.setResizable(true);
         
+        tabs.addChangeListener(e -> updateIcons());
+        
         frame.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) { 
@@ -121,6 +138,7 @@ public class AppWindow {
             }
         });
         
+        updateIcons();
         toggleDarkMode(true);
         
         frame.setLocationRelativeTo(null);
@@ -148,6 +166,23 @@ public class AppWindow {
         } catch (Exception e) {
         	
             e.printStackTrace();
+        }
+    }
+    
+    /*
+     * Dynamic icons.
+     * 
+     * blablabla TODO (The commenting)
+     * 
+     */
+    
+    private void updateIcons() {
+    	
+        int selectedTab = tabs.getSelectedIndex();
+
+        for (int tab = 0; tab < tabs.getTabCount(); tab++) {
+        	
+        	tabs.setIconAt(tab, new ImageIcon(getClass().getResource(tab == selectedTab ? ACTIVE_ICONS.get(TAB_NAMES[tab]) : INACTIVE_ICONS.get(TAB_NAMES[tab]))));
         }
     }
     
@@ -208,8 +243,6 @@ public class AppWindow {
         	statusLabel.setText("Target Seed: " + sim.getTargetSeed());
             
             displaySteps(sim);
-            
-            if (isDevMode()) { sim.log(); }
 	        
 	    } catch (NumberFormatException e) {
 	    	

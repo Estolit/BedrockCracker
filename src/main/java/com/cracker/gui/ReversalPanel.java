@@ -2,6 +2,7 @@ package com.cracker.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -14,6 +15,7 @@ import java.util.Random;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -144,18 +146,28 @@ public class ReversalPanel extends JPanel {
     	private ButtonPanel() {
 
             setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        	
-            JPanel buttonRow = new JPanel();
+            
+            JPanel bottomPanel = new JPanel(new BorderLayout());
+            
+            JPanel buttonPanel = new JPanel();
             	
         	runButton = new JButton("Run");
             clearButton = new JButton("Clear");
-            testButton = new JButton("Test");
+            testButton = new JButton("?");
+            
+            runButton.setIcon(new ImageIcon(getClass().getResource("/images/run_icon.png")));
+            clearButton.setIcon(new ImageIcon(getClass().getResource("/images/barrier_icon.png")));
             
             testButton.setVisible(false);
             
-            buttonRow.add(runButton);
-            buttonRow.add(clearButton);
-            buttonRow.add(testButton);
+            buttonPanel.add(runButton);
+            buttonPanel.add(clearButton);
+            
+            JPanel testPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+            testPanel.add(testButton);
+            
+            bottomPanel.add(buttonPanel, BorderLayout.EAST);
+            bottomPanel.add(testPanel, BorderLayout.WEST);
             
             clearButton.addActionListener(e -> clearClicked());
             testButton.addActionListener(e -> testClicked());
@@ -164,7 +176,7 @@ public class ReversalPanel extends JPanel {
             add(Box.createVerticalStrut(5));
             add(new JSeparator());
             add(Box.createVerticalStrut(10));
-            add(buttonRow);  
+            add(bottomPanel);  
     	}
     }
 	
@@ -187,6 +199,16 @@ public class ReversalPanel extends JPanel {
     }
     
     private void testClicked() {
+    	
+        int response = JOptionPane.showConfirmDialog(
+            	SwingUtilities.getWindowAncestor(this),
+                "This will fill every cell with randomly generated values. Proceed?",
+                "Confirm Reversal Autofill",
+                JOptionPane.YES_NO_OPTION
+            );
+            if (response != JOptionPane.YES_OPTION) {
+                return;
+            }
     		
 		Random testRandom = new Random();
 		

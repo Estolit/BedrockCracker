@@ -17,22 +17,23 @@ import java.net.URISyntaxException;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
 
+import com.cracker.gui.SwingUtil.LeverCheckBox;
+
 @SuppressWarnings("serial")
 public class InfoPanel extends JPanel {
 	
 	AppWindow mainWindow;
 	
-	private JCheckBox darkMode;
+	private LeverCheckBox darkMode;
 	public boolean isDarkMode() { return darkMode.isSelected(); }
 	
-	private JCheckBox devMode;
+	private LeverCheckBox devMode;
     public boolean isDevMode() { return devMode.isSelected(); }
     public void addDevListener(ActionListener listener) { devMode.addActionListener(listener); }
     
@@ -88,12 +89,12 @@ public class InfoPanel extends JPanel {
         JPanel southPanel = new JPanel();
         southPanel.setLayout(new BoxLayout(southPanel, BoxLayout.Y_AXIS));
         
-        darkMode = new JCheckBox("Dark Mode");
+        darkMode = new LeverCheckBox("Dark Mode");
         darkMode.setSelected(true);
         southPanel.add(darkMode);
         darkMode.addActionListener(e -> { mainWindow.toggleDarkMode(darkMode.isSelected()); });
         
-        devMode = new JCheckBox("Developer Mode");
+        devMode = new LeverCheckBox("Developer Mode");
         southPanel.add(devMode);
         southPanel.add(Box.createVerticalStrut(6));
         
