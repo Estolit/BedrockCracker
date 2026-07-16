@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.cracker.AppFiles;
 import com.cracker.design.Design.ChunkPos;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,8 +27,6 @@ public class Settings {
 		    
 		    Map<String,Boolean> switches,
 		    
-		    File schematicFile,
-		    
 		    ChunkPos controlChunk,
 		    
 		    Vec3i bedrockPos,
@@ -48,7 +47,7 @@ public class Settings {
 	
 	public Settings() {
 		
-		this.settingsFile = new File("Profiles.json");
+		this.settingsFile = AppFiles.getProfilesFile();
 		this.profiles = loadProfiles();
 	}
 	

@@ -1,5 +1,6 @@
 package com.cracker.design;
 
+import com.cracker.AppFiles;
 import com.cracker.settings.Settings.Vec3i;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -8,21 +9,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
 public class Design {
-	
-	/*
-	 * Design entries.
-	 * 
-	 * These store information about the versions every different design supports and the players coordinates in them.
-	 * They let the GUI know what design to display depending on the version selected.
-	 * There are currently three official designs: Savestate based, kobra based and flying machine based.
-	 * Additionally, the user is able to choose a custom design too.
-	 */
 	
 	public static final String VERSION_1_5 = "1.5.1-1.5.2";
 	public static final String VERSION_1_6 = "1.6.1-1.6.4";
@@ -35,53 +26,24 @@ public class Design {
 	public static final String SAVESTATE = "Savestate";
 	public static final String KOBRA = "Kobra";
 	public static final String FLYING_MACHINE = "Flying machine";
-	public static final String CUSTOM = "Custom";
     
     public record DesignEntry(String name, List<String> versions, int defaultDelay, int instantLineCalls) {}
     
-    public static final List<DesignEntry> DESIGNS = List.of(
-    	    new DesignEntry(
-	    	    	SAVESTATE,
-	    	        List.of(VERSION_1_5, VERSION_1_6, VERSION_1_7_ONE, VERSION_1_7_TWO, VERSION_1_8),
-	    	        1561,
-	    	        0
-    	    ),
-    	    new DesignEntry(
-	    	        KOBRA,
-	    	        List.of(VERSION_1_5, VERSION_1_6, VERSION_1_7_ONE, VERSION_1_7_TWO, VERSION_1_8),
-	    	        1561,
-	    	        22
-    	    ),
-    	    new DesignEntry(
-	    	    	FLYING_MACHINE,
-	    	        List.of(VERSION_1_8),
-	    	        1561,
-	    	        999 //TODO
-    	    ),
-    	    new DesignEntry(
-    	    		CUSTOM,
-	    	        List.of(VERSION_1_5, VERSION_1_6, VERSION_1_7_ONE, VERSION_1_7_TWO, VERSION_1_8),
-	    	        -1,
-	    	        -1
-    	    ));
-    
     private static final ObjectMapper MAPPER = new ObjectMapper();
     
-    private final String design;
-    private final String version;
-    private final File schematicFile;
+    private final JsonNode root;
     
-    private HashMap<ChunkPos, ChunkData> chunkMap;
+    private final DesignEntry designEntry;
+    public DesignEntry getDesignEntry() { return designEntry; }
+    
+    private HashMap<ChunkPos, ChunkData> chunkMap = new HashMap<ChunkPos, ChunkData>();
     public HashMap<ChunkPos, ChunkData> getChunkMap() { return chunkMap; }
 
-    public Design(String design, String version, File schematicFile) throws IOException {
+    public Design(String fileName) throws IOException {
     	
-        this.design = design;
-        this.version = version;
-        this.schematicFile = schematicFile;
-        this.chunkMap = new HashMap<ChunkPos, ChunkData>();
-        
-        loadChunks();
+    	this.root = loadRoot(fileName);
+    	
+    	this.designEntry = MAPPER.treeToValue(root.get("designEntry"), DesignEntry.class);
     }
     
     /*
@@ -89,55 +51,57 @@ public class Design {
      * 
      * This method loads
      */
+    
+    private JsonNode loadRoot(String fileName) throws IOException {
+    	
+    	File designFile = AppFiles.getDesignFile(fileName);
 
-    private void loadChunks() throws IOException {
+    	if (!designFile.isFile()) throw new RuntimeException("Design file not found: " + designFile.getAbsolutePath());
+
+    	return MAPPER.readTree(designFile);
+    }
+    
+    /*
+     * 
+     */
+
+    public void loadChunks() {
     	
-    	JsonNode root;
-    	
-        if (design.equals(CUSTOM)) {
-        	
-        	DesignBuilder designBuilder = new DesignBuilder(version);
-        	designBuilder.generateJson(schematicFile, CUSTOM);
-            root = designBuilder.getDesignNode();
-            
-        } else {
-        	
-        	String path = "designs/" + design + "_" + version + ".json";
-        	
-        	InputStream is = Design.class.getClassLoader().getResourceAsStream(path);
-        	
-            if (is == null) {
-            	
-                throw new RuntimeException("Design file not found: " + path);
-            }
-            
-            root = MAPPER.readTree(is);
-        }
+    	JsonNode chunks = root.get("chunksEntry");
         
-        for (JsonNode chunkNode : root) {
+        for (JsonNode chunkNode : chunks) {
         	
             JsonNode pos = chunkNode.get("pos");
             ChunkPos chunkPos = new ChunkPos(pos.get(0).asInt(), pos.get(1).asInt());
             
             int sectionTop = chunkNode.get("sectionTop").asInt();
             
-            if (version.equals(VERSION_1_8)) {}
-
         	int[][] heightmap = new int[16][16];
         	for (JsonNode vec : chunkNode.get("heightmap")) { 
         		heightmap[vec.get(0).asInt()][vec.get(2).asInt()] = vec.get(1).asInt(); 
         	}
         	
-        	HashSet<Vec3i> invalidBlocks = new HashSet<>();
-        	for (JsonNode vec : chunkNode.get("invalidBlocks")) { 
-        		invalidBlocks.add(new Vec3i(vec.get(0).asInt(), vec.get(1).asInt(), vec.get(2).asInt())); 
+        	HashSet<Vec3i> nonAirBlocks = new HashSet<>();
+        	for (JsonNode vec : chunkNode.get("nonAirBlocks")) { 
+        		nonAirBlocks.add(new Vec3i(vec.get(0).asInt(), vec.get(1).asInt(), vec.get(2).asInt())); 
         	}
         	
-        	chunkMap.put(chunkPos, new ChunkData(sectionTop, heightmap, invalidBlocks));
+        	HashSet<Vec3i> solidBlocks = new HashSet<>();
+        	for (JsonNode vec : chunkNode.get("solidBlocks")) {
+        		solidBlocks.add(new Vec3i(vec.get(0).asInt(), vec.get(1).asInt(), vec.get(2).asInt())); 
+        	}
+        	
+        	chunkMap.put(chunkPos, new ChunkData(sectionTop, heightmap, nonAirBlocks, solidBlocks));
         }
     }
     
-    public record ChunkData(int sectionTop, int[][] heightmap, HashSet<Vec3i> invalidBlocks) {}
+    public record ChunkData(int sectionTop, int[][] heightmap, HashSet<Vec3i> nonAirBlocks, HashSet<Vec3i> solidBlocks) {}
+    
+    /*
+     * Chunk position.
+     * 
+     * 
+     */
     
     public static class ChunkPos {
     	

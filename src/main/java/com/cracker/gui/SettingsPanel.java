@@ -2,14 +2,10 @@ package com.cracker.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FileDialog;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
-import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -19,6 +15,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -26,17 +23,13 @@ import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 
+import com.cracker.AppFiles;
 import com.cracker.design.Design;
-import com.cracker.design.Schematic;
-import com.cracker.design.SchematicViewer;
 import com.cracker.gui.SwingUtil.IconTitledBorder;
 import com.cracker.manipulation.Simulation;
 import com.cracker.design.Design.ChunkPos;
 import com.cracker.design.Design.DesignEntry;
-import com.cracker.design.Schematic.SchematicData;
 import com.cracker.settings.Settings;
 import com.cracker.settings.Settings.UserSettings;
 import com.cracker.settings.Settings.Vec3i;
@@ -56,19 +49,11 @@ public class SettingsPanel extends JPanel {
 	private JCheckBox[] mobSwitches;
 	
 	private JTextField playerNumberField;
-
-	private JLabel extraPlayerLabel;
-
-	private JButton schematicChooseButton;
-	private JButton schematicShowButton;
-	private JLabel schematicSelectedLabel;
 	
 	private JTextField instantLineField;
-
+	
 	private JSlider renderDistanceSlider;
-
-	private FileDialog schematicDialog;
-
+	
 	private JCheckBox widthEnabledCheck;
 	private JCheckBox multiplayerCheck;
 
@@ -197,11 +182,7 @@ public class SettingsPanel extends JPanel {
                 }
             }
             
-            designBox.removeAllItems();
-            for (String design : getDesigns(selected.toString())) {
-                designBox.addItem(design);
-            }
-            designBox.setSelectedIndex(0);
+            updateDesigns();
             
             
             // Code down here was meant to disable other tabs until the version had been selected. Maybe we should reconsider adding this when we work out a different method of reversing the seed pre1.5
@@ -246,34 +227,7 @@ public class SettingsPanel extends JPanel {
         	playerNumberField.setEnabled(multiplayerCheck.isSelected());
             
             updatePosFields();
-            
         });
-
-        playerNumberField.getDocument().addDocumentListener(new DocumentListener() { // Will change "player" to "players" if the number of extra players is 2 or more.
-            @Override
-           public void insertUpdate(DocumentEvent e) {
-               update();
-            }
-           @Override
-           public void removeUpdate(DocumentEvent e) {
-               update();
-           }
-
-           @Override
-           public void changedUpdate(DocumentEvent e) {
-
-           }
-           private void update() {
-        	   
-        	    String dynamicPlurality =
-        	    		(playerNumberField.getText().trim().isEmpty() || !(Integer.parseInt(playerNumberField.getText().trim()) > 2))
-        	                    ? "Extra player coordinates"
-        	                    : "Extra players coordinates";
-
-        	    extraPlayerLabel.setText(dynamicPlurality);
-        	}
-
-       });
     }
     
     private void addRenderDistanceSlider(JPanel panel) {
@@ -363,7 +317,8 @@ public class SettingsPanel extends JPanel {
                 }
                 */
             });
-
+            
+            mobSwitch.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
             mobSwitchPanel.add(mobSwitch);
         }
         
@@ -421,8 +376,6 @@ public class SettingsPanel extends JPanel {
         addDefaultDelayEntry(southWestPanel);
         
         addInstantLineEntry(southWestPanel);
-
-        //addSchematicEntry(southWestPanel);
         
     	return southWestPanel;
     }
@@ -432,25 +385,39 @@ public class SettingsPanel extends JPanel {
     	JPanel designPanel = new JPanel();
     	designPanel.setLayout(new BoxLayout(designPanel, BoxLayout.Y_AXIS));
     	
+    	JPanel designRow = new JPanel();
+    	designRow.setLayout(new BoxLayout(designRow, BoxLayout.X_AXIS));
+    	
+    	JPanel buttonColumn = new JPanel();
+    	buttonColumn.setLayout(new BoxLayout(buttonColumn, BoxLayout.Y_AXIS));
+    	
+        JButton saveButton = new JButton("+");
+        JButton deleteButton = new JButton("-");
+        saveButton.setMaximumSize(new Dimension(25, 25));
+        deleteButton.setMaximumSize(new Dimension(25, 25));
+        
+        saveButton.addActionListener(e -> createDesignClicked());
+    	deleteButton.addActionListener(e -> deleteDesignClicked());
     	
         JLabel designLabel = new JLabel("Preset");
-        designLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-        
-        designPanel.add(designLabel);
-        designPanel.add(Box.createVerticalStrut(5));
-        
+        designLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT);   
         
         designBox = new JComboBox<>();
         designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
         designBox.setMaximumSize(new Dimension(120, 50));
+        designBox.setPrototypeDisplayValue("XXXXXXX");
         
-        designBox.removeAllItems();
-        for (String design : getDesigns(versionBox.getSelectedItem().toString())) {
-            designBox.addItem(design);
-        }
-        designBox.setSelectedIndex(0);
-        
-        designPanel.add(designBox);
+		updateDesigns();
+		
+		buttonColumn.add(saveButton);
+		buttonColumn.add(deleteButton);
+		
+		designRow.add(designBox);
+		designRow.add(buttonColumn);
+		
+        designPanel.add(designLabel);
+        designPanel.add(Box.createVerticalStrut(5));
+        designPanel.add(designRow);
         
         panel.add(designPanel);
         
@@ -459,19 +426,6 @@ public class SettingsPanel extends JPanel {
         	updatePosFields();
             
         });
-        
-        /*
-        
-        downloadDesignButton = new JButton("Download Design");
-        downloadDesignButton.setAlignmentX(JComponent.CENTER_ALIGNMENT);
-        downloadDesignButton.setMaximumSize(new Dimension(pref2.width*4, pref2.height*2));
-        downloadDesignButton.addActionListener(e -> {
-            openInBrowser(RELEASE_DOWNLOAD_URL, "Download Unavailable");
-        });
-        
-        panel.add(downloadDesignButton);
-        
-        */
     }
     
     private void addInstantLineEntry(JPanel panel) {
@@ -486,76 +440,6 @@ public class SettingsPanel extends JPanel {
         instantLinePanel.add(instantLineField);
         
         panel.add(instantLinePanel);
-    }
-    
-    private void addSchematicEntry(JPanel panel) {
-
-        JPanel schematicFilePanel = new JPanel();
-        schematicFilePanel.setLayout(new BoxLayout(schematicFilePanel, BoxLayout.Y_AXIS));
-        
-        schematicFilePanel.add(Box.createVerticalStrut(5));
-        
-        schematicChooseButton = new JButton(".schematic");
-        schematicChooseButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
-        schematicChooseButton.setEnabled(false);
-        schematicChooseButton.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-        
-        schematicSelectedLabel = new JLabel("No file needed");
-        schematicSelectedLabel.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-        
-        schematicShowButton = new JButton("Show");
-        schematicShowButton.setToolTipText("Shows a top view of the selected schematic file.");
-        schematicShowButton.setEnabled(false);
-        schematicShowButton.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-        
-        schematicFilePanel.add(schematicChooseButton);
-        schematicFilePanel.add(Box.createVerticalStrut(5));
-        schematicFilePanel.add(schematicSelectedLabel);
-        schematicFilePanel.add(Box.createVerticalStrut(5));
-        schematicFilePanel.add(schematicShowButton);
-        
-        panel.add(schematicFilePanel);
-
-        schematicChooseButton.addActionListener(e -> {
-        	
-            schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
-            schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
-            schematicDialog.setVisible(true);
-            
-        });
-        
-        schematicShowButton.addActionListener(e -> {
-        	
-        	File schematicFile;
-            
-            String fileName = schematicDialog.getFile();
-            String dirName = schematicDialog.getDirectory();
-            if (fileName != null && dirName != null) {
-                schematicFile = new File(dirName, fileName);
-                schematicSelectedLabel.setText(schematicFile.getName());
-            } else {
-                JOptionPane.showMessageDialog(
-                		SwingUtilities.getWindowAncestor(this),
-                        "Please select a schematic file first.",
-                        "No File Selected",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                return;
-            }
-
-            try {
-                SchematicData data = Schematic.load(schematicFile);
-                new SchematicViewer(data);
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(
-                		SwingUtilities.getWindowAncestor(this),
-                        "Failed to load schematic.",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                );
-                ex.printStackTrace();
-            }
-        });
     }
     
     /*
@@ -682,46 +566,64 @@ public class SettingsPanel extends JPanel {
                 mobSwitches[2].isSelected() &&
                 mobSwitches[3].isSelected());
 
-        Object design = designBox.getSelectedItem();
-        if (design == null) { return; }
-        boolean custom = design != null && design.toString().equals(Design.CUSTOM);
-        DesignEntry designEntry = Design.DESIGNS.stream()
-                .filter(d -> design.toString().equals(d.name()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
-        
-        //schematicChooseButton.setEnabled(custom && mobSpawning);
-        //schematicShowButton.setEnabled(custom && mobSpawning);
-        //schematicSelectedLabel.setText(custom && mobSpawning ? "No file selected" : "No file needed");
+        String designName = (String) designBox.getSelectedItem();
+        Design design;
+        if (designName != null) {
+        	
+            try {
+    			design = new Design(designName);
+    		} catch (IOException e) {
+    			// TODO Auto-generated catch block
+    			e.printStackTrace();
+    			return;
+    		}
+            
+            DesignEntry designEntry = design.getDesignEntry();
+            
+            String instantLinePH = String.valueOf(designEntry.instantLineCalls());
+            instantLineField.putClientProperty("JTextField.placeholderText", instantLinePH);
+            
+            String defaultDelayPH = String.valueOf(designEntry.defaultDelay());
+            gameticksField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
+            
+        } else {
+        	
+            instantLineField.putClientProperty("JTextField.placeholderText", null);
+            gameticksField.putClientProperty("JTextField.placeholderText", null);
+        	
+        }
         
         controlChunkXField.setEnabled(mobSpawning);
         controlChunkZField.setEnabled(mobSpawning);
         
         controlChunkXField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "X");
-        controlChunkZField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "Z");
-        
-        String instantLinePH = (custom) ? "" : String.valueOf(designEntry.instantLineCalls());
-        instantLineField.putClientProperty("JTextField.placeholderText", instantLinePH);
-        
-        String defaultDelayPH = (custom) ? "" : String.valueOf(designEntry.defaultDelay());
-        gameticksField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
-            
+        controlChunkZField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "Z");       
     }
-
-    public List<String> getDesigns(String version) {
-        List<String> matches = new ArrayList<>();
-
-        for (DesignEntry design : Design.DESIGNS) {
-            List<String> versions = design.versions();
-            boolean versionMatches = (versions == null) || versions.contains(version);
-
-            if (versionMatches) {
-                matches.add((String) design.name());
-            }
-
+    
+    public void updateDesigns() {
+    	
+        designBox.removeAllItems();
+        
+        for (String design : AppFiles.getDesignNames()) {
+        	
+        	Design designData;
+			try {
+				designData = new Design(design);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				return;
+			}
+        	
+        	if (designData.getDesignEntry().versions().contains(versionBox.getSelectedItem())) designBox.addItem(design);
+        }
+        
+        if (designBox.getItemCount() > 0) {
+        	designBox.setSelectedIndex(0);
+        } else {
+        	designBox.setSelectedIndex(-1);
         }
 
-        return matches;
     }
     
 	/*
@@ -737,11 +639,6 @@ public class SettingsPanel extends JPanel {
     			
 		String version = versionBox.getSelectedItem().toString();
 		String design = designBox.getSelectedItem().toString();
-        DesignEntry designEntry = Design.DESIGNS.stream()
-                .filter(d -> design.equals(d.name()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Design not found: " + design));
-        boolean custom = design.equals(Design.CUSTOM);
         
 		boolean forceWidth = widthEnabledCheck.isSelected();
 		boolean mobSpawning = !(
@@ -766,14 +663,14 @@ public class SettingsPanel extends JPanel {
 				Integer.parseInt(bedrockYField.getText().trim()),
 				bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));
 		
-    	int instantLineCalls = instantLineField.getText().equals("") && !custom ? designEntry.instantLineCalls() : Integer.parseInt(instantLineField.getText().trim()); 
+    	//int instantLineCalls = instantLineField.getText().equals("") ? designEntry.instantLineCalls() : Integer.parseInt(instantLineField.getText().trim()); 
+		int instantLineCalls = Integer.parseInt(instantLineField.getText().trim()); 
 		int renderDistance = renderDistanceSlider.getValue();
 		int numPlayers = multiplayerCheck.isSelected() ? Integer.parseInt(playerNumberField.getText().trim()) : 1;
-		int defaultGameticks = gameticksField.getText().equals("") && !custom ? designEntry.defaultDelay() : Integer.parseInt(gameticksField.getText().trim());
+		//int defaultGameticks = gameticksField.getText().equals("") ? designEntry.defaultDelay() : Integer.parseInt(gameticksField.getText().trim());
+		int defaultGameticks = Integer.parseInt(gameticksField.getText().trim());
 		int endstoneHeight = Integer.parseInt(endstoneField.getText().trim());
 		int pillarWidth = widthEnabledCheck.isSelected() ? (Integer) width.getSelectedItem() : 0;
-		
-		File schematicFile = !custom || !mobSpawning ? null : new File(schematicDialog.getDirectory(), schematicDialog.getFile());
     	
     	return new UserSettings(
     			version,
@@ -781,7 +678,6 @@ public class SettingsPanel extends JPanel {
     			forceWidth,
     			mobSpawning,
     			switches,
-    			schematicFile,
     			controlChunk,
     			bedrockPos,
     			instantLineCalls,
@@ -826,8 +722,8 @@ public class SettingsPanel extends JPanel {
             JButton deleteButton = new JButton("-");
             
             profileBox.addActionListener(profileSelection);
-            saveButton.addActionListener(e -> saveClicked());
-            deleteButton.addActionListener(e -> deleteClicked());
+            saveButton.addActionListener(e -> saveProfileClicked());
+            deleteButton.addActionListener(e -> deleteProfileClicked());
             
             profilePanel.add(profileBox);
             profilePanel.add(saveButton);
@@ -890,7 +786,55 @@ public class SettingsPanel extends JPanel {
 		updatePosFields();
 	}
 	
-	private void saveClicked() {
+    private void createDesignClicked() {
+    	
+    	JFrame frame = new JFrame();
+    	
+        frame.setTitle("Design creation");
+        frame.setSize(650, 500);
+        frame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        frame.add(new DesignPanel(mainWindow));
+
+        frame.setVisible(true);
+    }
+    
+    private void deleteDesignClicked() {
+    	
+    	String designName = (String) designBox.getSelectedItem();
+    	
+        if (designName == null) return;
+
+        int response = JOptionPane.showConfirmDialog(
+        		SwingUtilities.getWindowAncestor(this),
+                "Delete design \"" + designName + "\"?",
+                "Confirm Design Deletion",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (response != JOptionPane.YES_OPTION) return;
+    	
+        for (String designFile : AppFiles.getDesignNames()) {
+        	
+        	Design designData;
+			try {
+				designData = new Design(designFile);
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+				return;
+			}
+        	
+        	if (designData.getDesignEntry().name().equals(designName)) {
+        		
+        		AppFiles.getDesignFile(designFile).delete();
+        		updateDesigns();
+        	}
+        }
+    }
+	
+	private void saveProfileClicked() {
 		
 		profileBox.removeActionListener(profileSelection);
 		
@@ -926,7 +870,7 @@ public class SettingsPanel extends JPanel {
 		profileBox.addActionListener(profileSelection);
 	}
 	
-	private void deleteClicked() {
+	private void deleteProfileClicked() {
 		
 		profileBox.removeActionListener(profileSelection);
 		
@@ -941,9 +885,7 @@ public class SettingsPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION
         );
 
-        if (response != JOptionPane.YES_OPTION) {
-            return;
-        }
+        if (response != JOptionPane.YES_OPTION) return;
 
         settings.deleteProfile(profileName);
         profileBox.removeItem(profileName);

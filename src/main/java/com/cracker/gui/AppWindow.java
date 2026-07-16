@@ -41,7 +41,7 @@ public class AppWindow {
 	private static final int MIN_FRAME_HEIGHT = 310;
 	
 	private static final int DEFAULT_FRAME_WIDTH = 690;
-	private static final int DEFAULT_FRAME_HEIGHT = 650;
+	private static final int DEFAULT_FRAME_HEIGHT = 700;
 	
 	public static final float BASE_FONT_SIZE = 14f;
 	public static final Font MINECRAFT_FONT = SwingUtil.loadFont("/fonts/MinecraftRegular-Bmg3.otf");
@@ -73,9 +73,10 @@ public class AppWindow {
 	private ReversalPanel reversalPanel;
 
 	private JLabel statusLabel;
+	
     public void setStatus(String text) { statusLabel.setText(text); }
-    
     public boolean isDevMode() { return infoPanel.isDevMode(); }
+    public void updateDesigns() { settingsPanel.updateDesigns(); }
     
     /*
      * Frame creation and initialization.

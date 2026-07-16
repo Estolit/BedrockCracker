@@ -7,12 +7,15 @@ import com.cracker.settings.Settings.UserSettings;
 import com.cracker.settings.Settings.Vec3i;
 import com.seedfinding.latticg.util.Rand;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Simulation {
+	
+    public static final String[] MOB_TYPES = {"Hostile", "Passive", "Ambient", "Water"};
+    public static final int CHUNK_SIDE_LENGTH = 16;
+    public static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
 	
     private static final int ADVANCE_LIMIT = 255;
     private static final int GAMETICK_LIMIT = 6000;
@@ -31,9 +34,6 @@ public class Simulation {
     
     private static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
     
-    public static final String[] MOB_TYPES = {"Hostile", "Passive", "Ambient", "Water"};
-    public static final int CHUNK_SIDE_LENGTH = 16;
-    public static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
     private static final int PASSIVE_MOB_SPAWNING_INTERVAL = 400;
     private static final int PACKS_PER_MOBTYPE = 3;
     private static final int MOBS_PER_PACK = 4;
@@ -68,7 +68,6 @@ public class Simulation {
     private final boolean forceWidth;
     private final boolean mobSpawning;
     private final Map<String,Boolean> switches;
-    private final File schematicFile;
     private final ChunkPos controlChunk;
     private final Vec3i bedrockPos;
     private final int instantLineCalls;
@@ -98,7 +97,6 @@ public class Simulation {
         this.forceWidth = settings.forceWidth();
         this.mobSpawning = settings.mobSpawning();
         this.switches = settings.switches();
-        this.schematicFile = settings.schematicFile();
         this.controlChunk = settings.controlChunk();
         this.bedrockPos = settings.bedrockPos();
         this.instantLineCalls = settings.instantLineCalls();
@@ -110,7 +108,8 @@ public class Simulation {
         
         this.reversedSeed = reversal.getReversedSeed();
         
-        this.designData = mobSpawning ? new Design(design, version, schematicFile) : null;
+        this.designData = mobSpawning ? new Design(design) : null;
+        this.designData.loadChunks();
         
         this.goal = obtainPopulationGoal();
     }
@@ -181,9 +180,7 @@ public class Simulation {
         	found = findTarget();
         }
         
-        if (!found) {
-        	throw new RuntimeException("Failed attempt. Do not proceed.");
-        }
+        if (!found) throw new RuntimeException("Failed attempt. Do not proceed.");
     }
     
     /*
@@ -323,14 +320,16 @@ public class Simulation {
                     int bound = (k > 0) ? k : chunkData.sectionTop();
 
                     y = random.nextInt(bound);
+                    
+                    if (chunkData != null && chunkData.solidBlocks().contains(new Vec3i(x, y, z))) continue;
 
                 } else {
                 	
                     y = random.nextInt(chunkData.sectionTop());
                     
+                    if (chunkData != null && chunkData.nonAirBlocks().contains(new Vec3i(x, y, z))) continue;
                 }
                 
-                if (chunkData != null && chunkData.invalidBlocks().contains(new Vec3i(x, y, z))) continue;
                 if (type.equals(MOB_TYPES[3])) continue;
 
                 for(int pack = 0; pack < PACKS_PER_MOBTYPE; ++pack) {

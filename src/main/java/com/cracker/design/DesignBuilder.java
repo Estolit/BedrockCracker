@@ -1,6 +1,8 @@
 package com.cracker.design;
 
 import com.cracker.manipulation.Simulation;
+import com.cracker.AppFiles;
+import com.cracker.design.Design.DesignEntry;
 import com.cracker.design.Schematic.SchematicData;
 import com.cracker.settings.Settings.Vec3i;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,33 +19,31 @@ public final class DesignBuilder {
 
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     
+    private static final List<Integer> SOLID_BLOCKS = List.of(0); //TODO
+    private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(0); //TODO
+    
     private SchematicData schematic;
-    private ArrayNode designNode;
-    private final String version;
-    
-    public ArrayNode getDesignNode() { return designNode; }
-    
-    public DesignBuilder(String version) {
-    	
-    	this.version = version;
-    	this.designNode = MAPPER.createArrayNode();
-    	
-    }
     
     /*
      * JSON file generation from SchematicData.
      * 
-     * This method will generate a JSON file that will store information about the height values in a design, so that the mob spawning simulation can operate.
+     * This method will generate a JSON file that will store crucial information about a design, so that the mob spawning simulation can operate.
      * The first thing it does is loading the SchematicData from the schematic file at the provided path.
-     * Then it generates a heightmap from it. This heightmap will cover the whole design.
-     * For every position with a height equal or greater than 0, the method will calculate chunk coordinates and local coordinates inside that chunk.
-     * A ChunkBuilder instance will be generated if a block position searches for it and it doesn't exist yet.
-     * They store a local heightmap that is later used by the method to calculate the value of sectionBase, the highest block in a chunk floored to the closest multiple of 16.
-     * An ArrayNode is created and the info is added as follows: [{"pos" : [ chunkX, chunkZ ], "sectionBase" : sectionBase, "heightmap" : [{ "x" : x, "y" : y, "z" : z}, ... ]}, ... ]
-     * At the end, the ArrayNode is returned and the JSON file is written to disk.
+     * Then it loops through every chunk in the 15x15 grid the schematic covers.
+     * Inside every chunk, it will loop through every (x, z) coordinate, and measure the height.
+     * After the highest block in a column has been found, the rest of the column is searched.
+     * Whenever any block is found, it will be stored in the nonAirBlocks list of block positions.
+     * Whenever any solid block is found, it will be stored in the solidBlocks list of block positions.
+     * That way, every non-empty chunk will contain the following information: A heightmap, every non-air block position, and the highest block in the chunk.
+     * Finally two entries are added to the ObjectNode and written to disk as a JSON file.
+     * The designEntry, provided as an argument to the method, that contains the name of the design, the compatible versions, and the default gametick count and instant line calls.
+     * The chunksEntry, containing the relative to the player ChunkPos, the heightmap, the non-air blocks, the solid blocks and the sectionTop, calculated from the highest block in the chunk.
      */
 
-    public void generateJson(File path, String name) throws IOException {
+    public void generateJson(File path, DesignEntry designEntry) throws IOException {
+    	
+    	ObjectNode root = MAPPER.createObjectNode();
+    	ArrayNode chunksEntry = MAPPER.createArrayNode();
     	
         schematic = Schematic.load(path);
         
@@ -56,30 +56,47 @@ public final class DesignBuilder {
         		int worldPosZ = (chunkPosZ + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
         		
         		List<Vec3i> chunkHeightmap = new ArrayList<>();
-				List<Vec3i> invalidBlocks = new ArrayList<>();
+				List<Vec3i> nonAirBlocks = new ArrayList<>();
+				List<Vec3i> solidBlocks = new ArrayList<>();
         		
         		for (int dx = 0; dx < Simulation.CHUNK_SIDE_LENGTH; dx++) {
         			for (int dz = 0; dz < Simulation.CHUNK_SIDE_LENGTH; dz++) {
         				
         				int x = worldPosX + dx;
         				int z = worldPosZ + dz;
-        				int y = getHeightAt(x, z);
+        				int y = -1;
+        				
+        		        for (int dy = schematic.height() - 1; dy >= 0; dy--) { 
+        		        	
+        		        	if (designEntry.versions().contains(Design.VERSION_1_8)) {
+        		        		
+        		        		if (NON_HEIGHT_RAISING_BLOCKS.contains(schematic.getBlockId(x, dy, z))) y = dy;
+        		        		
+        		        		chunkHeightmap.add(new Vec3i(dx, y, dz));
+        		        		
+        		        	} else {
+        		        		
+        		        		if (schematic.getBlockId(x, dy, z) != 0) y = dy;
+        		        	}
+        		        }
         				
         				maxY = y > maxY ? y : maxY;
         				
-        				chunkHeightmap.add(new Vec3i(x, y, z));
-        				
         				for (int dy = 0; dy <= y; dy++) {
         					
-        					if (isInvalidBlock(x, dy, z)) {
-        						
-        					    invalidBlocks.add(new Vec3i(dx, dy, dz));
-        					}
+        		        	if (designEntry.versions().contains(Design.VERSION_1_8)) {
+        		        		
+        		        		if (SOLID_BLOCKS.contains(schematic.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
+        		        		
+        		        	} else {
+        		        		
+            					if (schematic.getBlockId(x, dy, z) != 0) nonAirBlocks.add(new Vec3i(dx, dy, dz));
+        		        	}
         				}
         			}
         		}
         		
-        		if (maxY < 0) { continue; }
+        		if (maxY < 0) continue;
 
                 ObjectNode chunkObj = MAPPER.createObjectNode();
 
@@ -92,65 +109,33 @@ public final class DesignBuilder {
                 
                 ArrayNode heightmapNode = MAPPER.createArrayNode();
             	
-                if (version.equals(Design.VERSION_1_8)) {
-                    
-                    for (Vec3i block : chunkHeightmap) { heightmapNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
-                }
+                for (Vec3i block : chunkHeightmap) { heightmapNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
                 
                 chunkObj.set("heightmap", heightmapNode);
                 
-                ArrayNode invalidBlocksNode = MAPPER.createArrayNode();
+                ArrayNode nonAirBlocksNode = MAPPER.createArrayNode();
                 
-                for (Vec3i block : invalidBlocks) { invalidBlocksNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
+                for (Vec3i block : nonAirBlocks) { nonAirBlocksNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
                 
-                chunkObj.set("invalidBlocks", invalidBlocksNode);
+                chunkObj.set("nonAirBlocks", nonAirBlocksNode);
                 
-                designNode.add(chunkObj);
+                ArrayNode solidBlocksNode = MAPPER.createArrayNode();
+                
+                for (Vec3i block : solidBlocks) { solidBlocksNode.add(MAPPER.createArrayNode().add(block.x()).add(block.y()).add(block.z())); }
+                
+                chunkObj.set("solidBlocks", solidBlocksNode);
+                
+                chunksEntry.add(chunkObj);
         	}
         }
-
-        String outputName = name + "_" + version + ".json";
-        MAPPER.writeValue(new File(outputName), designNode);
-
-        System.out.println("Heightmap saved to: " + outputName);
-        System.out.println("Schematic: " + path.getName());
-        System.out.println("Version: " + version);
-
-    }
-
-    private int getHeightAt(int x, int z) {
-    	
-        int height = schematic.height();
         
-        int topY = -1;
+        root.set("designEntry", MAPPER.valueToTree(designEntry));
+        root.set("chunksEntry", chunksEntry);
 
-        for (int y = height - 1; y >= 0; y--) {
-            
-            if (schematic.getBlockId(x, y, z) != 0) { // Add here the rest of block IDs that won't raise the heightmap.
-            	
-                topY = y;
-                break;
-            }
-        }
+        File outputFile = AppFiles.getDesignFile(designEntry.name());
         
-        return topY;
-    }
-    
-    private boolean isInvalidBlock(int x, int y, int z) {
-    	
-    	boolean invalid = false;
-    	
-    	if (version.equals(Design.VERSION_1_8)) {
-    		
-    		// Here we need to check for every non-solid block ID. TODO
-    		
-    	} else {
-    		
-    		invalid = schematic.getBlockId(x, y, z) != 0 &&
-    				schematic.getBlockId(x, y, z) != 19;
-    		
-    		
-    	}
-    	return invalid;
+		outputFile.getParentFile().mkdirs();
+		
+		MAPPER.writeValue(outputFile, root);
     }
 }
