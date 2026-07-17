@@ -26,7 +26,7 @@ import javax.swing.UIManager;
 
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
-import com.cracker.settings.Settings.UserSettings;
+import com.cracker.settings.UserSettings;
 import com.cracker.gui.SwingUtil.TexturedPanel;
 import com.cracker.gui.SwingUtil.TransparentPanel;
 

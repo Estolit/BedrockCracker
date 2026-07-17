@@ -2,9 +2,8 @@ package com.cracker.design;
 
 import com.cracker.manipulation.Simulation;
 import com.cracker.AppFiles;
-import com.cracker.design.Design.DesignEntry;
 import com.cracker.design.Schematic.SchematicData;
-import com.cracker.settings.Settings.Vec3i;
+import com.cracker.util.Vec3i;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -19,8 +18,8 @@ public final class DesignBuilder {
 
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     
-    private static final List<Integer> SOLID_BLOCKS = List.of(0); //TODO
-    private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(0); //TODO
+    private static final List<Integer> SOLID_BLOCKS = List.of(); //TODO
+    private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(); //TODO
     
     private SchematicData schematic;
     
@@ -66,20 +65,27 @@ public final class DesignBuilder {
         				int z = worldPosZ + dz;
         				int y = -1;
         				
-        		        for (int dy = schematic.height() - 1; dy >= 0; dy--) { 
+        		        for (int dy = schematic.height() - 1; dy >= 0; dy--) {
         		        	
-        		        	if (designEntry.versions().contains(Design.VERSION_1_8)) {
+        		        	int id = schematic.getBlockId(x, dy, z);
+        		        	
+        		        	if (id == 0) continue;
+        		        	
+        		        	if (!designEntry.versions().contains(Design.VERSION_1_8)) {
+
+        		        		y = dy;
+        		        		break;
+        		        	}
+        		        	
+        		        	if (!NON_HEIGHT_RAISING_BLOCKS.contains(schematic.getBlockId(x, dy, z))) {
         		        		
-        		        		if (NON_HEIGHT_RAISING_BLOCKS.contains(schematic.getBlockId(x, dy, z))) y = dy;
+        		        		chunkHeightmap.add(new Vec3i(dx, dy, dz));
         		        		
-        		        		chunkHeightmap.add(new Vec3i(dx, y, dz));
-        		        		
-        		        	} else {
-        		        		
-        		        		if (schematic.getBlockId(x, dy, z) != 0) y = dy;
+        		        		y = dy;
+        		        		break;
         		        	}
         		        }
-        				
+        		        
         				maxY = y > maxY ? y : maxY;
         				
         				for (int dy = 0; dy <= y; dy++) {

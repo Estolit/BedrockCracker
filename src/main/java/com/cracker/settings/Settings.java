@@ -3,10 +3,8 @@ package com.cracker.settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Map;
 
 import com.cracker.AppFiles;
-import com.cracker.design.Design.ChunkPos;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -14,31 +12,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 public class Settings {
 	
 	private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
-	
-	public record Vec3i(int x, int y, int z) {}
-	
-	public record UserSettings(
-			
-		    String version,
-		    String design,
-		    
-		    boolean forceWidth,
-		    boolean mobSpawning,
-		    
-		    Map<String,Boolean> switches,
-		    
-		    ChunkPos controlChunk,
-		    
-		    Vec3i bedrockPos,
-		    
-		    int instantLineCalls,
-		    int renderDistance,
-		    int numPlayers,
-		    int defaultGameticks,
-		    int endstoneHeight,
-		    int pillarWidth
-		    
-			) {}
 	
 	private final HashMap<String,UserSettings> profiles;
 	public HashMap<String,UserSettings> getProfiles() { return profiles; }

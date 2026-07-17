@@ -25,7 +25,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
 import com.cracker.design.Design;
-import com.cracker.design.Design.DesignEntry;
+import com.cracker.design.DesignEntry;
 import com.cracker.design.DesignBuilder;
 import com.cracker.design.Schematic;
 import com.cracker.design.SchematicViewer;

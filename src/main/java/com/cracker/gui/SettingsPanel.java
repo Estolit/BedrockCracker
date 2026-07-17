@@ -28,11 +28,11 @@ import com.cracker.AppFiles;
 import com.cracker.design.Design;
 import com.cracker.gui.SwingUtil.IconTitledBorder;
 import com.cracker.manipulation.Simulation;
-import com.cracker.design.Design.ChunkPos;
-import com.cracker.design.Design.DesignEntry;
+import com.cracker.design.DesignEntry;
 import com.cracker.settings.Settings;
-import com.cracker.settings.Settings.UserSettings;
-import com.cracker.settings.Settings.Vec3i;
+import com.cracker.settings.UserSettings;
+import com.cracker.util.Vec3i;
+import com.cracker.util.ChunkPos;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {

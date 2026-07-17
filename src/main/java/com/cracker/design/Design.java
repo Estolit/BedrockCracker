@@ -1,9 +1,8 @@
 package com.cracker.design;
 
 import com.cracker.AppFiles;
-import com.cracker.settings.Settings.Vec3i;
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.cracker.util.ChunkPos;
+import com.cracker.util.Vec3i;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -27,8 +26,6 @@ public class Design {
 	public static final String KOBRA = "Kobra";
 	public static final String FLYING_MACHINE = "Flying machine";
     
-    public record DesignEntry(String name, List<String> versions, int defaultDelay, int instantLineCalls) {}
-    
     private static final ObjectMapper MAPPER = new ObjectMapper();
     
     private final JsonNode root;
@@ -46,12 +43,6 @@ public class Design {
     	this.designEntry = MAPPER.treeToValue(root.get("designEntry"), DesignEntry.class);
     }
     
-    /*
-     * JSON loading.
-     * 
-     * This method loads
-     */
-    
     private JsonNode loadRoot(String fileName) throws IOException {
     	
     	File designFile = AppFiles.getDesignFile(fileName);
@@ -60,10 +51,6 @@ public class Design {
 
     	return MAPPER.readTree(designFile);
     }
-    
-    /*
-     * 
-     */
 
     public void loadChunks() {
     	
@@ -92,50 +79,6 @@ public class Design {
         	}
         	
         	chunkMap.put(chunkPos, new ChunkData(sectionTop, heightmap, nonAirBlocks, solidBlocks));
-        }
-    }
-    
-    public record ChunkData(int sectionTop, int[][] heightmap, HashSet<Vec3i> nonAirBlocks, HashSet<Vec3i> solidBlocks) {}
-    
-    /*
-     * Chunk position.
-     * 
-     * 
-     */
-    
-    public static class ChunkPos {
-    	
-    	final int x;
-    	final int z;
-    	
-        @JsonCreator
-        public ChunkPos(@JsonProperty("x") int x, @JsonProperty("z") int z) {
-            this.x = x;
-            this.z = z;
-        }
-        
-        public int getX() { return x; }
-        public int getZ() { return z; }
-        
-        @Override
-        public int hashCode() {
-        	
-            int n = 1664525 * this.x + 1013904223;
-            int n2 = 1664525 * (this.z ^ 0xDEADBEEF) + 1013904223;
-            return n ^ n2;
-        }
-        
-        @Override
-        public boolean equals(Object object) {
-        	
-            if (this == object) {
-                return true;
-            }
-            if (object instanceof ChunkPos) {
-                ChunkPos chunkPos = (ChunkPos)object;
-                return this.x == chunkPos.x && this.z == chunkPos.z;
-            }
-            return false;
         }
     }
 }

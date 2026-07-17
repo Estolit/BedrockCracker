@@ -1,10 +1,10 @@
 package com.cracker.manipulation;
 
 import com.cracker.design.Design;
-import com.cracker.design.Design.ChunkPos;
-import com.cracker.design.Design.ChunkData;
-import com.cracker.settings.Settings.UserSettings;
-import com.cracker.settings.Settings.Vec3i;
+import com.cracker.util.ChunkPos;
+import com.cracker.design.ChunkData;
+import com.cracker.settings.UserSettings;
+import com.cracker.util.Vec3i;
 import com.seedfinding.latticg.util.Rand;
 
 import java.io.IOException;
