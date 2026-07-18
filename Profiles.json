@@ -1,0 +1,56 @@
+{
+  "MobSpawningTesting" : {
+    "version" : "V1_7_ONE",
+    "design" : "Kobra",
+    "forceWidth" : false,
+    "mobSpawning" : true,
+    "switches" : {
+      "PASSIVE" : true,
+      "AMBIENT" : false,
+      "WATER" : false,
+      "HOSTILE" : false
+    },
+    "controlChunk" : {
+      "x" : 33,
+      "z" : 18
+    },
+    "bedrockPos" : {
+      "x" : 543,
+      "y" : 15,
+      "z" : -216
+    },
+    "instantLineCalls" : 43,
+    "renderDistance" : 2,
+    "numPlayers" : 1,
+    "defaultGameticks" : 1561,
+    "endstoneHeight" : 8,
+    "pillarWidth" : 0
+  },
+  "KobraTesting" : {
+    "version" : "V1_7_ONE",
+    "design" : "Kobra",
+    "forceWidth" : false,
+    "mobSpawning" : false,
+    "switches" : {
+      "HOSTILE" : true,
+      "WATER" : true,
+      "AMBIENT" : true,
+      "PASSIVE" : true
+    },
+    "controlChunk" : {
+      "x" : 0,
+      "z" : 0
+    },
+    "bedrockPos" : {
+      "x" : 239,
+      "y" : 15,
+      "z" : -216
+    },
+    "instantLineCalls" : 22,
+    "renderDistance" : 2,
+    "numPlayers" : 1,
+    "defaultGameticks" : 1561,
+    "endstoneHeight" : 8,
+    "pillarWidth" : 0
+  }
+}

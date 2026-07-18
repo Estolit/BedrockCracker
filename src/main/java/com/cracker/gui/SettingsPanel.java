@@ -27,19 +27,20 @@ import javax.swing.SwingUtilities;
 import com.cracker.AppFiles;
 import com.cracker.design.Design;
 import com.cracker.gui.SwingUtil.IconTitledBorder;
-import com.cracker.manipulation.Simulation;
 import com.cracker.design.DesignEntry;
 import com.cracker.settings.Settings;
 import com.cracker.settings.UserSettings;
 import com.cracker.util.Vec3i;
-import com.cracker.util.ChunkPos;
+import com.cracker.minecraft.ChunkPos;
+import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.minecraft.MobType;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
 	
 	private AppWindow mainWindow;
 
-	private JComboBox<String> versionBox;
+	private JComboBox<MinecraftVersion> versionBox;
 	private JComboBox<String> designBox;
 	private JComboBox<String> profileBox;
 	
@@ -157,7 +158,7 @@ public class SettingsPanel extends JPanel {
         versionPanel.add(Box.createVerticalStrut(5));
         
         versionBox = new JComboBox<>();
-        for (String version : Design.AVAILABLE_VERSION_LIST) {
+        for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
             versionBox.addItem(version);
         }
         versionBox.setSelectedIndex(0);
@@ -172,7 +173,7 @@ public class SettingsPanel extends JPanel {
         	
             Object selected = versionBox.getSelectedItem();
 
-            if (selected.equals(Design.VERSION_1_8)) {
+            if (selected == MinecraftVersion.V1_8) {
                 renderDistanceSlider.setMaximum(32);
             } else {
                 renderDistanceSlider.setMaximum(16);
@@ -300,10 +301,10 @@ public class SettingsPanel extends JPanel {
         mobSwitchPanel.add(Box.createVerticalStrut(5));   
         
         mobSwitches = new JCheckBox[] {
-        		new JCheckBox(Simulation.MOB_TYPES[0]), 
-        		new JCheckBox(Simulation.MOB_TYPES[1]), 
-        		new JCheckBox(Simulation.MOB_TYPES[2]), 
-        		new JCheckBox(Simulation.MOB_TYPES[3])};
+        		new JCheckBox(MobType.HOSTILE.toString()), 
+        		new JCheckBox(MobType.PASSIVE.toString()), 
+        		new JCheckBox(MobType.AMBIENT.toString()), 
+        		new JCheckBox(MobType.WATER.toString())};
 
         for (JCheckBox mobSwitch : mobSwitches) {
         	
@@ -615,7 +616,7 @@ public class SettingsPanel extends JPanel {
 				return;
 			}
         	
-        	if (designData.getDesignEntry().versions().contains(versionBox.getSelectedItem())) designBox.addItem(design);
+        	if (designData.getDesignEntry().compatibleVersions().contains(versionBox.getSelectedItem())) designBox.addItem(design);
         }
         
         if (designBox.getItemCount() > 0) {
@@ -637,7 +638,7 @@ public class SettingsPanel extends JPanel {
     
     public UserSettings generateSettings() throws IOException {
     			
-		String version = versionBox.getSelectedItem().toString();
+		MinecraftVersion version = (MinecraftVersion) versionBox.getSelectedItem();
 		String design = designBox.getSelectedItem().toString();
         
 		boolean forceWidth = widthEnabledCheck.isSelected();
@@ -647,11 +648,11 @@ public class SettingsPanel extends JPanel {
         		mobSwitches[2].isSelected() && 
         		mobSwitches[3].isSelected());
     			
-		Map<String,Boolean> switches = Map.of(
-		    Simulation.MOB_TYPES[0], mobSwitches[0].isSelected(),
-		    Simulation.MOB_TYPES[1], mobSwitches[1].isSelected(),
-		    Simulation.MOB_TYPES[2], mobSwitches[2].isSelected(),
-		    Simulation.MOB_TYPES[3], mobSwitches[3].isSelected()         
+		Map<MobType,Boolean> switches = Map.of(
+				MobType.HOSTILE, mobSwitches[0].isSelected(),
+				MobType.PASSIVE, mobSwitches[1].isSelected(),
+				MobType.AMBIENT, mobSwitches[2].isSelected(),
+				MobType.WATER, mobSwitches[3].isSelected()         
 		);
 		
 		int controlChunkX = !mobSpawning ? 0 : Integer.parseInt(controlChunkXField.getText().trim());
@@ -775,10 +776,10 @@ public class SettingsPanel extends JPanel {
 		designBox.setSelectedItem(settingsData.design());
 		instantLineField.setText(String.valueOf(settingsData.instantLineCalls()));
 		
-		mobSwitches[0].setSelected(settingsData.switches().get(Simulation.MOB_TYPES[0]));
-		mobSwitches[1].setSelected(settingsData.switches().get(Simulation.MOB_TYPES[1]));
-		mobSwitches[2].setSelected(settingsData.switches().get(Simulation.MOB_TYPES[2]));
-		mobSwitches[3].setSelected(settingsData.switches().get(Simulation.MOB_TYPES[3]));
+		mobSwitches[0].setSelected(settingsData.switches().get(MobType.HOSTILE));
+		mobSwitches[1].setSelected(settingsData.switches().get(MobType.PASSIVE));
+		mobSwitches[2].setSelected(settingsData.switches().get(MobType.AMBIENT));
+		mobSwitches[3].setSelected(settingsData.switches().get(MobType.WATER));
 		
 		controlChunkXField.setText(settingsData.mobSpawning() ? String.valueOf(settingsData.controlChunk().getX()) : "");
 		controlChunkZField.setText(settingsData.mobSpawning() ? String.valueOf(settingsData.controlChunk().getZ()) : "");

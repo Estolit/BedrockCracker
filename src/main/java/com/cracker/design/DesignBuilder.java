@@ -1,9 +1,11 @@
 package com.cracker.design;
 
-import com.cracker.manipulation.Simulation;
 import com.cracker.AppFiles;
 import com.cracker.design.Schematic.SchematicData;
 import com.cracker.util.Vec3i;
+import com.cracker.minecraft.Minecraft;
+import com.cracker.minecraft.MinecraftVersion;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -39,27 +41,27 @@ public final class DesignBuilder {
      * The chunksEntry, containing the relative to the player ChunkPos, the heightmap, the non-air blocks, the solid blocks and the sectionTop, calculated from the highest block in the chunk.
      */
 
-    public void generateJson(File path, DesignEntry designEntry) throws IOException {
+    public void generateJson(File schematicFile, DesignEntry designEntry) throws IOException {
     	
     	ObjectNode root = MAPPER.createObjectNode();
     	ArrayNode chunksEntry = MAPPER.createArrayNode();
     	
-        schematic = Schematic.load(path);
+        schematic = Schematic.load(schematicFile);
         
-        for (int chunkPosX = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX++) {
-        	for (int chunkPosZ = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ++) {
+        for (int chunkPosX = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX++) {
+        	for (int chunkPosZ = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ++) {
         		
         		int maxY = -1;
         		
-        		int worldPosX = (chunkPosX + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
-        		int worldPosZ = (chunkPosZ + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
+        		int worldPosX = (chunkPosX + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
+        		int worldPosZ = (chunkPosZ + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
         		
         		List<Vec3i> chunkHeightmap = new ArrayList<>();
 				List<Vec3i> nonAirBlocks = new ArrayList<>();
 				List<Vec3i> solidBlocks = new ArrayList<>();
         		
-        		for (int dx = 0; dx < Simulation.CHUNK_SIDE_LENGTH; dx++) {
-        			for (int dz = 0; dz < Simulation.CHUNK_SIDE_LENGTH; dz++) {
+        		for (int dx = 0; dx < Minecraft.CHUNK_SIDE_LENGTH; dx++) {
+        			for (int dz = 0; dz < Minecraft.CHUNK_SIDE_LENGTH; dz++) {
         				
         				int x = worldPosX + dx;
         				int z = worldPosZ + dz;
@@ -71,7 +73,7 @@ public final class DesignBuilder {
         		        	
         		        	if (id == 0) continue;
         		        	
-        		        	if (!designEntry.versions().contains(Design.VERSION_1_8)) {
+        		        	if (!designEntry.compatibleVersions().contains(MinecraftVersion.V1_8)) {
 
         		        		y = dy;
         		        		break;
@@ -90,7 +92,7 @@ public final class DesignBuilder {
         				
         				for (int dy = 0; dy <= y; dy++) {
         					
-        		        	if (designEntry.versions().contains(Design.VERSION_1_8)) {
+        		        	if (designEntry.compatibleVersions().contains(MinecraftVersion.V1_8)) {
         		        		
         		        		if (SOLID_BLOCKS.contains(schematic.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
         		        		
@@ -111,7 +113,7 @@ public final class DesignBuilder {
                 pos.add(chunkPosZ);
 
                 chunkObj.putArray("pos").add(chunkPosX).add(chunkPosZ);
-                chunkObj.put("sectionTop", maxY | (Simulation.CHUNK_SIDE_LENGTH - 1));
+                chunkObj.put("sectionTop", maxY | (Minecraft.CHUNK_SIDE_LENGTH - 1));
                 
                 ArrayNode heightmapNode = MAPPER.createArrayNode();
             	

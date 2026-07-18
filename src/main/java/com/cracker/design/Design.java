@@ -1,10 +1,11 @@
 package com.cracker.design;
 
 import com.cracker.AppFiles;
-import com.cracker.util.ChunkPos;
+import com.cracker.minecraft.ChunkPos;
 import com.cracker.util.Vec3i;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.cracker.minecraft.MinecraftVersion;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,17 +15,13 @@ import java.util.List;
 
 public class Design {
 	
-	public static final String VERSION_1_5 = "1.5.1-1.5.2";
-	public static final String VERSION_1_6 = "1.6.1-1.6.4";
-	public static final String VERSION_1_7_ONE = "1.7.2-1.7.4";
-	public static final String VERSION_1_7_TWO = "1.7.5-1.7.10";
-	public static final String VERSION_1_8 = "1.8-1.8.9";
-	
-	public static final List<String> AVAILABLE_VERSION_LIST = List.of(VERSION_1_5, VERSION_1_6, VERSION_1_7_ONE, VERSION_1_7_TWO, VERSION_1_8);
-	
-	public static final String SAVESTATE = "Savestate";
-	public static final String KOBRA = "Kobra";
-	public static final String FLYING_MACHINE = "Flying machine";
+	public static final List<MinecraftVersion> AVAILABLE_VERSION_LIST = List.of(
+			MinecraftVersion.V1_5,
+			MinecraftVersion.V1_6,
+			MinecraftVersion.V1_7_ONE,
+			MinecraftVersion.V1_7_TWO,
+			MinecraftVersion.V1_8
+		);
     
     private static final ObjectMapper MAPPER = new ObjectMapper();
     

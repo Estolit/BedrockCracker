@@ -2,18 +2,20 @@ package com.cracker.settings;
 
 import java.util.Map;
 
-import com.cracker.util.ChunkPos;
+import com.cracker.minecraft.ChunkPos;
+import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.minecraft.MobType;
 import com.cracker.util.Vec3i;
 
 public record UserSettings(
 		
-	    String version,
+	    MinecraftVersion version,
 	    String design,
 	    
 	    boolean forceWidth,
 	    boolean mobSpawning,
 	    
-	    Map<String,Boolean> switches,
+	    Map<MobType,Boolean> switches,
 	    
 	    ChunkPos controlChunk,
 	    

@@ -10,6 +10,7 @@ import java.awt.Insets;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -29,6 +30,7 @@ import com.cracker.design.DesignEntry;
 import com.cracker.design.DesignBuilder;
 import com.cracker.design.Schematic;
 import com.cracker.design.SchematicViewer;
+import com.cracker.minecraft.MinecraftVersion;
 
 @SuppressWarnings("serial")
 public class DesignPanel extends JPanel {
@@ -38,7 +40,7 @@ public class DesignPanel extends JPanel {
 	private JButton generateButton;
 	
 	private JTextField nameField;
-	private List<JCheckBox> versionChecks;
+	private EnumMap<MinecraftVersion, JCheckBox> versionChecks;
 	private JTextField defaultDelayField;
 	private JTextField instantLineField;
 	
@@ -133,15 +135,15 @@ public class DesignPanel extends JPanel {
         
         compatibilityPanel.add(Box.createVerticalStrut(5));
         
-		versionChecks = new ArrayList<>();
-		for (String version : Design.AVAILABLE_VERSION_LIST) {
-		    versionChecks.add(new JCheckBox(version));
+        versionChecks = new EnumMap<>(MinecraftVersion.class);
+        
+		for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
+			
+			JCheckBox versionCheck = new JCheckBox(version.toString());
+			versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+			compatibilityPanel.add(versionCheck);
+		    versionChecks.put(version, versionCheck);
 		}
-
-        for (JCheckBox versionCheck : versionChecks) {
-        	versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
-        	compatibilityPanel.add(versionCheck);
-        }
         
         compatibilityPanel.add(Box.createVerticalStrut(5));
         
@@ -244,10 +246,14 @@ public class DesignPanel extends JPanel {
 	private void generateJson() {
 		
 		String name = nameField.getText();
-		List<String> compatibleVersions = new ArrayList<>();
-		for (JCheckBox versionCheck : versionChecks) {
-			if (versionCheck.isSelected()) compatibleVersions.add(versionCheck.getText());
+		
+		List<MinecraftVersion> compatibleVersions = new ArrayList<>();
+		
+		for (var versionCheckEntry : versionChecks.entrySet()) {
+			
+		    if (versionCheckEntry.getValue().isSelected()) compatibleVersions.add(versionCheckEntry.getKey());
 		}
+		
 		int defaultDelay = Integer.parseInt(defaultDelayField.getText()); 
 		int instantLineCalls = Integer.parseInt(instantLineField.getText()); 
 		

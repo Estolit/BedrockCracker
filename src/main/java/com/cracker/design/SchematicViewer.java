@@ -7,7 +7,7 @@ import java.awt.Graphics2D;
 import javax.swing.JPanel;
 
 import com.cracker.design.Schematic.SchematicData;
-import com.cracker.manipulation.Simulation;
+import com.cracker.minecraft.Minecraft;
 
 @SuppressWarnings("serial")
 public class SchematicViewer extends JPanel {
@@ -55,11 +55,11 @@ public class SchematicViewer extends JPanel {
 
         g.setColor(Color.BLACK);
 
-        for (int x = 0; x <= AREA_SIDE_LENGTH; x += Simulation.CHUNK_SIDE_LENGTH) {
+        for (int x = 0; x <= AREA_SIDE_LENGTH; x += Minecraft.CHUNK_SIDE_LENGTH) {
             g.drawLine(x, 0, x, AREA_SIDE_LENGTH);
         }
 
-        for (int z = 0; z <= AREA_SIDE_LENGTH; z += Simulation.CHUNK_SIDE_LENGTH) {
+        for (int z = 0; z <= AREA_SIDE_LENGTH; z += Minecraft.CHUNK_SIDE_LENGTH) {
             g.drawLine(0, z, AREA_SIDE_LENGTH, z);
         }
     }
@@ -72,10 +72,10 @@ public class SchematicViewer extends JPanel {
 
     private void paintChunk(Graphics g, int x, int maxY, int z) {
 
-        int sectionTop = maxY | (Simulation.CHUNK_SIDE_LENGTH - 1);
+        int sectionTop = maxY | (Minecraft.CHUNK_SIDE_LENGTH - 1);
 
         g.setColor(getColorForHeight(sectionTop));
-        g.fillRect(x, z, Simulation.CHUNK_SIDE_LENGTH, Simulation.CHUNK_SIDE_LENGTH);
+        g.fillRect(x, z, Minecraft.CHUNK_SIDE_LENGTH, Minecraft.CHUNK_SIDE_LENGTH);
     }
     
     /*
@@ -88,17 +88,17 @@ public class SchematicViewer extends JPanel {
 
     private void paintSchematic(Graphics g) {
 
-        for (int chunkPosX = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX++) {
-        	for (int chunkPosZ = -Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ <= Simulation.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ++) {
+        for (int chunkPosX = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosX++) {
+        	for (int chunkPosZ = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE; chunkPosZ++) {
 
                 int maxY = -1;
 
-                int worldPosX = (chunkPosX + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
+                int worldPosX = (chunkPosX + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
 
-                int worldPosZ = (chunkPosZ + Simulation.MAX_SPAWNING_CHUNK_DISTANCE) * Simulation.CHUNK_SIDE_LENGTH;
+                int worldPosZ = (chunkPosZ + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
 
-                for (int dx = 0; dx < Simulation.CHUNK_SIDE_LENGTH; dx++) {
-                    for (int dz = 0; dz < Simulation.CHUNK_SIDE_LENGTH; dz++) {
+                for (int dx = 0; dx < Minecraft.CHUNK_SIDE_LENGTH; dx++) {
+                    for (int dz = 0; dz < Minecraft.CHUNK_SIDE_LENGTH; dz++) {
 
                         int x = worldPosX + dx;
                         int z = worldPosZ + dz;

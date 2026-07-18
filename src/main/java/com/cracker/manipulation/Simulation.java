@@ -1,10 +1,15 @@
 package com.cracker.manipulation;
 
 import com.cracker.design.Design;
-import com.cracker.util.ChunkPos;
+import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.ChunkData;
 import com.cracker.settings.UserSettings;
 import com.cracker.util.Vec3i;
+import com.cracker.minecraft.Minecraft;
+import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.minecraft.MobType;
+import com.cracker.minecraft.Ore;
+
 import com.seedfinding.latticg.util.Rand;
 
 import java.io.IOException;
@@ -13,44 +18,10 @@ import java.util.Map;
 
 public class Simulation {
 	
-    public static final String[] MOB_TYPES = {"Hostile", "Passive", "Ambient", "Water"};
-    public static final int CHUNK_SIDE_LENGTH = 16;
-    public static final int MAX_SPAWNING_CHUNK_DISTANCE = 7;
-	
     private static final int ADVANCE_LIMIT = 255;
     private static final int GAMETICK_LIMIT = 6000;
     
-    private static final int PILLAR_CHANCE = 5;
-    private static final int POPULATION_AREA_SIDE_LENGTH = 16;
-    private static final int HEIGHT_VARIATION = 32;
-    private static final int RADIUS_VARIATION = 4;
-    
-    private static final int POPULATION_AREA_OFFSET = 8;
-    private static final int BASE_PILLAR_HEIGHT = 6;
-    
-    private static final int CHECK_LIGHT_CUBE_SIDE_LENGTH = 11;
-    private static final int THUNDER_CHANCE = 100000;
-    private static final int ICE_AND_SNOW_CHANCE = 16;
-    
-    private static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
-    
-    private static final int PASSIVE_MOB_SPAWNING_INTERVAL = 400;
-    private static final int PACKS_PER_MOBTYPE = 3;
-    private static final int MOBS_PER_PACK = 4;
-    
-    private static final OreConfig OLD_DIRT = new OreConfig(33, 20, 0, 256);
-    private static final OreConfig OLD_GRAVEL = new OreConfig(33, 10, 0, 256);
-    private static final OreConfig NEW_DIRT = new OreConfig(33, 10, 0, 256);
-    private static final OreConfig NEW_GRAVEL = new OreConfig(33, 8, 0, 256);
-    private static final OreConfig GRANITE = new OreConfig(33, 10, 0, 80);
-    private static final OreConfig DIORITE = new OreConfig(33, 10, 0, 80);
-    private static final OreConfig ANDESITE = new OreConfig(33, 10, 0, 80);
-    private static final OreConfig COAL = new OreConfig(17, 20, 0, 128);
-    private static final OreConfig IRON = new OreConfig(9, 20, 0, 64);
-    private static final OreConfig GOLD = new OreConfig(9, 2, 0, 32);
-    private static final OreConfig REDSTONE = new OreConfig(8, 8, 0, 16);
-    private static final OreConfig DIAMOND = new OreConfig(8, 1, 0, 16);
-    private static final OreConfig LAPIS = new OreConfig(7, 1, 0, 16);
+    private Rand random;
 
     private int advanceTimes;
     private int gametickDelay;
@@ -60,14 +31,13 @@ public class Simulation {
     public int getGametickDelay() { return gametickDelay; }
     public long getTargetSeed() { return targetSeed; }
     
-    private Rand random;
     private HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
 
-    private final String version;
+    private final MinecraftVersion version;
     private final String design;
     private final boolean forceWidth;
     private final boolean mobSpawning;
-    private final Map<String,Boolean> switches;
+    private final Map<MobType,Boolean> switches;
     private final ChunkPos controlChunk;
     private final Vec3i bedrockPos;
     private final int instantLineCalls;
@@ -130,13 +100,13 @@ public class Simulation {
 		int posX = (bedrockPos.x() < 0) ? bedrockPos.x() - 1 : bedrockPos.x();
 		int posZ = (bedrockPos.z() < 0) ? bedrockPos.z() - 1 : bedrockPos.z();
 		
-		int chunkPosX = posX & (CHUNK_SIDE_LENGTH - 1);
-		int chunkPosZ = posZ & (CHUNK_SIDE_LENGTH - 1);
+		int chunkPosX = posX & (Minecraft.CHUNK_SIDE_LENGTH - 1);
+		int chunkPosZ = posZ & (Minecraft.CHUNK_SIDE_LENGTH - 1);
     	
-		int populationPosX = (chunkPosX + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
-		int populationPosZ = (chunkPosZ + POPULATION_AREA_OFFSET) & (CHUNK_SIDE_LENGTH - 1);
+		int populationPosX = (chunkPosX + Minecraft.POPULATION_AREA_OFFSET) & (Minecraft.CHUNK_SIDE_LENGTH - 1);
+		int populationPosZ = (chunkPosZ + Minecraft.POPULATION_AREA_OFFSET) & (Minecraft.CHUNK_SIDE_LENGTH - 1);
 		
-    	int extraHeight = (bedrockPos.y() - 1) - endstoneHeight - BASE_PILLAR_HEIGHT;
+    	int extraHeight = (bedrockPos.y() - 1) - endstoneHeight - Minecraft.BASE_PILLAR_HEIGHT;
     	
     	int pillarRadius = (pillarWidth - 1) / 2 - 1;
     	
@@ -220,11 +190,11 @@ public class Simulation {
             
             targetSeed = random.getSeed();
             
-            if (random.nextInt(PILLAR_CHANCE) == 0 
-                && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.x()
-                && random.nextInt(POPULATION_AREA_SIDE_LENGTH) == goal.z()
-                && random.nextInt(HEIGHT_VARIATION) == goal.height()
-                && (!forceWidth || random.nextInt(RADIUS_VARIATION) == goal.radius())) {
+            if (random.nextInt(Minecraft.PILLAR_CHANCE) == 0 
+                && random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH) == goal.x()
+                && random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH) == goal.z()
+                && random.nextInt(Minecraft.HEIGHT_VARIATION) == goal.height()
+                && (!forceWidth || random.nextInt(Minecraft.RADIUS_VARIATION) == goal.radius())) {
                 	
                 advanceTimes = advance;
                 return true;
@@ -279,8 +249,8 @@ public class Simulation {
     	
     	if (mobSpawningChunks.isEmpty()) {
             
-            for (int dx = -MAX_SPAWNING_CHUNK_DISTANCE - 1; dx <= MAX_SPAWNING_CHUNK_DISTANCE + 1; dx++) {
-                for (int dz = -MAX_SPAWNING_CHUNK_DISTANCE - 1; dz <= MAX_SPAWNING_CHUNK_DISTANCE + 1; dz++) {
+            for (int dx = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE - 1; dx <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE + 1; dx++) {
+                for (int dz = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE - 1; dz <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE + 1; dz++) {
                 	
                     boolean border = dx == -8 || dx == 8 || dz == -8 || dz == 8; // Maybe forget about the border chunks? TODO
                     mobSpawningChunks.put(new ChunkPos(controlChunk.getX() + dx, controlChunk.getZ() + dz), border);
@@ -288,19 +258,19 @@ public class Simulation {
             }
     	}
         
-        for (String type : MOB_TYPES) {
+        for (MobType type : MobType.values()) {
         	
         	if (switches.get(type)) continue;
         	
-            if (type.equals(MOB_TYPES[1]) && (defaultGameticks + gametickDelay) % PASSIVE_MOB_SPAWNING_INTERVAL != 0) continue; // TODO
+            if (type == MobType.PASSIVE && (defaultGameticks + gametickDelay) % Minecraft.PASSIVE_MOB_SPAWNING_INTERVAL != 0) continue; // TODO
             
             for (ChunkPos chunkPos : mobSpawningChunks.keySet()) {
             	
             	if (mobSpawningChunks.get(chunkPos)) continue;
             	
-                int x = random.nextInt(CHUNK_SIDE_LENGTH);
+                int x = random.nextInt(Minecraft.CHUNK_SIDE_LENGTH);
                 int y;
-                int z = random.nextInt(CHUNK_SIDE_LENGTH);
+                int z = random.nextInt(Minecraft.CHUNK_SIDE_LENGTH);
                 
                 int dx = chunkPos.getX() - controlChunk.getX();
                 int dz = chunkPos.getZ() - controlChunk.getZ();
@@ -309,9 +279,9 @@ public class Simulation {
 
                 if (chunkData == null) {
                 	
-                    y = random.nextInt(CHUNK_SIDE_LENGTH - 1);
+                    y = random.nextInt(Minecraft.CHUNK_SIDE_LENGTH - 1);
                     
-                } else if (version.equals(Design.VERSION_1_8)) {
+                } else if (version == MinecraftVersion.V1_8) {
 
                     int height = chunkData.heightmap()[x][z];
                                            
@@ -330,10 +300,10 @@ public class Simulation {
                     if (chunkData != null && chunkData.nonAirBlocks().contains(new Vec3i(x, y, z))) continue;
                 }
                 
-                if (type.equals(MOB_TYPES[3])) continue;
+                if (type == MobType.WATER) continue;
 
-                for(int pack = 0; pack < PACKS_PER_MOBTYPE; ++pack) {
-                    for (int mob = 0; mob < MOBS_PER_PACK; ++mob) {
+                for(int pack = 0; pack < Minecraft.PACKS_PER_MOBTYPE; ++pack) {
+                    for (int mob = 0; mob < Minecraft.MOBS_PER_PACK; ++mob) {
                     	
                         random.nextInt(6);
                         random.nextInt(6);
@@ -363,15 +333,15 @@ public class Simulation {
     	
         random.nextInt(numPlayers);
 
-        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
-        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
-        random.nextInt(CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
 
 	    for (int i = 0; i < (1 + renderDistance * 2) * (1 + renderDistance * 2) ; i++) {
 	    	
-	        random.nextInt(THUNDER_CHANCE);
+	        random.nextInt(Minecraft.THUNDER_CHANCE);
 	        
-	        random.nextInt(ICE_AND_SNOW_CHANCE);
+	        random.nextInt(Minecraft.ICE_AND_SNOW_CHANCE);
     	}
     }
     
@@ -415,48 +385,46 @@ public class Simulation {
      * Three different random values also play hand on the shape and size of the generated vein.
      * Lastly, in 1.8 dirt and gravel count values were shortened, and granite, diorite and andesite were added.
      */
-    
-    private record OreConfig(int size, int count, int minHeight, int maxHeight) {}
 
     private void simulatePopulation() {
     	
-        if (version.equals(Design.VERSION_1_8)) {
+        if (version == MinecraftVersion.V1_8) {
 
-	        oreGen(NEW_DIRT);
-	        oreGen(NEW_GRAVEL);
-	        oreGen(GRANITE);
-	        oreGen(DIORITE);		
-	        oreGen(ANDESITE);
-	    	oreGen(COAL);
-	    	oreGen(IRON);
-	    	oreGen(GOLD);
-	    	oreGen(REDSTONE);
-	    	oreGen(DIAMOND);
-	    	lapisGen(LAPIS);
+	        oreGen(Ore.NEW_DIRT);
+	        oreGen(Ore.NEW_GRAVEL);
+	        oreGen(Ore.GRANITE);
+	        oreGen(Ore.DIORITE);		
+	        oreGen(Ore.ANDESITE);
+	    	oreGen(Ore.COAL);
+	    	oreGen(Ore.IRON);
+	    	oreGen(Ore.GOLD);
+	    	oreGen(Ore.REDSTONE);
+	    	oreGen(Ore.DIAMOND);
+	    	lapisGen(Ore.LAPIS);
 	    	
         } else {
         	
-	        oreGen(OLD_DIRT);
-	        oreGen(OLD_GRAVEL);
-	    	oreGen(COAL);
-	    	oreGen(IRON);
-	    	oreGen(GOLD);
-	    	oreGen(REDSTONE);
-	    	oreGen(DIAMOND);
-	    	lapisGen(LAPIS);
+	        oreGen(Ore.OLD_DIRT);
+	        oreGen(Ore.OLD_GRAVEL);
+	    	oreGen(Ore.COAL);
+	    	oreGen(Ore.IRON);
+	    	oreGen(Ore.GOLD);
+	    	oreGen(Ore.REDSTONE);
+	    	oreGen(Ore.DIAMOND);
+	    	lapisGen(Ore.LAPIS);
         }
     }
     
-    private void oreGen(OreConfig ore) {
+    private void oreGen(Ore ore) {
 
         for (int i = 0; i < ore.count(); i++) {
 
-            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH);
             random.nextInt(ore.maxHeight() - ore.minHeight());
-            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH);
             random.nextFloat();
-            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
-            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(Minecraft.VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(Minecraft.VEIN_VERTICAL_OFFSET_RANGE);
 
             for (int l = 0; l < ore.size(); ++l) {
                 random.nextDouble();
@@ -464,17 +432,17 @@ public class Simulation {
         }
     }
     
-    private void lapisGen(OreConfig ore) {
+    private void lapisGen(Ore ore) {
 
         for (int i = 0; i < ore.count(); i++) {
         	
-        	random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+        	random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH);
             random.nextInt(ore.maxHeight());
             random.nextInt(ore.maxHeight());
-            random.nextInt(POPULATION_AREA_SIDE_LENGTH);
+            random.nextInt(Minecraft.POPULATION_AREA_SIDE_LENGTH);
             random.nextFloat();
-            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
-            random.nextInt(VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(Minecraft.VEIN_VERTICAL_OFFSET_RANGE);
+            random.nextInt(Minecraft.VEIN_VERTICAL_OFFSET_RANGE);
 
             for (int l = 0; l < ore.size(); ++l) {
                 random.nextDouble();
