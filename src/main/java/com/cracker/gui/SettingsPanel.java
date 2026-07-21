@@ -1,9 +1,6 @@
 package com.cracker.gui;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.Map;
@@ -69,7 +66,7 @@ public class SettingsPanel extends JPanel {
 	private JTextField bedrockYField;
 	private JTextField bedrockZField;
 	
-	private JButton runButton;
+	public JButton runButton;
 	private JButton clearButton;
 	
 	private ActionListener profileSelection = e -> profileSelected();
@@ -702,9 +699,12 @@ public class SettingsPanel extends JPanel {
         	runButton = new JButton("Run");
             clearButton = new JButton("Clear");
             
-            runButton.setIcon(new ImageIcon(getClass().getResource("/images/run_icon.png")));
-            clearButton.setIcon(new ImageIcon(getClass().getResource("/images/barrier_icon.png")));
-            
+            runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+            runButton.setPressedIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+            clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+//
             buttonPanel.add(runButton);
             buttonPanel.add(clearButton);
             
@@ -897,17 +897,20 @@ public class SettingsPanel extends JPanel {
 	}
     
     private void clearClicked() {
-        
+        clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.gif")).getImage().getScaledInstance(22, 24, Image.SCALE_DEFAULT)));
         int response = JOptionPane.showConfirmDialog(
         	SwingUtilities.getWindowAncestor(this),
             "Are you sure you want to clear all fields in this tab?",
             "Confirm Clear",
             JOptionPane.YES_NO_OPTION
         );
+
         if (response != JOptionPane.YES_OPTION) {
+            clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
             return;
         }
-        
+        clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/explosion.gif")).getImage().getScaledInstance(24, 24, Image.SCALE_DEFAULT)));
+
         multiplayerCheck.setSelected(false);
         playerNumberField.setText("");
         renderDistanceSlider.setValue(renderDistanceSlider.getMaximum());
@@ -934,5 +937,8 @@ public class SettingsPanel extends JPanel {
         profileBox.addActionListener(profileSelection);
         
         mainWindow.setStatus("Cleared");
+
+// Create a one-shot timer that waits 1300ms (1.3s) before setting the icon
+        new javax.swing.Timer(1300, e -> clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)))).start();
     }
 }

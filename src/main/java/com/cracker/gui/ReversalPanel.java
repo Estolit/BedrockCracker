@@ -1,11 +1,6 @@
 package com.cracker.gui;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
@@ -31,7 +26,7 @@ public class ReversalPanel extends JPanel {
 	
 	private final List<JTextField> hopperFields = new ArrayList<>();
 	
-	private JButton runButton;
+	public JButton runButton;
 	private JButton clearButton;
 	private JButton testButton;
 	
@@ -154,10 +149,13 @@ public class ReversalPanel extends JPanel {
         	runButton = new JButton("Run");
             clearButton = new JButton("Clear");
             testButton = new JButton("?");
-            
-            runButton.setIcon(new ImageIcon(getClass().getResource("/images/run_icon.png")));
-            clearButton.setIcon(new ImageIcon(getClass().getResource("/images/barrier_icon.png")));
-            
+
+            runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+            runButton.setPressedIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+            clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
             testButton.setVisible(false);
             
             buttonPanel.add(runButton);
@@ -181,7 +179,8 @@ public class ReversalPanel extends JPanel {
     }
 	
     private void clearClicked() {
-        
+        clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.gif")).getImage().getScaledInstance(22, 24, Image.SCALE_DEFAULT)));
+
         int response = JOptionPane.showConfirmDialog(
         	SwingUtilities.getWindowAncestor(this),
             "Are you sure you want to clear all fields in this tab?",
@@ -189,13 +188,19 @@ public class ReversalPanel extends JPanel {
             JOptionPane.YES_NO_OPTION
         );
         if (response != JOptionPane.YES_OPTION) {
+            clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
             return;
         }
+        clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/explosion.gif")).getImage().getScaledInstance(24, 24, Image.SCALE_DEFAULT)));
+
         for (JTextField field : hopperFields) {
             field.setText("");
         }
-        
+
         mainWindow.setStatus("Cleared");
+        new javax.swing.Timer(1300, e -> clearButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/tnt.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)))).start();
+
     }
     
     private void testClicked() {

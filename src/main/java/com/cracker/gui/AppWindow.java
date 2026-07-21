@@ -1,9 +1,6 @@
 package com.cracker.gui;
 
-import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.Toolkit;
+import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.IOException;
@@ -227,14 +224,16 @@ public class AppWindow {
 	 */
 
     public void runClicked() {
-    	
-	    try {
-	    	
-        	UserSettings settings = settingsPanel.generateSettings();
-	        List<Integer> readings = reversalPanel.getReadings();
-	        
+
+        try {
+            settingsPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+            reversalPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+            UserSettings settings = settingsPanel.generateSettings();
+
+            List<Integer> readings = reversalPanel.getReadings();
+
             checkRestrictions(settings);
-	        
 	        Reversal reversal = new Reversal(readings);
 	        reversal.reverseSeed();
             
@@ -242,7 +241,9 @@ public class AppWindow {
         	sim.simulate();
         	
         	statusLabel.setText("Target Seed: " + sim.getTargetSeed());
-            
+//            settingsPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+//            reversalPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
             displaySteps(sim);
 	        
 	    } catch (NumberFormatException e) {
@@ -289,7 +290,10 @@ public class AppWindow {
                     JOptionPane.ERROR_MESSAGE
             );
             e.printStackTrace();
-	    } 
+	    }
+        settingsPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+        reversalPanel.runButton.setIcon(new ImageIcon(new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage().getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
     }
     
     /*
