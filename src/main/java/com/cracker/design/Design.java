@@ -8,16 +8,18 @@ import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MinecraftVersion;
 
 public record Design(
-		
-		File file,
-		
-		String name,
-		
-		List<MinecraftVersion> compatibleVersions,
-		
-		int defaultDelay,
-		int instantLineCalls,
-		
-		HashMap<ChunkPos, ChunkData> chunkMap
-		
-		) {}
+
+	File file,
+
+	String name,
+
+	List<MinecraftVersion> compatibleVersions,
+
+	int defaultDelay,
+	int instantLineCalls,
+
+	HashMap<ChunkPos, ChunkData> chunkMap
+
+	) {
+
+}

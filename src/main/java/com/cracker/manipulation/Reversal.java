@@ -8,33 +8,35 @@ import java.util.List;
 
 public class Reversal {
 
-    public static final LCG lcg = LCG.JAVA;
-    
-    public static final int HOPPERS = 16;
-    public static final int INVENTORIES_ABOVE_HOPPER = 16;
-    
-    private long reversedSeed;
-    
-    public long getReversedSeed() { return reversedSeed; }
-    
-    private List<Integer> readings;
-    
-    public Reversal(List<Integer> readings) {
-    	
-        this.readings = readings;
+  public static final LCG lcg = LCG.JAVA;
+
+  public static final int HOPPERS = 16;
+  public static final int INVENTORIES_ABOVE_HOPPER = 16;
+
+  private long reversedSeed;
+
+  public long getReversedSeed() {
+    return reversedSeed;
+  }
+
+  private List<Integer> readings;
+
+  public Reversal(List<Integer> readings) {
+
+    this.readings = readings;
+  }
+
+  public void reverseSeed() {
+
+    DynamicProgram dp = DynamicProgram.create(lcg);
+
+    for (int index = 0; index < HOPPERS; index++) {
+      dp.add(JavaCalls.nextInt(INVENTORIES_ABOVE_HOPPER).equalTo(readings.get(index)));
     }
 
-    public void reverseSeed() {
-    	
-        DynamicProgram dp = DynamicProgram.create(lcg);
-
-        for (int index = 0; index < HOPPERS; index++) {
-            dp.add(JavaCalls.nextInt(INVENTORIES_ABOVE_HOPPER).equalTo(readings.get(index)));
-        }
-
-        reversedSeed = 
-        		dp.reverse()
-        		.findFirst()
-        		.orElseThrow(() -> new RuntimeException("Reversal failed. Proceed at own risk."));
-    }
+    reversedSeed =
+        dp.reverse()
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("Reversal failed. Proceed at own risk."));
+  }
 }
