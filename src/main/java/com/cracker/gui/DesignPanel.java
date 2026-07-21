@@ -34,246 +34,250 @@ import com.cracker.minecraft.MinecraftVersion;
 
 @SuppressWarnings("serial")
 public class DesignPanel extends JPanel {
-	
-	private AppWindow mainWindow;
-	
-	private JButton generateButton;
-	
-	private JTextField nameField;
-	private EnumMap<MinecraftVersion, JCheckBox> versionChecks;
-	private JTextField defaultDelayField;
-	private JTextField instantLineField;
-	
-	private final SchematicViewer schematicViewer = new SchematicViewer();
-	private File schematicFile;
-	
-	public DesignPanel(AppWindow mw) {
-		
-		mainWindow = mw;
-    	
-    	final int PADDING = 10;
-    	
-    	setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
-    	
-    	JPanel designGrid = new JPanel(new GridBagLayout());
-    	JPanel metadataPanel = metadataPanel();
-    	
-    	schematicViewer.setMinimumSize(new Dimension(280, 280));
-    	schematicViewer.setPreferredSize(new Dimension(280, 280));
-    	schematicViewer.setBorder(getBorder());
-    	
-    	metadataPanel.setPreferredSize(new Dimension(200,100));
 
-    	GridBagConstraints gbc = new GridBagConstraints();
-    	gbc.gridy = 0;
-    	gbc.insets = new Insets(0, 5, 0, 5);
-    	
-    	gbc.gridx = 0;
-    	gbc.weightx = 1.0;
-    	gbc.weighty = 1.0;
-    	gbc.fill = GridBagConstraints.BOTH;
-    	designGrid.add(schematicViewer, gbc);
-    	
-    	gbc.gridx = 1;
-    	gbc.weightx = 0.0;
-    	gbc.weighty = 1.0;
-    	gbc.fill = GridBagConstraints.BOTH;
-    	designGrid.add(metadataPanel, gbc);
-    	
-        add(SwingUtil.getScrollPane(SwingUtil.wrapPanel(designGrid, 800, 800)));
-        add(new ButtonPanel(), BorderLayout.SOUTH);
-	}
-	
-	private JPanel metadataPanel() {
-		
-    	JPanel metadataPanel = new JPanel(new GridBagLayout());
-    	GridBagConstraints gbc = new GridBagConstraints();
+  private AppWindow mainWindow;
 
-    	gbc.gridx = 0;
-    	gbc.gridy = 0;
-    	gbc.anchor = GridBagConstraints.NORTHWEST;
-    	gbc.fill = GridBagConstraints.HORIZONTAL;
-    	gbc.weightx = 1.0;
-    	gbc.insets = new Insets(0, 0, 8, 0);
-    	
-    	addNameEntry(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addCompatibilityPanel(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addDefaultDelayEntry(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addInstantLineEntry(metadataPanel, gbc);
-    	
-    	return metadataPanel;
-	}
-	
-	private void addNameEntry(JPanel panel, GridBagConstraints gbc) {
-		
-    	JPanel namePanel = new JPanel();
-    	namePanel.setLayout(new BoxLayout(namePanel, BoxLayout.Y_AXIS));
-    	
-    	namePanel.add(SwingUtil.centeredLabel("Design name"));
-    	namePanel.add(Box.createVerticalStrut(3));
-        nameField = new JTextField(5);
-        Dimension pref = nameField.getPreferredSize();
-        nameField.setMaximumSize(new Dimension(pref.width*3, pref.height*4));
-        namePanel.add(nameField);
-        namePanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(namePanel, gbc);
-	}
-	
-    private void addCompatibilityPanel(JPanel panel, GridBagConstraints gbc) {
-    	
-        JPanel compatibilityPanel = new JPanel();
-        compatibilityPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
-        compatibilityPanel.setLayout(new BoxLayout(compatibilityPanel, BoxLayout.Y_AXIS));
+  private JButton generateButton;
 
-        JLabel compatibilityLabel = new JLabel("Compatible versions");
-        compatibilityPanel.add(compatibilityLabel);
-        
-        compatibilityPanel.add(Box.createVerticalStrut(5));
-        
-        versionChecks = new EnumMap<>(MinecraftVersion.class);
-        
-		for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
-			
-			JCheckBox versionCheck = new JCheckBox(version.toString());
-			versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
-			compatibilityPanel.add(versionCheck);
-		    versionChecks.put(version, versionCheck);
-		}
-        
-        compatibilityPanel.add(Box.createVerticalStrut(5));
-        
-        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        wrapper.add(compatibilityPanel);
+  private JTextField nameField;
+  private EnumMap<MinecraftVersion, JCheckBox> versionChecks;
+  private JTextField defaultDelayField;
+  private JTextField instantLineField;
 
-        panel.add(wrapper, gbc);
+  private final SchematicViewer schematicViewer = new SchematicViewer();
+  private File schematicFile;
 
+  public DesignPanel(AppWindow mw) {
+
+    mainWindow = mw;
+
+    final int PADDING = 10;
+
+    setLayout(new BorderLayout());
+    setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+
+    JPanel designGrid = new JPanel(new GridBagLayout());
+    JPanel metadataPanel = metadataPanel();
+
+    schematicViewer.setMinimumSize(new Dimension(280, 280));
+    schematicViewer.setPreferredSize(new Dimension(280, 280));
+    schematicViewer.setBorder(getBorder());
+
+    metadataPanel.setPreferredSize(new Dimension(200, 100));
+
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.gridy = 0;
+    gbc.insets = new Insets(0, 5, 0, 5);
+
+    gbc.gridx = 0;
+    gbc.weightx = 1.0;
+    gbc.weighty = 1.0;
+    gbc.fill = GridBagConstraints.BOTH;
+    designGrid.add(schematicViewer, gbc);
+
+    gbc.gridx = 1;
+    gbc.weightx = 0.0;
+    gbc.weighty = 1.0;
+    gbc.fill = GridBagConstraints.BOTH;
+    designGrid.add(metadataPanel, gbc);
+
+    add(SwingUtil.getScrollPane(SwingUtil.wrapPanel(designGrid, 800, 800)));
+    add(new ButtonPanel(), BorderLayout.SOUTH);
+  }
+
+  private JPanel metadataPanel() {
+
+    JPanel metadataPanel = new JPanel(new GridBagLayout());
+    GridBagConstraints gbc = new GridBagConstraints();
+
+    gbc.gridx = 0;
+    gbc.gridy = 0;
+    gbc.anchor = GridBagConstraints.NORTHWEST;
+    gbc.fill = GridBagConstraints.HORIZONTAL;
+    gbc.weightx = 1.0;
+    gbc.insets = new Insets(0, 0, 8, 0);
+
+    addNameEntry(metadataPanel, gbc);
+    gbc.gridy++;
+    addCompatibilityPanel(metadataPanel, gbc);
+    gbc.gridy++;
+    addDefaultDelayEntry(metadataPanel, gbc);
+    gbc.gridy++;
+    addInstantLineEntry(metadataPanel, gbc);
+
+    return metadataPanel;
+  }
+
+  private void addNameEntry(JPanel panel, GridBagConstraints gbc) {
+
+    JPanel namePanel = new JPanel();
+    namePanel.setLayout(new BoxLayout(namePanel, BoxLayout.Y_AXIS));
+
+    namePanel.add(SwingUtil.centeredLabel("Design name"));
+    namePanel.add(Box.createVerticalStrut(3));
+    nameField = new JTextField(5);
+    Dimension pref = nameField.getPreferredSize();
+    nameField.setMaximumSize(new Dimension(pref.width * 3, pref.height * 4));
+    namePanel.add(nameField);
+    namePanel.add(Box.createVerticalStrut(3));
+
+    panel.add(namePanel, gbc);
+  }
+
+  private void addCompatibilityPanel(JPanel panel, GridBagConstraints gbc) {
+
+    JPanel compatibilityPanel = new JPanel();
+    compatibilityPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+    compatibilityPanel.setLayout(new BoxLayout(compatibilityPanel, BoxLayout.Y_AXIS));
+
+    JLabel compatibilityLabel = new JLabel("Compatible versions");
+    compatibilityPanel.add(compatibilityLabel);
+
+    compatibilityPanel.add(Box.createVerticalStrut(5));
+
+    versionChecks = new EnumMap<>(MinecraftVersion.class);
+
+    for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
+
+      JCheckBox versionCheck = new JCheckBox(version.toString());
+      versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+      compatibilityPanel.add(versionCheck);
+      versionChecks.put(version, versionCheck);
     }
-	
-    private void addDefaultDelayEntry(JPanel panel, GridBagConstraints gbc) {
-    	
-    	JPanel defaultDelayPanel = new JPanel();
-    	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
-    	
-    	defaultDelayPanel.add(SwingUtil.centeredLabel("Default delay"));
-    	defaultDelayPanel.add(Box.createVerticalStrut(3));
-        defaultDelayField = SwingUtil.createNumberField(5);
-        defaultDelayPanel.add(defaultDelayField);
-        defaultDelayPanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(defaultDelayPanel, gbc);
-    }
-	
-	private void addInstantLineEntry(JPanel panel, GridBagConstraints gbc) {
-		
-    	JPanel instantLinePanel = new JPanel();
-    	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
-    	
-    	instantLinePanel.add(SwingUtil.centeredLabel("Instant line calls"));
-    	instantLinePanel.add(Box.createVerticalStrut(3));
-        instantLineField = SwingUtil.createNumberField(5);
-        instantLinePanel.add(instantLineField);
-        instantLinePanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(instantLinePanel, gbc);
-	}
-	
-	private class ButtonPanel extends JPanel {
-    	
-    	private ButtonPanel() {
 
-    		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        	
-            JPanel bottomPanel = new JPanel(new BorderLayout());
-            
-            JPanel buttonPanel = new JPanel();
-            
-            JButton schematicChooseButton = new JButton(".schematic");
-            schematicChooseButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
-            
-            schematicChooseButton.addActionListener(e -> loadSchematic());
-            
-            generateButton = new JButton("Gen. JSON");
-            generateButton.setEnabled(false);
-            
-            generateButton.addActionListener(e -> generateJson());
-            
-            buttonPanel.add(schematicChooseButton);
-            buttonPanel.add(generateButton);
-            
-            bottomPanel.add(buttonPanel, BorderLayout.EAST);
-            
-            add(Box.createVerticalStrut(5));
-            add(new JSeparator());
-            add(Box.createVerticalStrut(10));
-            
-            add(bottomPanel);
-    	}
+    compatibilityPanel.add(Box.createVerticalStrut(5));
+
+    JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
+    wrapper.add(compatibilityPanel);
+
+    panel.add(wrapper, gbc);
+
+  }
+
+  private void addDefaultDelayEntry(JPanel panel, GridBagConstraints gbc) {
+
+    JPanel defaultDelayPanel = new JPanel();
+    defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
+
+    defaultDelayPanel.add(SwingUtil.centeredLabel("Default delay"));
+    defaultDelayPanel.add(Box.createVerticalStrut(3));
+    defaultDelayField = SwingUtil.createNumberField(5);
+    defaultDelayPanel.add(defaultDelayField);
+    defaultDelayPanel.add(Box.createVerticalStrut(3));
+
+    panel.add(defaultDelayPanel, gbc);
+  }
+
+  private void addInstantLineEntry(JPanel panel, GridBagConstraints gbc) {
+
+    JPanel instantLinePanel = new JPanel();
+    instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
+
+    instantLinePanel.add(SwingUtil.centeredLabel("Instant line calls"));
+    instantLinePanel.add(Box.createVerticalStrut(3));
+    instantLineField = SwingUtil.createNumberField(5);
+    instantLinePanel.add(instantLineField);
+    instantLinePanel.add(Box.createVerticalStrut(3));
+
+    panel.add(instantLinePanel, gbc);
+  }
+
+  private class ButtonPanel extends JPanel {
+
+    private ButtonPanel() {
+
+      setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+      JPanel bottomPanel = new JPanel(new BorderLayout());
+
+      JPanel buttonPanel = new JPanel();
+
+      JButton schematicChooseButton = new JButton(".schematic");
+      schematicChooseButton.setToolTipText(
+          "If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
+
+      schematicChooseButton.addActionListener(e -> loadSchematic());
+
+      generateButton = new JButton("Gen. JSON");
+      generateButton.setEnabled(false);
+
+      generateButton.addActionListener(e -> generateJson());
+
+      buttonPanel.add(schematicChooseButton);
+      buttonPanel.add(generateButton);
+
+      bottomPanel.add(buttonPanel, BorderLayout.EAST);
+
+      add(Box.createVerticalStrut(5));
+      add(new JSeparator());
+      add(Box.createVerticalStrut(10));
+
+      add(bottomPanel);
     }
-	
-	private void loadSchematic() {
-    	
-    	FileDialog schematicDialog = null;
-    	
-        schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
-        schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
-        schematicDialog.setVisible(true);
-        
-        String fileName = schematicDialog.getFile();
-        String dirName = schematicDialog.getDirectory();
-        if (fileName != null && dirName != null) {
-            schematicFile = new File(dirName, fileName);
-            try {
-				schematicViewer.loadSchematic(Schematic.load(schematicFile));
-				generateButton.setEnabled(true);
-			} catch (IOException e) {
-	            JOptionPane.showMessageDialog(
-	            		SwingUtilities.getWindowAncestor(this),
-	                    "Couldn't load the .schematic file.",
-	                    "Error",
-	                    JOptionPane.ERROR_MESSAGE
-	            );
-	            generateButton.setEnabled(false);
-	            
-			}
-        }
+  }
+
+  private void loadSchematic() {
+
+    FileDialog schematicDialog = null;
+
+    schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
+    schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
+    schematicDialog.setVisible(true);
+
+    String fileName = schematicDialog.getFile();
+    String dirName = schematicDialog.getDirectory();
+    if (fileName != null && dirName != null) {
+      schematicFile = new File(dirName, fileName);
+      try {
+        schematicViewer.loadSchematic(Schematic.load(schematicFile));
+        generateButton.setEnabled(true);
+      } catch (IOException e) {
+        JOptionPane.showMessageDialog(
+            SwingUtilities.getWindowAncestor(this),
+            "Couldn't load the .schematic file.",
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+        );
+        generateButton.setEnabled(false);
+
+      }
     }
-	
-	private void generateJson() {
-		
-		String name = nameField.getText();
-		
-		List<MinecraftVersion> compatibleVersions = new ArrayList<>();
-		
-		for (var versionCheckEntry : versionChecks.entrySet()) {
-			
-		    if (versionCheckEntry.getValue().isSelected()) compatibleVersions.add(versionCheckEntry.getKey());
-		}
-		
-		int defaultDelay = Integer.parseInt(defaultDelayField.getText()); 
-		int instantLineCalls = Integer.parseInt(instantLineField.getText()); 
-		
-		DesignEntry designEntry = new DesignEntry(name, compatibleVersions, defaultDelay, instantLineCalls);
-        
-    	DesignBuilder designBuilder = new DesignBuilder();
-    	try {
-			designBuilder.generateJson(schematicFile, designEntry);
-			mainWindow.updateDesigns();
-			mainWindow.setStatus("Generated " + name +".json file.");
-	        JOptionPane.showMessageDialog(
-	                this,
-	                "Design JSON generated successfully!",
-	                "Success",
-	                JOptionPane.INFORMATION_MESSAGE
-	            );
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-        
-	}
+  }
+
+  private void generateJson() {
+
+    String name = nameField.getText();
+
+    List<MinecraftVersion> compatibleVersions = new ArrayList<>();
+
+    for (var versionCheckEntry : versionChecks.entrySet()) {
+
+      if (versionCheckEntry.getValue().isSelected()) {
+        compatibleVersions.add(versionCheckEntry.getKey());
+      }
+    }
+
+    int defaultDelay = Integer.parseInt(defaultDelayField.getText());
+    int instantLineCalls = Integer.parseInt(instantLineField.getText());
+
+    DesignEntry designEntry = new DesignEntry(name, compatibleVersions, defaultDelay,
+        instantLineCalls);
+
+    DesignBuilder designBuilder = new DesignBuilder();
+    try {
+      designBuilder.generateJson(schematicFile, designEntry);
+      mainWindow.updateDesigns();
+      mainWindow.setStatus("Generated " + name + ".json file.");
+      JOptionPane.showMessageDialog(
+          this,
+          "Design JSON generated successfully!",
+          "Success",
+          JOptionPane.INFORMATION_MESSAGE
+      );
+    } catch (IOException e) {
+      // TODO Auto-generated catch block
+      e.printStackTrace();
+    }
+
+  }
 }
