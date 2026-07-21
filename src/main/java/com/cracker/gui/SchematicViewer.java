@@ -1,4 +1,4 @@
-package com.cracker.design;
+package com.cracker.gui;
 
 import java.awt.Color;
 import java.awt.Graphics;

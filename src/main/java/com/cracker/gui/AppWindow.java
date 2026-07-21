@@ -27,6 +27,8 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.UserSettings;
+import com.cracker.design.Design;
+import com.cracker.design.DesignStorage;
 import com.cracker.gui.SwingUtil.TexturedPanel;
 import com.cracker.gui.SwingUtil.TransparentPanel;
 
@@ -78,6 +80,10 @@ public class AppWindow {
     public boolean isDevMode() { return infoPanel.isDevMode(); }
     public void updateDesigns() { settingsPanel.updateDesigns(); }
     
+    private final DesignStorage designStorage;
+    
+    public DesignStorage getDesignStorage() { return designStorage; }
+    
     /*
      * Frame creation and initialization.
      * 
@@ -86,6 +92,16 @@ public class AppWindow {
      * At the bottom, the frame contains a label that will display information about the state and outputs of different processes in the program. It's blank on start.
      * Dark mode is enabled by default.
      */
+    
+    public AppWindow() {
+    	designStorage = new DesignStorage();
+        try {
+			designStorage.loadAll();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    }
 
     public void show() {
     	
@@ -99,7 +115,7 @@ public class AppWindow {
         tabs = new JTabbedPane();
         
         infoPanel = new InfoPanel(this);
-        settingsPanel = new SettingsPanel(this);
+        settingsPanel = new SettingsPanel(this, designStorage);
         reversalPanel = new ReversalPanel(this);
         
         infoPanel.addDevListener(e -> {
@@ -237,8 +253,10 @@ public class AppWindow {
 	        
 	        Reversal reversal = new Reversal(readings);
 	        reversal.reverseSeed();
+	        
+	        Design design = designStorage.findByName(settings.designName()).orElse(null);
             
-        	Simulation sim = new Simulation(settings, reversal);
+        	Simulation sim = new Simulation(settings, reversal.getReversedSeed(), design);
         	sim.simulate();
         	
         	statusLabel.setText("Target Seed: " + sim.getTargetSeed());

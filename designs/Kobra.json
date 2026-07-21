@@ -1,11 +1,11 @@
 {
-  "designEntry" : {
+  "metadata" : {
     "name" : "Kobra",
     "compatibleVersions" : [ "V1_7_ONE" ],
     "defaultDelay" : 1561,
     "instantLineCalls" : 22
   },
-  "chunksEntry" : [ {
+  "chunks" : [ {
     "pos" : [ -1, -1 ],
     "sectionTop" : 47,
     "heightmap" : [ ],

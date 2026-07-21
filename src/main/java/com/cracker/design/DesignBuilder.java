@@ -41,10 +41,18 @@ public final class DesignBuilder {
      * The chunksEntry, containing the relative to the player ChunkPos, the heightmap, the non-air blocks, the solid blocks and the sectionTop, calculated from the highest block in the chunk.
      */
 
-    public void generateJson(File schematicFile, DesignEntry designEntry) throws IOException {
+    public void generateJson(File schematicFile, String name, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls) throws IOException {
     	
     	ObjectNode root = MAPPER.createObjectNode();
+    	
     	ArrayNode chunksEntry = MAPPER.createArrayNode();
+    	
+        ObjectNode metadata = MAPPER.createObjectNode();
+
+        metadata.put("name", name);
+        metadata.set("compatibleVersions", MAPPER.valueToTree(compatibleVersions));
+        metadata.put("defaultDelay", defaultDelay);
+        metadata.put("instantLineCalls", instantLineCalls);
     	
         schematic = Schematic.load(schematicFile);
         
@@ -73,7 +81,7 @@ public final class DesignBuilder {
         		        	
         		        	if (id == 0) continue;
         		        	
-        		        	if (!designEntry.compatibleVersions().contains(MinecraftVersion.V1_8)) {
+        		        	if (compatibleVersions.contains(MinecraftVersion.V1_8)) {
 
         		        		y = dy;
         		        		break;
@@ -92,7 +100,7 @@ public final class DesignBuilder {
         				
         				for (int dy = 0; dy <= y; dy++) {
         					
-        		        	if (designEntry.compatibleVersions().contains(MinecraftVersion.V1_8)) {
+        		        	if (compatibleVersions.contains(MinecraftVersion.V1_8)) {
         		        		
         		        		if (SOLID_BLOCKS.contains(schematic.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
         		        		
@@ -136,11 +144,11 @@ public final class DesignBuilder {
                 chunksEntry.add(chunkObj);
         	}
         }
-        
-        root.set("designEntry", MAPPER.valueToTree(designEntry));
-        root.set("chunksEntry", chunksEntry);
 
-        File outputFile = AppFiles.getDesignFile(designEntry.name());
+        root.set("metadata", metadata);
+        root.set("chunks", chunksEntry);
+
+        File outputFile = AppFiles.getDesignFile(name);
         
 		outputFile.getParentFile().mkdirs();
 		

@@ -25,11 +25,9 @@ import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-import com.cracker.design.Design;
-import com.cracker.design.DesignEntry;
 import com.cracker.design.DesignBuilder;
 import com.cracker.design.Schematic;
-import com.cracker.design.SchematicViewer;
+import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 
 @SuppressWarnings("serial")
@@ -46,6 +44,8 @@ public class DesignPanel extends JPanel {
 	
 	private final SchematicViewer schematicViewer = new SchematicViewer();
 	private File schematicFile;
+	
+	private final DesignBuilder designBuilder = new DesignBuilder();
 	
 	public DesignPanel(AppWindow mw) {
 		
@@ -137,7 +137,7 @@ public class DesignPanel extends JPanel {
         
         versionChecks = new EnumMap<>(MinecraftVersion.class);
         
-		for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
+		for (MinecraftVersion version : Minecraft.AVAILABLE_VERSION_LIST) {
 			
 			JCheckBox versionCheck = new JCheckBox(version.toString());
 			versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
@@ -255,13 +255,10 @@ public class DesignPanel extends JPanel {
 		}
 		
 		int defaultDelay = Integer.parseInt(defaultDelayField.getText()); 
-		int instantLineCalls = Integer.parseInt(instantLineField.getText()); 
-		
-		DesignEntry designEntry = new DesignEntry(name, compatibleVersions, defaultDelay, instantLineCalls);
+		int instantLineCalls = Integer.parseInt(instantLineField.getText());
         
-    	DesignBuilder designBuilder = new DesignBuilder();
     	try {
-			designBuilder.generateJson(schematicFile, designEntry);
+			designBuilder.generateJson(schematicFile, name, compatibleVersions, defaultDelay, instantLineCalls);
 			mainWindow.updateDesigns();
 			mainWindow.setStatus("Generated " + name +".json file.");
 	        JOptionPane.showMessageDialog(

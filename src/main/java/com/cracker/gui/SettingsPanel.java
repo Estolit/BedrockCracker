@@ -6,6 +6,7 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
@@ -24,21 +25,21 @@ import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-import com.cracker.AppFiles;
 import com.cracker.design.Design;
 import com.cracker.gui.SwingUtil.IconTitledBorder;
-import com.cracker.design.DesignEntry;
+import com.cracker.design.DesignStorage;
 import com.cracker.settings.Settings;
 import com.cracker.settings.UserSettings;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.ChunkPos;
+import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.minecraft.MobType;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
 	
-	private AppWindow mainWindow;
+	private AppWindow appWindow;
 
 	private JComboBox<MinecraftVersion> versionBox;
 	private JComboBox<String> designBox;
@@ -74,6 +75,7 @@ public class SettingsPanel extends JPanel {
 	
 	private ActionListener profileSelection = e -> profileSelected();
 	private final Settings settings = new Settings();
+	private final DesignStorage designStorage;
 
 	
     /*
@@ -88,9 +90,10 @@ public class SettingsPanel extends JPanel {
      * A file selection for the schematic of the setup will also appear below the design selection.
      */
 
-    public SettingsPanel(AppWindow mw) {
+    public SettingsPanel(AppWindow appWindow, DesignStorage designStorage) {
     	
-    	mainWindow = mw;
+    	this.appWindow = appWindow;
+    	this.designStorage = designStorage;
     	
     	final int GRID_ROWS = 2;
     	final int GRID_COLUMNS = 2;
@@ -158,7 +161,7 @@ public class SettingsPanel extends JPanel {
         versionPanel.add(Box.createVerticalStrut(5));
         
         versionBox = new JComboBox<>();
-        for (MinecraftVersion version : Design.AVAILABLE_VERSION_LIST) {
+        for (MinecraftVersion version : Minecraft.AVAILABLE_VERSION_LIST) {
             versionBox.addItem(version);
         }
         versionBox.setSelectedIndex(0);
@@ -568,23 +571,17 @@ public class SettingsPanel extends JPanel {
                 mobSwitches[3].isSelected());
 
         String designName = (String) designBox.getSelectedItem();
-        Design design;
-        if (designName != null) {
-        	
-            try {
-    			design = new Design(designName);
-    		} catch (IOException e) {
-    			// TODO Auto-generated catch block
-    			e.printStackTrace();
-    			return;
-    		}
+        
+        if (designName == null) return;
+        
+    	Design design = designStorage.findByName(designName).orElse(null);
+        
+        if (design != null) {
             
-            DesignEntry designEntry = design.getDesignEntry();
-            
-            String instantLinePH = String.valueOf(designEntry.instantLineCalls());
+            String instantLinePH = String.valueOf(design.instantLineCalls());
             instantLineField.putClientProperty("JTextField.placeholderText", instantLinePH);
             
-            String defaultDelayPH = String.valueOf(designEntry.defaultDelay());
+            String defaultDelayPH = String.valueOf(design.defaultDelay());
             gameticksField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
             
         } else {
@@ -605,18 +602,13 @@ public class SettingsPanel extends JPanel {
     	
         designBox.removeAllItems();
         
-        for (String design : AppFiles.getDesignNames()) {
+        MinecraftVersion version = (MinecraftVersion) versionBox.getSelectedItem();
+        
+        List<Design> compatibleDesigns = designStorage.getCompatible(version);
+        
+        for (Design design : compatibleDesigns) {
         	
-        	Design designData;
-			try {
-				designData = new Design(design);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				return;
-			}
-        	
-        	if (designData.getDesignEntry().compatibleVersions().contains(versionBox.getSelectedItem())) designBox.addItem(design);
+        	designBox.addItem(design.name());
         }
         
         if (designBox.getItemCount() > 0) {
@@ -639,7 +631,7 @@ public class SettingsPanel extends JPanel {
     public UserSettings generateSettings() throws IOException {
     			
 		MinecraftVersion version = (MinecraftVersion) versionBox.getSelectedItem();
-		String design = designBox.getSelectedItem().toString();
+		String designName = designBox.getSelectedItem().toString();
         
 		boolean forceWidth = widthEnabledCheck.isSelected();
 		boolean mobSpawning = !(
@@ -675,7 +667,7 @@ public class SettingsPanel extends JPanel {
     	
     	return new UserSettings(
     			version,
-    			design,
+    			designName,
     			forceWidth,
     			mobSpawning,
     			switches,
@@ -734,7 +726,7 @@ public class SettingsPanel extends JPanel {
             bottomPanel.add(profilePanel, BorderLayout.WEST);
             
             clearButton.addActionListener(e -> clearClicked());
-            runButton.addActionListener(e -> mainWindow.runClicked());
+            runButton.addActionListener(e -> appWindow.runClicked());
             
             add(Box.createVerticalStrut(5));
             add(new JSeparator());
@@ -773,7 +765,7 @@ public class SettingsPanel extends JPanel {
 		bedrockYField.setText(String.valueOf(settingsData.bedrockPos().y()));
 		bedrockZField.setText(String.valueOf(settingsData.bedrockPos().z()));
 		
-		designBox.setSelectedItem(settingsData.design());
+		designBox.setSelectedItem(settingsData.designName());
 		instantLineField.setText(String.valueOf(settingsData.instantLineCalls()));
 		
 		mobSwitches[0].setSelected(settingsData.switches().get(MobType.HOSTILE));
@@ -796,15 +788,15 @@ public class SettingsPanel extends JPanel {
         frame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        frame.add(new DesignPanel(mainWindow));
+        frame.add(new DesignPanel(appWindow));
 
         frame.setVisible(true);
     }
     
     private void deleteDesignClicked() {
     	
-    	String designName = (String) designBox.getSelectedItem();
-    	
+        String designName = (String) designBox.getSelectedItem();
+        
         if (designName == null) return;
 
         int response = JOptionPane.showConfirmDialog(
@@ -814,25 +806,13 @@ public class SettingsPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION
         );
 
-        if (response != JOptionPane.YES_OPTION) return;
+        if (response != JOptionPane.YES_OPTION) return; 
+        
+    	Design design = designStorage.findByName(designName).orElse(null);
     	
-        for (String designFile : AppFiles.getDesignNames()) {
-        	
-        	Design designData;
-			try {
-				designData = new Design(designFile);
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-				return;
-			}
-        	
-        	if (designData.getDesignEntry().name().equals(designName)) {
-        		
-        		AppFiles.getDesignFile(designFile).delete();
-        		updateDesigns();
-        	}
-        }
+    	design.file().delete();
+    	
+    	updateDesigns();
     }
 	
 	private void saveProfileClicked() {
@@ -933,6 +913,6 @@ public class SettingsPanel extends JPanel {
         profileBox.setSelectedIndex(-1);
         profileBox.addActionListener(profileSelection);
         
-        mainWindow.setStatus("Cleared");
+        appWindow.setStatus("Cleared");
     }
 }

@@ -1,7 +1,7 @@
 {
   "MobSpawningTesting" : {
     "version" : "V1_7_ONE",
-    "design" : "Kobra",
+    "designName" : "Kobra",
     "forceWidth" : false,
     "mobSpawning" : true,
     "switches" : {
@@ -28,7 +28,7 @@
   },
   "KobraTesting" : {
     "version" : "V1_7_ONE",
-    "design" : "Kobra",
+    "designName" : "Kobra",
     "forceWidth" : false,
     "mobSpawning" : false,
     "switches" : {

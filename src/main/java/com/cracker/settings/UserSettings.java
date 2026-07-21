@@ -10,7 +10,7 @@ import com.cracker.util.Vec3i;
 public record UserSettings(
 		
 	    MinecraftVersion version,
-	    String design,
+	    String designName,
 	    
 	    boolean forceWidth,
 	    boolean mobSpawning,

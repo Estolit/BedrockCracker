@@ -1,8 +1,8 @@
 package com.cracker.manipulation;
 
-import com.cracker.design.Design;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.ChunkData;
+import com.cracker.design.Design;
 import com.cracker.settings.UserSettings;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
@@ -34,7 +34,6 @@ public class Simulation {
     private HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
 
     private final MinecraftVersion version;
-    private final String design;
     private final boolean forceWidth;
     private final boolean mobSpawning;
     private final Map<MobType,Boolean> switches;
@@ -51,7 +50,7 @@ public class Simulation {
     
     private final PopulationGoal goal;
     
-    private final Design designData;
+    private final Design design;
     
     /*
      * Settings initialization.
@@ -60,10 +59,9 @@ public class Simulation {
      * Those are the settings previously generated from the user interface.
      */
 
-    public Simulation(UserSettings settings, Reversal reversal) throws IOException {
+    public Simulation(UserSettings settings, Long reversedSeed, Design design) throws IOException {
         
         this.version = settings.version();
-        this.design = settings.design();
         this.forceWidth = settings.forceWidth();
         this.mobSpawning = settings.mobSpawning();
         this.switches = settings.switches();
@@ -75,12 +73,8 @@ public class Simulation {
         this.defaultGameticks = settings.defaultGameticks();
         this.endstoneHeight = settings.endstoneHeight();
         this.pillarWidth = settings.pillarWidth();
-        
-        this.reversedSeed = reversal.getReversedSeed();
-        
-        this.designData = mobSpawning ? new Design(design) : null;
-        this.designData.loadChunks();
-        
+        this.reversedSeed = reversedSeed;
+        this.design = design;
         this.goal = obtainPopulationGoal();
     }
     
@@ -275,7 +269,7 @@ public class Simulation {
                 int dx = chunkPos.getX() - controlChunk.getX();
                 int dz = chunkPos.getZ() - controlChunk.getZ();
                 
-                ChunkData chunkData = designData.getChunkMap().get(new ChunkPos(dx, dz));
+                ChunkData chunkData = design.chunkMap().get(new ChunkPos(dx, dz));
 
                 if (chunkData == null) {
                 	
