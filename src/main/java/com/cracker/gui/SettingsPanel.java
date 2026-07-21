@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.List;
@@ -681,60 +682,68 @@ public class SettingsPanel extends JPanel {
     			pillarWidth);
     }
     
-	private class ButtonPanel extends JPanel {
-    	
-    	private ButtonPanel() {
+    private class ButtonPanel extends JPanel {
 
-    		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        	
-            JPanel bottomPanel = new JPanel(new BorderLayout());
-            
-            JPanel buttonPanel = new JPanel();
-            	
-        	runButton = new JButton("Run");
-            clearButton = new JButton("Clear");
-            
-            runButton.setIcon(new ImageIcon(getClass().getResource("/images/run_icon.png")));
-            clearButton.setIcon(new ImageIcon(getClass().getResource("/images/barrier_icon.png")));
-            
-            buttonPanel.add(runButton);
-            buttonPanel.add(clearButton);
-            
-            JPanel profilePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            
-            profileBox = new JComboBox<>();
-            profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
-            
-            for (String profile : settings.getProfiles().keySet()) {
-            	profileBox.addItem(profile);
-            }
-            
-            profileBox.setSelectedIndex(-1);
-            
-            JButton saveButton = new JButton("+");
-            JButton deleteButton = new JButton("-");
-            
-            profileBox.addActionListener(profileSelection);
-            saveButton.addActionListener(e -> saveProfileClicked());
-            deleteButton.addActionListener(e -> deleteProfileClicked());
-            
-            profilePanel.add(profileBox);
-            profilePanel.add(saveButton);
-            profilePanel.add(deleteButton);
-            
-            bottomPanel.add(buttonPanel, BorderLayout.EAST);
-            bottomPanel.add(profilePanel, BorderLayout.WEST);
-            
-            clearButton.addActionListener(e -> clearClicked());
-            runButton.addActionListener(e -> appWindow.runClicked());
-            
-            add(Box.createVerticalStrut(5));
-            add(new JSeparator());
-            add(Box.createVerticalStrut(10));
-            
-            add(bottomPanel);
-    	}
-    }
+        private ButtonPanel() {
+
+          setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+          JPanel bottomPanel = new JPanel(new BorderLayout());
+
+          JPanel buttonPanel = new JPanel();
+
+          runButton = new JButton("Run");
+          clearButton = new JButton("Clear");
+
+          runButton.setIcon(new ImageIcon(
+              new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage()
+                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+          runButton.setPressedIcon(new ImageIcon(
+              new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage()
+                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+          clearButton.setIcon(new ImageIcon(
+              new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
+                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+
+          buttonPanel.add(runButton);
+          buttonPanel.add(clearButton);
+
+          JPanel profilePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+          profileBox = new JComboBox<>();
+          profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
+
+          for (String profile : settings.getProfiles().keySet()) {
+            profileBox.addItem(profile);
+          }
+
+          profileBox.setSelectedIndex(-1);
+
+          JButton saveButton = new JButton("+");
+          JButton deleteButton = new JButton("-");
+
+          profileBox.addActionListener(profileSelection);
+          saveButton.addActionListener(e -> saveProfileClicked());
+          deleteButton.addActionListener(e -> deleteProfileClicked());
+
+          profilePanel.add(profileBox);
+          profilePanel.add(saveButton);
+          profilePanel.add(deleteButton);
+
+          bottomPanel.add(buttonPanel, BorderLayout.EAST);
+          bottomPanel.add(profilePanel, BorderLayout.WEST);
+
+          clearButton.addActionListener(e -> clearClicked());
+          runButton.addActionListener(e -> appWindow.runClicked());
+
+          add(Box.createVerticalStrut(5));
+          add(new JSeparator());
+          add(Box.createVerticalStrut(10));
+
+          add(bottomPanel);
+        }
+      }
 	
 	private void profileSelected() {
 		
@@ -876,43 +885,57 @@ public class SettingsPanel extends JPanel {
         profileBox.addActionListener(profileSelection);
 	}
     
-    private void clearClicked() {
-        
-        int response = JOptionPane.showConfirmDialog(
-        	SwingUtilities.getWindowAncestor(this),
-            "Are you sure you want to clear all fields in this tab?",
-            "Confirm Clear",
-            JOptionPane.YES_NO_OPTION
-        );
-        if (response != JOptionPane.YES_OPTION) {
-            return;
-        }
-        
-        multiplayerCheck.setSelected(false);
-        playerNumberField.setText("");
-        renderDistanceSlider.setValue(renderDistanceSlider.getMaximum());
+	  private void clearClicked() {
+		    clearButton.setIcon(new ImageIcon(
+		        new ImageIcon(getClass().getResource("/images/tnt.gif")).getImage()
+		            .getScaledInstance(22, 24, Image.SCALE_DEFAULT)));
+		    int response = JOptionPane.showConfirmDialog(
+		        SwingUtilities.getWindowAncestor(this),
+		        "Are you sure you want to clear all fields in this tab?",
+		        "Confirm Clear",
+		        JOptionPane.YES_NO_OPTION
+		    );
 
-        gameticksField.setText("");
-        endstoneField.setText("");
-        width.setSelectedIndex(-1);
-        bedrockXField.setText("");
-        bedrockYField.setText("");
-        bedrockZField.setText("");
-        
-        instantLineField.setText("");
-        
-        mobSwitches[0].setSelected(true);
-        mobSwitches[1].setSelected(true);
-        mobSwitches[2].setSelected(true);
-        mobSwitches[3].setSelected(true);
-        
-        controlChunkXField.setText("");
-        controlChunkZField.setText("");
-        
-    	profileBox.removeActionListener(profileSelection);
-        profileBox.setSelectedIndex(-1);
-        profileBox.addActionListener(profileSelection);
-        
-        appWindow.setStatus("Cleared");
-    }
-}
+		    if (response != JOptionPane.YES_OPTION) {
+		      clearButton.setIcon(new ImageIcon(
+		          new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
+		              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+		      return;
+		    }
+		    clearButton.setIcon(new ImageIcon(
+		        new ImageIcon(getClass().getResource("/images/explosion.gif")).getImage()
+		            .getScaledInstance(24, 24, Image.SCALE_DEFAULT)));
+
+		    multiplayerCheck.setSelected(false);
+		    playerNumberField.setText("");
+		    renderDistanceSlider.setValue(renderDistanceSlider.getMaximum());
+
+		    gameticksField.setText("");
+		    endstoneField.setText("");
+		    width.setSelectedIndex(-1);
+		    bedrockXField.setText("");
+		    bedrockYField.setText("");
+		    bedrockZField.setText("");
+
+		    instantLineField.setText("");
+
+		    mobSwitches[0].setSelected(true);
+		    mobSwitches[1].setSelected(true);
+		    mobSwitches[2].setSelected(true);
+		    mobSwitches[3].setSelected(true);
+
+		    controlChunkXField.setText("");
+		    controlChunkZField.setText("");
+
+		    profileBox.removeActionListener(profileSelection);
+		    profileBox.setSelectedIndex(-1);
+		    profileBox.addActionListener(profileSelection);
+
+		    appWindow.setStatus("Cleared");
+
+		// Create a one-shot timer that waits 1300ms (1.3s) before setting the icon
+		    new javax.swing.Timer(1300, e -> clearButton.setIcon(new ImageIcon(
+		        new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
+		            .getScaledInstance(24, 24, Image.SCALE_SMOOTH)))).start();
+		  }
+		}
