@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.Image;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.util.List;
@@ -25,6 +24,7 @@ import javax.swing.JSeparator;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 import com.cracker.design.Design;
 import com.cracker.gui.SwingUtil.IconTitledBorder;
@@ -39,6 +39,12 @@ import com.cracker.minecraft.MobType;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
+	
+	private static final ImageIcon TNT_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.png"));
+	private static final ImageIcon TNT_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.gif"));
+	private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/explosion.gif"));
+	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
+	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
 	
 	private AppWindow appWindow;
 
@@ -75,6 +81,8 @@ public class SettingsPanel extends JPanel {
 	private JButton clearButton;
 	
 	private ActionListener profileSelection = e -> profileSelected();
+	private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
+	
 	private final Settings settings = new Settings();
 	private final DesignStorage designStorage;
 
@@ -95,6 +103,7 @@ public class SettingsPanel extends JPanel {
     	
     	this.appWindow = appWindow;
     	this.designStorage = designStorage;
+    	this.clearAnimationTimer.setRepeats(false);
     	
     	final int GRID_ROWS = 2;
     	final int GRID_COLUMNS = 2;
@@ -695,16 +704,10 @@ public class SettingsPanel extends JPanel {
           runButton = new JButton("Run");
           clearButton = new JButton("Clear");
 
-          runButton.setIcon(new ImageIcon(
-              new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage()
-                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
-          runButton.setPressedIcon(new ImageIcon(
-              new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage()
-                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+          runButton.setIcon(LEVER_OFF_ICON);
+          runButton.setPressedIcon(LEVER_ON_ICON);
 
-          clearButton.setIcon(new ImageIcon(
-              new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-                  .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+          clearButton.setIcon(TNT_ICON);
 
           buttonPanel.add(runButton);
           buttonPanel.add(clearButton);
@@ -886,9 +889,11 @@ public class SettingsPanel extends JPanel {
 	}
     
 	  private void clearClicked() {
-		    clearButton.setIcon(new ImageIcon(
-		        new ImageIcon(getClass().getResource("/images/tnt.gif")).getImage()
-		            .getScaledInstance(22, 24, Image.SCALE_DEFAULT)));
+		  
+		    clearAnimationTimer.stop();
+		  
+		    clearButton.setIcon(TNT_ANIMATION);
+		    
 		    int response = JOptionPane.showConfirmDialog(
 		        SwingUtilities.getWindowAncestor(this),
 		        "Are you sure you want to clear all fields in this tab?",
@@ -897,14 +902,10 @@ public class SettingsPanel extends JPanel {
 		    );
 
 		    if (response != JOptionPane.YES_OPTION) {
-		      clearButton.setIcon(new ImageIcon(
-		          new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-		              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+		      clearButton.setIcon(TNT_ICON);
 		      return;
 		    }
-		    clearButton.setIcon(new ImageIcon(
-		        new ImageIcon(getClass().getResource("/images/explosion.gif")).getImage()
-		            .getScaledInstance(24, 24, Image.SCALE_DEFAULT)));
+		    clearButton.setIcon(EXPLOSION_ANIMATION);
 
 		    multiplayerCheck.setSelected(false);
 		    playerNumberField.setText("");
@@ -932,10 +933,8 @@ public class SettingsPanel extends JPanel {
 		    profileBox.addActionListener(profileSelection);
 
 		    appWindow.setStatus("Cleared");
-
-		// Create a one-shot timer that waits 1300ms (1.3s) before setting the icon
-		    new javax.swing.Timer(1300, e -> clearButton.setIcon(new ImageIcon(
-		        new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-		            .getScaledInstance(24, 24, Image.SCALE_SMOOTH)))).start();
+		    
+		    clearButton.setIcon(EXPLOSION_ANIMATION);
+		    clearAnimationTimer.restart();
 		  }
 		}

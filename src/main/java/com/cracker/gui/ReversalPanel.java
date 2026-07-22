@@ -18,17 +18,26 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 
 @SuppressWarnings("serial")
 public class ReversalPanel extends JPanel {
+	
+  private static final ImageIcon TNT_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.png"));
+  private static final ImageIcon TNT_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.gif"));
+  private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/explosion.gif"));
+  private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
+  private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
 
-  private AppWindow mainWindow;
+  private AppWindow appWindow;
 
   private final List<JTextField> hopperFields = new ArrayList<>();
 
   public JButton runButton;
   private JButton clearButton;
   private JButton testButton;
+  
+  private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
 
   public void setDevMode(boolean enabled) {
     testButton.setVisible(enabled);
@@ -40,9 +49,9 @@ public class ReversalPanel extends JPanel {
    * bla bla bla
    */
 
-  public ReversalPanel(AppWindow mw) {
+  public ReversalPanel(AppWindow appWindow) {
 
-    mainWindow = mw;
+    this.appWindow = appWindow;
 
     final int PADDING = 10;
 
@@ -152,17 +161,10 @@ public class ReversalPanel extends JPanel {
       clearButton = new JButton("Clear");
       testButton = new JButton("?");
 
-      runButton.setIcon(new ImageIcon(
-          new ImageIcon(getClass().getResource("/images/lever_off.png")).getImage()
-              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+      runButton.setIcon(LEVER_OFF_ICON);
+      runButton.setPressedIcon(LEVER_ON_ICON);
 
-      runButton.setPressedIcon(new ImageIcon(
-          new ImageIcon(getClass().getResource("/images/lever_on.png")).getImage()
-              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
-
-      clearButton.setIcon(new ImageIcon(
-          new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
+      clearButton.setIcon(TNT_ICON);
 
       testButton.setVisible(false);
 
@@ -177,7 +179,7 @@ public class ReversalPanel extends JPanel {
 
       clearButton.addActionListener(e -> clearClicked());
       testButton.addActionListener(e -> testClicked());
-      runButton.addActionListener(e -> mainWindow.runClicked());
+      runButton.addActionListener(e -> appWindow.runClicked());
 
       add(Box.createVerticalStrut(5));
       add(new JSeparator());
@@ -187,35 +189,32 @@ public class ReversalPanel extends JPanel {
   }
 
   private void clearClicked() {
-    clearButton.setIcon(new ImageIcon(
-        new ImageIcon(getClass().getResource("/images/tnt.gif")).getImage()
-            .getScaledInstance(22, 24, Image.SCALE_DEFAULT)));
-
+	  
+    clearAnimationTimer.stop();
+	  
+    clearButton.setIcon(TNT_ANIMATION);
+    
     int response = JOptionPane.showConfirmDialog(
         SwingUtilities.getWindowAncestor(this),
         "Are you sure you want to clear all fields in this tab?",
         "Confirm Clear",
         JOptionPane.YES_NO_OPTION
     );
-    if (response != JOptionPane.YES_OPTION) {
-      clearButton.setIcon(new ImageIcon(
-          new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-              .getScaledInstance(24, 24, Image.SCALE_SMOOTH)));
 
+    if (response != JOptionPane.YES_OPTION) {
+      clearButton.setIcon(TNT_ICON);
       return;
     }
-    clearButton.setIcon(new ImageIcon(
-        new ImageIcon(getClass().getResource("/images/explosion.gif")).getImage()
-            .getScaledInstance(24, 24, Image.SCALE_DEFAULT)));
+    clearButton.setIcon(EXPLOSION_ANIMATION);
 
     for (JTextField field : hopperFields) {
       field.setText("");
     }
 
-    mainWindow.setStatus("Cleared");
-    new javax.swing.Timer(1300, e -> clearButton.setIcon(new ImageIcon(
-        new ImageIcon(getClass().getResource("/images/tnt.png")).getImage()
-            .getScaledInstance(24, 24, Image.SCALE_SMOOTH)))).start();
+    appWindow.setStatus("Cleared");
+    
+    clearButton.setIcon(EXPLOSION_ANIMATION);
+    clearAnimationTimer.restart();
 
   }
 
