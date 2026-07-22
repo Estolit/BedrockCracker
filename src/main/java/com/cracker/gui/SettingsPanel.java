@@ -579,6 +579,12 @@ public class SettingsPanel extends JPanel {
                 mobSwitches[1].isSelected() &&
                 mobSwitches[2].isSelected() &&
                 mobSwitches[3].isSelected());
+        
+        controlChunkXField.setEnabled(mobSpawning);
+        controlChunkZField.setEnabled(mobSpawning);
+        
+        controlChunkXField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "X");
+        controlChunkZField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "Z");
 
         String designName = (String) designBox.getSelectedItem();
         
@@ -599,16 +605,17 @@ public class SettingsPanel extends JPanel {
             instantLineField.putClientProperty("JTextField.placeholderText", null);
             gameticksField.putClientProperty("JTextField.placeholderText", null);
         	
-        }
-        
-        controlChunkXField.setEnabled(mobSpawning);
-        controlChunkZField.setEnabled(mobSpawning);
-        
-        controlChunkXField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "X");
-        controlChunkZField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "Z");       
+        }  
     }
     
     public void updateDesigns() {
+    	
+    	try {
+			designStorage.loadAll();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
     	
         designBox.removeAllItems();
         

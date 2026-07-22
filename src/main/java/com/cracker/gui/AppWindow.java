@@ -82,8 +82,6 @@ public class AppWindow {
     
     private final DesignStorage designStorage;
     
-    public DesignStorage getDesignStorage() { return designStorage; }
-    
     /*
      * Frame creation and initialization.
      * 

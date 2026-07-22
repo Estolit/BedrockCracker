@@ -12,6 +12,8 @@ public class DesignStorage {
     private final List<Design> designs = new ArrayList<>();
     
     public void loadAll() throws IOException {
+    	
+    	designs.clear();
 
         File[] files = AppFiles.getDesignsDirectory().listFiles((dir, name) -> name.endsWith(".json"));
 
@@ -23,11 +25,6 @@ public class DesignStorage {
         	
             designs.add(loader.load(file));
         }
-    }
-    
-    public List<Design> getAll() {
-    	
-        return designs;
     }
     
     public List<Design> getCompatible(MinecraftVersion version) {
