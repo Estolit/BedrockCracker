@@ -81,7 +81,7 @@ public final class DesignBuilder {
         		        	
         		        	if (id == 0) continue;
         		        	
-        		        	if (compatibleVersions.contains(MinecraftVersion.V1_8)) {
+        		        	if (!compatibleVersions.contains(MinecraftVersion.V1_8)) {
 
         		        		y = dy;
         		        		break;
