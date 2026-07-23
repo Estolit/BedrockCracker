@@ -1,4 +1,4 @@
-package com.cracker.gui;
+package com.cracker.gui.settings;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -27,7 +27,12 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import com.cracker.design.Design;
-import com.cracker.gui.SwingUtil.IconTitledBorder;
+import com.cracker.gui.AppWindow;
+import com.cracker.gui.components.CenteredLabel;
+import com.cracker.gui.components.ConstrainedPanel;
+import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.NumberField;
+import com.cracker.gui.components.ScrollPane;
 import com.cracker.design.DesignStorage;
 import com.cracker.settings.Settings;
 import com.cracker.settings.UserSettings;
@@ -123,12 +128,12 @@ public class SettingsPanel extends JPanel {
     	
     	settingsGrid.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
     	
-    	settingsGrid.add(SwingUtil.wrapPanel(minecraftSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(SwingUtil.wrapPanel(pillarSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(SwingUtil.wrapPanel(designSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(SwingUtil.wrapPanel(mobSpawningSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(new ConstrainedPanel(minecraftSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(new ConstrainedPanel(pillarSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(new ConstrainedPanel(designSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
+    	settingsGrid.add(new ConstrainedPanel(mobSpawningSettings(), MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
     	
-        add(SwingUtil.getScrollPane(SwingUtil.wrapPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
+        add(new ScrollPane(new ConstrainedPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
         add(new ButtonPanel(), BorderLayout.SOUTH);
         
         updatePosFields();
@@ -216,7 +221,7 @@ public class SettingsPanel extends JPanel {
     	
     	multiplayerPanel.add(Box.createVerticalStrut(10));
     	
-    	JLabel multiplayerLabel = SwingUtil.centeredLabel("Multiplayer");
+    	JLabel multiplayerLabel = new CenteredLabel("Multiplayer");
     	multiplayerPanel.add(multiplayerLabel);
     	
     	multiplayerPanel.add(Box.createVerticalStrut(5));
@@ -227,7 +232,7 @@ public class SettingsPanel extends JPanel {
         multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
         multiplayerRow.add(multiplayerCheck);
         
-        playerNumberField = SwingUtil.createNumberField(5);
+        playerNumberField = new NumberField(5);
         playerNumberField.putClientProperty("JTextField.placeholderText", "Players");
         multiplayerRow.add(playerNumberField);
         playerNumberField.setEnabled(false);
@@ -350,12 +355,12 @@ public class SettingsPanel extends JPanel {
     	JPanel controlChunkPanel = new JPanel();
     	controlChunkPanel.setLayout(new BoxLayout(controlChunkPanel, BoxLayout.Y_AXIS));
     	
-        JLabel controlChunkLabel = SwingUtil.centeredLabel("Control chunk"); // TODO
+        JLabel controlChunkLabel = new CenteredLabel("Control chunk"); // TODO
         controlChunkPanel.add(controlChunkLabel);
     	
         JPanel controlChunkRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-        controlChunkXField = SwingUtil.createNumberField(4);
-        controlChunkZField = SwingUtil.createNumberField(4);
+        controlChunkXField = new NumberField(4);
+        controlChunkZField = new NumberField(4);
         controlChunkRow.add(controlChunkXField);
         controlChunkRow.add(controlChunkZField);
 
@@ -447,9 +452,9 @@ public class SettingsPanel extends JPanel {
     	JPanel instantLinePanel = new JPanel();
     	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
     	
-    	instantLinePanel.add(SwingUtil.centeredLabel("Instant line calls"));
+    	instantLinePanel.add(new CenteredLabel("Instant line calls"));
     	instantLinePanel.add(Box.createVerticalStrut(3));
-        instantLineField = SwingUtil.createNumberField(5);
+        instantLineField = new NumberField(5);
         instantLineField.setMaximumSize(new Dimension(120, 45));
         instantLinePanel.add(instantLineField);
         
@@ -495,9 +500,9 @@ public class SettingsPanel extends JPanel {
     	JPanel defaultDelayPanel = new JPanel();
     	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
     	
-    	defaultDelayPanel.add(SwingUtil.centeredLabel("Default delay"));
+    	defaultDelayPanel.add(new CenteredLabel("Default delay"));
     	defaultDelayPanel.add(Box.createVerticalStrut(3));
-        gameticksField = SwingUtil.createNumberField(5);
+        gameticksField = new NumberField(5);
         gameticksField.setMaximumSize(new Dimension(120, 45));
         defaultDelayPanel.add(gameticksField);
         defaultDelayPanel.add(Box.createVerticalStrut(3));
@@ -510,10 +515,10 @@ public class SettingsPanel extends JPanel {
     	JPanel endstonePanel = new JPanel();
     	endstonePanel.setLayout(new BoxLayout(endstonePanel, BoxLayout.Y_AXIS));
     	
-        JLabel endstoneLabel = SwingUtil.centeredLabel("Endstone height");
+        JLabel endstoneLabel = new CenteredLabel("Endstone height");
         endstonePanel.add(endstoneLabel);
         endstonePanel.add(Box.createVerticalStrut(3));
-        endstoneField = SwingUtil.createNumberField(5);
+        endstoneField = new NumberField(5);
         endstoneField.setMaximumSize(new Dimension(120, 45));
         endstonePanel.add(endstoneField);
         endstonePanel.add(Box.createVerticalStrut(5));
@@ -526,7 +531,7 @@ public class SettingsPanel extends JPanel {
     	JPanel widthPanel = new JPanel();
     	widthPanel.setLayout(new BoxLayout(widthPanel, BoxLayout.Y_AXIS));
     	
-        JLabel widthLabel = SwingUtil.centeredLabel("Pillar width");
+        JLabel widthLabel = new CenteredLabel("Pillar width");
         widthPanel.add(widthLabel);
         widthPanel.add(Box.createVerticalStrut(5));
         JPanel widthRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
@@ -553,12 +558,12 @@ public class SettingsPanel extends JPanel {
     	JPanel bedrockPanel = new JPanel();
     	bedrockPanel.setLayout(new BoxLayout(bedrockPanel, BoxLayout.Y_AXIS));
     	
-    	bedrockPanel.add(SwingUtil.centeredLabel("Bedrock position"));
+    	bedrockPanel.add(new CenteredLabel("Bedrock position"));
     	bedrockPanel.add(Box.createVerticalStrut(5));
         JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-        bedrockXField = SwingUtil.createNumberField(4);
-        bedrockYField = SwingUtil.createNumberField(4);
-        bedrockZField = SwingUtil.createNumberField(4);
+        bedrockXField = new NumberField(4);
+        bedrockYField = new NumberField(4);
+        bedrockZField = new NumberField(4);
         bedrockXField.putClientProperty("JTextField.placeholderText", "X");
         bedrockYField.putClientProperty("JTextField.placeholderText", "Y");
         bedrockZField.putClientProperty("JTextField.placeholderText", "Z");

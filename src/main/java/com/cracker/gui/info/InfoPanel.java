@@ -1,4 +1,4 @@
-package com.cracker.gui;
+package com.cracker.gui.info;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -23,7 +23,8 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
 
-import com.cracker.gui.SwingUtil.LeverCheckBox;
+import com.cracker.gui.AppWindow;
+import com.cracker.gui.components.LeverCheckBox;
 
 @SuppressWarnings("serial")
 public class InfoPanel extends JPanel {

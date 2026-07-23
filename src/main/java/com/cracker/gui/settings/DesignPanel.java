@@ -1,4 +1,4 @@
-package com.cracker.gui;
+package com.cracker.gui.settings;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -27,8 +27,14 @@ import javax.swing.SwingUtilities;
 
 import com.cracker.design.DesignBuilder;
 import com.cracker.design.Schematic;
+import com.cracker.gui.AppWindow;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
+
+import com.cracker.gui.components.ScrollPane;
+import com.cracker.gui.components.ConstrainedPanel;
+import com.cracker.gui.components.NumberField;
+import com.cracker.gui.components.CenteredLabel;
 
 @SuppressWarnings("serial")
 public class DesignPanel extends JPanel {
@@ -81,7 +87,7 @@ public class DesignPanel extends JPanel {
     	gbc.fill = GridBagConstraints.BOTH;
     	designGrid.add(metadataPanel, gbc);
     	
-        add(SwingUtil.getScrollPane(SwingUtil.wrapPanel(designGrid, 800, 800)));
+        add(new ScrollPane(new ConstrainedPanel(designGrid, 800, 800)));
         add(new ButtonPanel(), BorderLayout.SOUTH);
 	}
 	
@@ -113,7 +119,7 @@ public class DesignPanel extends JPanel {
     	JPanel namePanel = new JPanel();
     	namePanel.setLayout(new BoxLayout(namePanel, BoxLayout.Y_AXIS));
     	
-    	namePanel.add(SwingUtil.centeredLabel("Design name"));
+    	namePanel.add(new CenteredLabel("Design name"));
     	namePanel.add(Box.createVerticalStrut(3));
         nameField = new JTextField(5);
         Dimension pref = nameField.getPreferredSize();
@@ -159,9 +165,9 @@ public class DesignPanel extends JPanel {
     	JPanel defaultDelayPanel = new JPanel();
     	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
     	
-    	defaultDelayPanel.add(SwingUtil.centeredLabel("Default delay"));
+    	defaultDelayPanel.add(new CenteredLabel("Default delay"));
     	defaultDelayPanel.add(Box.createVerticalStrut(3));
-        defaultDelayField = SwingUtil.createNumberField(5);
+        defaultDelayField = new NumberField(5);
         defaultDelayPanel.add(defaultDelayField);
         defaultDelayPanel.add(Box.createVerticalStrut(3));
         
@@ -173,9 +179,9 @@ public class DesignPanel extends JPanel {
     	JPanel instantLinePanel = new JPanel();
     	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
     	
-    	instantLinePanel.add(SwingUtil.centeredLabel("Instant line calls"));
+    	instantLinePanel.add(new CenteredLabel("Instant line calls"));
     	instantLinePanel.add(Box.createVerticalStrut(3));
-        instantLineField = SwingUtil.createNumberField(5);
+        instantLineField = new NumberField(5);
         instantLinePanel.add(instantLineField);
         instantLinePanel.add(Box.createVerticalStrut(3));
         

@@ -3,6 +3,7 @@ package com.cracker.gui;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontFormatException;
 import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
@@ -29,9 +30,11 @@ import com.cracker.manipulation.Simulation;
 import com.cracker.settings.UserSettings;
 import com.cracker.design.Design;
 import com.cracker.design.DesignStorage;
-import com.cracker.gui.SwingUtil.TexturedPanel;
-import com.cracker.gui.SwingUtil.TransparentPanel;
-
+import com.cracker.gui.components.TexturedPanel;
+import com.cracker.gui.components.TransparentPanel;
+import com.cracker.gui.info.InfoPanel;
+import com.cracker.gui.reversal.ReversalPanel;
+import com.cracker.gui.settings.SettingsPanel;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
@@ -46,8 +49,8 @@ public class AppWindow {
 	private static final int DEFAULT_FRAME_HEIGHT = 700;
 	
 	public static final float BASE_FONT_SIZE = 14f;
-	public static final Font MINECRAFT_FONT = SwingUtil.loadFont("/fonts/MinecraftRegular-Bmg3.otf");
-	public static final Font MINECRAFT_FONT_BOLD = SwingUtil.loadFont("/fonts/MinecraftBold-nMK1.otf");
+	public static final Font MINECRAFT_FONT = loadFont("/fonts/MinecraftRegular-Bmg3.otf");
+	public static final Font MINECRAFT_FONT_BOLD = loadFont("/fonts/MinecraftBold-nMK1.otf");
 	
 	private static final String[] TAB_NAMES = {"Info", "Settings", "Reversal"};
 	
@@ -206,6 +209,19 @@ public class AppWindow {
      * 
      * This method will scale the font accordingly to the window size. The method below applies the change recursively along every container.
      */
+    
+    public static Font loadFont(String path) {
+
+        Font font = null;
+
+        try {
+          font = Font.createFont(Font.TRUETYPE_FONT, AppWindow.class.getResourceAsStream(path));
+        } catch (FontFormatException | IOException e) {
+          e.printStackTrace();
+        }
+
+        return font;
+    }
     
     private void updateFontSizes() {
     	

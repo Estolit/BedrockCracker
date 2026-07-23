@@ -1,4 +1,4 @@
-package com.cracker.gui;
+package com.cracker.gui.reversal;
 
 import java.awt.*;
 import java.awt.event.KeyAdapter;
@@ -19,6 +19,11 @@ import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
+
+import com.cracker.gui.AppWindow;
+import com.cracker.gui.settings.SettingsPanel;
+import com.cracker.gui.components.ScrollPane;
+import com.cracker.gui.components.NumberField;
 
 @SuppressWarnings("serial")
 public class ReversalPanel extends JPanel {
@@ -58,7 +63,7 @@ public class ReversalPanel extends JPanel {
     setLayout(new BorderLayout());
     setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
 
-    add(SwingUtil.getScrollPane(createHopperGrid()));
+    add(new ScrollPane(createHopperGrid()));
 
     add(new ButtonPanel(), BorderLayout.SOUTH);
   }
@@ -92,7 +97,7 @@ public class ReversalPanel extends JPanel {
       cell.setLayout(new BoxLayout(cell, BoxLayout.Y_AXIS));
       JLabel label = new JLabel("Hopper " + (i + 1));
       label.setAlignmentX(JLabel.CENTER_ALIGNMENT);
-      JTextField field = SwingUtil.createNumberField(4);
+      JTextField field = new NumberField(4);
       field.setAlignmentX(JTextField.CENTER_ALIGNMENT);
       hopperFields.add(field);
 
