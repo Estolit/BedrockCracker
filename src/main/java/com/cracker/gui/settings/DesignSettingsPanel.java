@@ -1,0 +1,254 @@
+package com.cracker.gui.settings;
+
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.io.IOException;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+import com.cracker.design.Design;
+import com.cracker.design.DesignStorage;
+import com.cracker.gui.components.CenteredLabel;
+import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.NumberField;
+import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.settings.DesignSettings;
+
+@SuppressWarnings("serial")
+public class DesignSettingsPanel extends JPanel {
+	
+	private static final int DYNAMIC_ROWS = 0;
+	private static final int GRID_COLUMNS = 1;
+	
+	private static final int GAP_X = 10;
+	private static final int GAP_Y = 10;
+	
+	private static final int PADDING = 25;
+	
+	private static final ImageIcon DESIGN_ICON = new ImageIcon(DesignSettingsPanel.class.getResource("/images/piston_icon.png"));
+	
+	private JComboBox<String> designBox = new JComboBox<String>();
+	private JButton saveButton = new JButton("+");
+    private JButton deleteButton = new JButton("-");
+    private JTextField defaultDelayField = new NumberField(5);
+    private JTextField instantLineCallsField = new NumberField(5);
+    
+    private MinecraftVersion currentVersion;
+    
+    private final DesignStorage designStorage;
+	
+	public DesignSettingsPanel(DesignStorage designStorage) {
+		
+		this.designStorage = designStorage;
+		this.designStorage.setListener(this::refreshDesigns);
+    	
+        setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
+        
+        IconTitledBorder titledBorder = new IconTitledBorder("Design", DESIGN_ICON);
+        setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
+        
+        add(new DesignEntryPanel());
+        add(new DefaultDelayEntryPanel());
+        add(new InstantLineCallsEntryPanel());
+	}
+	
+	private class DesignEntryPanel extends JPanel {
+		
+		private DesignEntryPanel() {
+			
+			initDesignBox();
+			initButtons();
+			
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	JPanel designRow = new JPanel();
+	    	designRow.setLayout(new BoxLayout(designRow, BoxLayout.X_AXIS));
+	    	
+	    	JPanel buttonColumn = new JPanel();
+	    	buttonColumn.setLayout(new BoxLayout(buttonColumn, BoxLayout.Y_AXIS));
+	        
+			refreshDesigns();
+			
+			buttonColumn.add(saveButton);
+			buttonColumn.add(deleteButton);
+			
+			designRow.add(designBox);
+			designRow.add(buttonColumn);
+			
+	        add(new CenteredLabel("Preset"));
+	        add(Box.createVerticalStrut(5));
+	        add(designRow);
+	        
+	        refreshPlaceholders();
+		}
+		
+		private void initDesignBox() {
+	    	
+	        designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
+	        designBox.setMaximumSize(new Dimension(120, 50));
+	        designBox.setPrototypeDisplayValue("XXXXXXX");
+	        
+	        refreshDesigns();
+	        
+	        designBox.addActionListener(e -> {
+	        	refreshPlaceholders();
+	        });
+		}
+		
+		private void refreshPlaceholders() {
+        	
+            String designName = (String) designBox.getSelectedItem();
+            
+            if (designName == null) return;
+            
+        	Design design = designStorage.findByName(designName).orElse(null);
+            
+            if (design != null) {
+                
+                String instantLinePH = String.valueOf(design.instantLineCalls());
+                instantLineCallsField.putClientProperty("JTextField.placeholderText", instantLinePH);
+                
+                String defaultDelayPH = String.valueOf(design.defaultDelay());
+                defaultDelayField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
+                
+            } else {
+            	
+                instantLineCallsField.putClientProperty("JTextField.placeholderText", null);
+                defaultDelayField.putClientProperty("JTextField.placeholderText", null);
+            } 
+		}
+		
+		private void initButtons() {
+			
+	        saveButton.setMaximumSize(new Dimension(25, 25));
+	        deleteButton.setMaximumSize(new Dimension(25, 25));
+	        
+	        saveButton.addActionListener(e -> createDesignClicked());
+	    	deleteButton.addActionListener(e -> deleteDesignClicked());
+		}
+	}
+	
+	private class DefaultDelayEntryPanel extends JPanel {
+		
+		private DefaultDelayEntryPanel() {
+			
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(new CenteredLabel("Default delay"));
+	    	add(Box.createVerticalStrut(5));
+	        defaultDelayField.setMaximumSize(new Dimension(120, 45));
+	        add(defaultDelayField); // Maybe delete the strut and maybe add init method? TODO
+	        add(Box.createVerticalStrut(3));
+		}
+	}
+	
+	private class InstantLineCallsEntryPanel extends JPanel {
+		
+		private InstantLineCallsEntryPanel() {
+			
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(new CenteredLabel("Instant line calls"));
+	    	add(Box.createVerticalStrut(5));
+	        instantLineCallsField.setMaximumSize(new Dimension(120, 45)); // Add init method? TODO
+	        add(instantLineCallsField);
+		}
+	}
+	
+	public void setVersion(MinecraftVersion version) {
+		
+		currentVersion = version;
+		refreshDesigns();
+	}
+	
+	public void refreshDesigns() {
+		
+        designBox.removeAllItems();
+        
+        List<Design> compatibleDesigns = designStorage.getCompatible(currentVersion);
+        
+        for (Design design : compatibleDesigns) {
+        	
+        	designBox.addItem(design.name());
+        }
+        
+        designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
+	}
+	
+    private void createDesignClicked() {
+    	
+    	JFrame frame = new JFrame();
+    	
+        frame.setTitle("Design creation");
+        frame.setSize(650, 500);
+        frame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        frame.add(new DesignCreationPanel(designStorage));
+
+        frame.setVisible(true);
+    }
+    
+    private void deleteDesignClicked() {
+    	
+        String designName = (String) designBox.getSelectedItem();
+        
+        if (designName == null) return;
+
+        int response = JOptionPane.showConfirmDialog(
+        		SwingUtilities.getWindowAncestor(this),
+                "Delete design \"" + designName + "\"?",
+                "Confirm Design Deletion",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (response != JOptionPane.YES_OPTION) return;
+        
+        try {
+			designStorage.delete(designName);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    }
+    
+    public DesignSettings parseSettings() {
+    	
+		String designName = designBox.getSelectedItem().toString();
+		
+    	//int instantLineCalls = instantLineField.getText().equals("") ? designEntry.instantLineCalls() : Integer.parseInt(instantLineField.getText().trim()); 
+		int instantLineCalls = Integer.parseInt(instantLineCallsField.getText().trim()); 
+		
+		//int defaultGameticks = gameticksField.getText().equals("") ? designEntry.defaultDelay() : Integer.parseInt(gameticksField.getText().trim());
+		int defaultDelay = Integer.parseInt(defaultDelayField.getText().trim());
+    	
+    	return new DesignSettings(
+    			designName,
+    			instantLineCalls,
+    			defaultDelay);
+    }
+    
+    public void loadSettings(DesignSettings designSettings) {
+    	
+    	designBox.setSelectedItem(designSettings.designName());
+    	defaultDelayField.setText(String.valueOf(designSettings.defaultDelay()));
+    	instantLineCallsField.setText(String.valueOf(designSettings.instantLineCalls()));
+    }
+    
+    public void clearSettings() {
+    	
+	    defaultDelayField.setText("");
+	    instantLineCallsField.setText("");
+    }
+}

@@ -1,56 +1,72 @@
 {
-  "MobSpawningTesting" : {
-    "version" : "V1_7_ONE",
-    "designName" : "Kobra",
-    "forceWidth" : false,
-    "mobSpawning" : true,
-    "switches" : {
-      "PASSIVE" : true,
-      "AMBIENT" : false,
-      "WATER" : false,
-      "HOSTILE" : false
+  "MobSpawningTesting": {
+    "minecraftSettings": {
+      "version": "V1_7_ONE",
+      "playerNumber": 1,
+      "renderDistance": 2
     },
-    "controlChunk" : {
-      "x" : 33,
-      "z" : 18
+    "pillarSettings": {
+      "bedrockPos": {
+        "x": 543,
+        "y": 15,
+        "z": -216
+      },
+      "forceWidth": false,
+      "pillarWidth": 0,
+      "endstoneHeight": 8
     },
-    "bedrockPos" : {
-      "x" : 543,
-      "y" : 15,
-      "z" : -216
+    "designSettings": {
+      "designName": "Kobra",
+      "defaultDelay": 1561,
+      "instantLineCalls": 43
     },
-    "instantLineCalls" : 43,
-    "renderDistance" : 2,
-    "numPlayers" : 1,
-    "defaultGameticks" : 1561,
-    "endstoneHeight" : 8,
-    "pillarWidth" : 0
+    "mobSpawningSettings": {
+      "mobSpawning": true,
+      "switches": {
+        "PASSIVE": true,
+        "AMBIENT": false,
+        "WATER": false,
+        "HOSTILE": false
+      },
+      "controlChunkPos": {
+        "x": 33,
+        "z": 18
+      }
+    }
   },
-  "KobraTesting" : {
-    "version" : "V1_7_ONE",
-    "designName" : "Kobra",
-    "forceWidth" : false,
-    "mobSpawning" : false,
-    "switches" : {
-      "HOSTILE" : true,
-      "WATER" : true,
-      "AMBIENT" : true,
-      "PASSIVE" : true
+  "KobraTesting": {
+    "minecraftSettings": {
+      "version": "V1_7_ONE",
+      "playerNumber": 1,
+      "renderDistance": 2
     },
-    "controlChunk" : {
-      "x" : 0,
-      "z" : 0
+    "pillarSettings": {
+      "bedrockPos": {
+        "x": 239,
+        "y": 15,
+        "z": -216
+      },
+      "forceWidth": false,
+      "pillarWidth": 0,
+      "endstoneHeight": 8
     },
-    "bedrockPos" : {
-      "x" : 239,
-      "y" : 15,
-      "z" : -216
+    "designSettings": {
+      "designName": "Kobra",
+      "defaultDelay": 1561,
+      "instantLineCalls": 22
     },
-    "instantLineCalls" : 22,
-    "renderDistance" : 2,
-    "numPlayers" : 1,
-    "defaultGameticks" : 1561,
-    "endstoneHeight" : 8,
-    "pillarWidth" : 0
+    "mobSpawningSettings": {
+      "mobSpawning": false,
+      "switches": {
+        "HOSTILE": true,
+        "WATER": true,
+        "AMBIENT": true,
+        "PASSIVE": true
+      },
+      "controlChunkPos": {
+        "x": 0,
+        "z": 0
+      }
+    }
   }
 }

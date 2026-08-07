@@ -6,6 +6,8 @@ import java.awt.Graphics;
 import javax.swing.ImageIcon;
 import javax.swing.border.TitledBorder;
 
+import com.cracker.gui.AppWindow;
+
 @SuppressWarnings("serial")
 public class IconTitledBorder extends TitledBorder {
 
@@ -14,6 +16,7 @@ public class IconTitledBorder extends TitledBorder {
   public IconTitledBorder(String title, ImageIcon icon) {
     super(addSpacing(title, icon));
     this.icon = icon;
+    setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
   }
 
   @Override

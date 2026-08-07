@@ -3,7 +3,7 @@ package com.cracker.manipulation;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.ChunkData;
 import com.cracker.design.Design;
-import com.cracker.settings.UserSettings;
+import com.cracker.settings.Settings;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
@@ -37,12 +37,12 @@ public class Simulation {
     private final boolean forceWidth;
     private final boolean mobSpawning;
     private final Map<MobType,Boolean> switches;
-    private final ChunkPos controlChunk;
+    private final ChunkPos controlChunkPos;
     private final Vec3i bedrockPos;
     private final int instantLineCalls;
     private final int renderDistance;
-    private final int numPlayers;
-    private final int defaultGameticks;
+    private final int playerNumber;
+    private final int defaultDelay;
     private final int endstoneHeight;
     private final int pillarWidth;
     
@@ -59,20 +59,24 @@ public class Simulation {
      * Those are the settings previously generated from the user interface.
      */
 
-    public Simulation(UserSettings settings, Long reversedSeed, Design design) throws IOException {
+    public Simulation(Settings settings, Long reversedSeed, Design design) throws IOException {
         
-        this.version = settings.version();
-        this.forceWidth = settings.forceWidth();
-        this.mobSpawning = settings.mobSpawning();
-        this.switches = settings.switches();
-        this.controlChunk = settings.controlChunk();
-        this.bedrockPos = settings.bedrockPos();
-        this.instantLineCalls = settings.instantLineCalls();
-        this.renderDistance = settings.renderDistance();
-        this.numPlayers = settings.numPlayers();
-        this.defaultGameticks = settings.defaultGameticks();
-        this.endstoneHeight = settings.endstoneHeight();
-        this.pillarWidth = settings.pillarWidth();
+        this.version = settings.minecraftSettings().version();
+        this.playerNumber = settings.minecraftSettings().playerNumber();
+        this.renderDistance = settings.minecraftSettings().renderDistance();
+        
+        this.bedrockPos = settings.pillarSettings().bedrockPos();
+        this.forceWidth = settings.pillarSettings().forceWidth();
+        this.pillarWidth = settings.pillarSettings().pillarWidth();
+        this.endstoneHeight = settings.pillarSettings().endstoneHeight();
+        
+        this.defaultDelay = settings.designSettings().defaultDelay();
+        this.instantLineCalls = settings.designSettings().instantLineCalls();
+        
+        this.mobSpawning = settings.mobSpawningSettings().mobSpawning();
+        this.switches = settings.mobSpawningSettings().switches();
+        this.controlChunkPos = settings.mobSpawningSettings().controlChunkPos();
+        
         this.reversedSeed = reversedSeed;
         this.design = design;
         this.goal = obtainPopulationGoal();
@@ -133,11 +137,11 @@ public class Simulation {
         
         playerManagerSim();
         
-        simulateGametick(defaultGameticks);
+        simulateGametick(defaultDelay);
         
         boolean found = findTarget();
         
-        while (!found && gametickDelay++ < GAMETICK_LIMIT - defaultGameticks) {
+        while (!found && gametickDelay++ < GAMETICK_LIMIT - defaultDelay) {
         	
         	simulateGametick(1);
     		
@@ -247,7 +251,7 @@ public class Simulation {
                 for (int dz = -Minecraft.MAX_SPAWNING_CHUNK_DISTANCE - 1; dz <= Minecraft.MAX_SPAWNING_CHUNK_DISTANCE + 1; dz++) {
                 	
                     boolean border = dx == -8 || dx == 8 || dz == -8 || dz == 8; // Maybe forget about the border chunks? TODO
-                    mobSpawningChunks.put(new ChunkPos(controlChunk.getX() + dx, controlChunk.getZ() + dz), border);
+                    mobSpawningChunks.put(new ChunkPos(controlChunkPos.getX() + dx, controlChunkPos.getZ() + dz), border);
                 }
             }
     	}
@@ -256,7 +260,7 @@ public class Simulation {
         	
         	if (switches.get(type)) continue;
         	
-            if (type == MobType.PASSIVE && (defaultGameticks + gametickDelay) % Minecraft.PASSIVE_MOB_SPAWNING_INTERVAL != 0) continue; // TODO
+            if (type == MobType.PASSIVE && (defaultDelay + gametickDelay) % Minecraft.PASSIVE_MOB_SPAWNING_INTERVAL != 0) continue; // TODO
             
             for (ChunkPos chunkPos : mobSpawningChunks.keySet()) {
             	
@@ -266,8 +270,8 @@ public class Simulation {
                 int y;
                 int z = random.nextInt(Minecraft.CHUNK_SIDE_LENGTH);
                 
-                int dx = chunkPos.getX() - controlChunk.getX();
-                int dz = chunkPos.getZ() - controlChunk.getZ();
+                int dx = chunkPos.getX() - controlChunkPos.getX();
+                int dz = chunkPos.getZ() - controlChunkPos.getZ();
                 
                 ChunkData chunkData = design.chunkMap().get(new ChunkPos(dx, dz));
 
@@ -325,7 +329,7 @@ public class Simulation {
 
     private void tickChunksSim() {
     	
-        random.nextInt(numPlayers);
+        random.nextInt(playerNumber);
 
         random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
         random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);

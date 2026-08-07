@@ -11,9 +11,35 @@ public class DesignStorage {
 	
     private final List<Design> designs = new ArrayList<>();
     
-    public void loadAll() throws IOException {
+    private final DesignBuilder designBuilder = new DesignBuilder();
+    
+    private DesignStorageListener listener;
+    
+    public void save(String designName, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls, File schematicFile) throws IOException {
+    	
+    	designBuilder.generateJson(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
     	
     	designs.clear();
+    	
+    	loadAll();
+    	
+    	notifyChange();
+    }
+    
+    public void delete(String designName) throws IOException {
+    	
+    	Design design = findByName(designName).orElse(null);
+    	
+    	design.file().delete();
+    	
+    	designs.clear();
+    	
+    	loadAll();	
+    	
+    	notifyChange();
+    }
+    
+    public void loadAll() throws IOException {
 
         File[] files = AppFiles.getDesignsDirectory().listFiles((dir, name) -> name.endsWith(".json"));
 
@@ -43,4 +69,14 @@ public class DesignStorage {
 
         return designs.stream().filter(d -> d.name().equals(name)).findFirst();
     }
+	
+	public void setListener(DesignStorageListener listener) {
+		
+	    this.listener = listener;
+	}
+
+	private void notifyChange() {
+		
+	    if (listener != null) listener.designChanged();
+	}
 }

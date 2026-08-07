@@ -27,7 +27,7 @@ import javax.swing.UIManager;
 
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
-import com.cracker.settings.UserSettings;
+import com.cracker.settings.Settings;
 import com.cracker.design.Design;
 import com.cracker.design.DesignStorage;
 import com.cracker.gui.components.TexturedPanel;
@@ -81,7 +81,6 @@ public class AppWindow {
 	
     public void setStatus(String text) { statusLabel.setText(text); }
     public boolean isDevMode() { return infoPanel.isDevMode(); }
-    public void updateDesigns() { settingsPanel.updateDesigns(); }
     
     private final DesignStorage designStorage;
     
@@ -260,7 +259,7 @@ public class AppWindow {
     	
 	    try {
 	    	
-        	UserSettings settings = settingsPanel.generateSettings();
+        	Settings settings = settingsPanel.generateSettings();
 	        List<Integer> readings = reversalPanel.getReadings();
 	        
             checkRestrictions(settings);
@@ -268,7 +267,7 @@ public class AppWindow {
 	        Reversal reversal = new Reversal(readings);
 	        reversal.reverseSeed();
 	        
-	        Design design = designStorage.findByName(settings.designName()).orElse(null);
+	        Design design = designStorage.findByName(settings.designSettings().designName()).orElse(null);
             
         	Simulation sim = new Simulation(settings, reversal.getReversedSeed(), design);
         	sim.simulate();
@@ -332,13 +331,13 @@ public class AppWindow {
      * ... TODO (Add more)
      */
     
-    private void checkRestrictions(UserSettings settings) {
+    private void checkRestrictions(Settings settings) {
     	
-        if (settings.bedrockPos().y() - settings.endstoneHeight() < 7) {
+        if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() < 7) {
             throw new IllegalArgumentException("End Pillar can't be that short.");
         }
         
-        if (settings.bedrockPos().y() - settings.endstoneHeight() > 38) {
+        if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() > 38) {
             throw new IllegalArgumentException("End Pillar can't be that tall.");
         }
         

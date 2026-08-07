@@ -25,9 +25,8 @@ import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-import com.cracker.design.DesignBuilder;
+import com.cracker.design.DesignStorage;
 import com.cracker.design.Schematic;
-import com.cracker.gui.AppWindow;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 
@@ -37,9 +36,7 @@ import com.cracker.gui.components.NumberField;
 import com.cracker.gui.components.CenteredLabel;
 
 @SuppressWarnings("serial")
-public class DesignPanel extends JPanel {
-	
-	private AppWindow mainWindow;
+public class DesignCreationPanel extends JPanel {
 	
 	private JButton generateButton;
 	
@@ -51,11 +48,11 @@ public class DesignPanel extends JPanel {
 	private final SchematicViewer schematicViewer = new SchematicViewer();
 	private File schematicFile;
 	
-	private final DesignBuilder designBuilder = new DesignBuilder();
+	private final DesignStorage designStorage;
 	
-	public DesignPanel(AppWindow mw) {
+	public DesignCreationPanel(DesignStorage designStorage) {
 		
-		mainWindow = mw;
+		this.designStorage = designStorage;
     	
     	final int PADDING = 10;
     	
@@ -251,7 +248,7 @@ public class DesignPanel extends JPanel {
 	
 	private void generateJson() {
 		
-		String name = nameField.getText();
+		String designName = nameField.getText();
 		
 		List<MinecraftVersion> compatibleVersions = new ArrayList<>();
 		
@@ -264,9 +261,7 @@ public class DesignPanel extends JPanel {
 		int instantLineCalls = Integer.parseInt(instantLineField.getText());
         
     	try {
-			designBuilder.generateJson(schematicFile, name, compatibleVersions, defaultDelay, instantLineCalls);
-			mainWindow.updateDesigns();
-			mainWindow.setStatus("Generated " + name +".json file.");
+			designStorage.save(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
 	        JOptionPane.showMessageDialog(
 	                this,
 	                "Design JSON generated successfully!",

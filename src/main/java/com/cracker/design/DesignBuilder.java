@@ -41,7 +41,7 @@ public final class DesignBuilder {
      * The chunksEntry, containing the relative to the player ChunkPos, the heightmap, the non-air blocks, the solid blocks and the sectionTop, calculated from the highest block in the chunk.
      */
 
-    public void generateJson(File schematicFile, String name, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls) throws IOException {
+    public void generateJson(String name, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls, File schematicFile) throws IOException {
     	
     	ObjectNode root = MAPPER.createObjectNode();
     	
