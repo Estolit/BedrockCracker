@@ -26,13 +26,13 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
 import com.cracker.design.DesignStorage;
-import com.cracker.design.Schematic;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
-
+import com.cracker.schematic.Schematic;
 import com.cracker.gui.components.ScrollPane;
 import com.cracker.gui.components.ConstrainedPanel;
 import com.cracker.gui.components.NumberField;
+import com.cracker.gui.components.SchematicRender;
 import com.cracker.gui.components.CenteredLabel;
 
 @SuppressWarnings("serial")
@@ -45,7 +45,7 @@ public class DesignCreationPanel extends JPanel {
 	private JTextField defaultDelayField;
 	private JTextField instantLineField;
 	
-	private final SchematicViewer schematicViewer = new SchematicViewer();
+	private final SchematicRender schematicViewer = new SchematicRender();
 	private File schematicFile;
 	
 	private final DesignStorage designStorage;

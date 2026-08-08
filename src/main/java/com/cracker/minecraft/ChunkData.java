@@ -1,4 +1,4 @@
-package com.cracker.design;
+package com.cracker.minecraft;
 
 import java.util.HashSet;
 

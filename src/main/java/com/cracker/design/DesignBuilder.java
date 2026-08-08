@@ -1,11 +1,11 @@
 package com.cracker.design;
 
 import com.cracker.AppFiles;
-import com.cracker.design.Schematic.SchematicData;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
-
+import com.cracker.schematic.Schematic;
+import com.cracker.schematic.Schematic.SchematicData;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;

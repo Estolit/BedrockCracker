@@ -1,15 +1,16 @@
-package com.cracker.settings;
+package com.cracker.profiles;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 
 import com.cracker.AppFiles;
+import com.cracker.settings.Settings;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
-public class Profiles {
+public class ProfileStorage {
 
   private static final ObjectMapper MAPPER = new ObjectMapper().enable(
       SerializationFeature.INDENT_OUTPUT);
@@ -22,7 +23,7 @@ public class Profiles {
 
   private final File profilesFile;
 
-  public Profiles() {
+  public ProfileStorage() {
 
     this.profilesFile = AppFiles.getProfilesFile();
     this.profiles = loadProfiles();

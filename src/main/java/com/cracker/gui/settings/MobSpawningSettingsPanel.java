@@ -63,13 +63,17 @@ public class MobSpawningSettingsPanel extends JPanel {
 
 	        add(new CenteredLabel("Mob switches"));
 	        add(Box.createVerticalStrut(5));
+	        
+	        JPanel switchesPanel = new JPanel();
+	        switchesPanel.setLayout(new BoxLayout(switchesPanel, BoxLayout.Y_AXIS));
+	        switchesPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
 
 	        for (JCheckBox mobSwitchCheck : mobSwitchChecks) {
-	        	
 	            mobSwitchCheck.setSelected(true);
-	            mobSwitchCheck.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 0));
-	            add(mobSwitchCheck);
+	            switchesPanel.add(mobSwitchCheck);
 	        }
+
+	        add(switchesPanel);  
 	        
 	        add(Box.createVerticalStrut(5)); //maybe move up one level TODO and maybe delete obviously
 	        

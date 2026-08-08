@@ -1,5 +1,6 @@
 package com.cracker.design;
 
+import com.cracker.minecraft.ChunkData;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.util.Vec3i;

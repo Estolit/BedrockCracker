@@ -1,4 +1,4 @@
-package com.cracker.design;
+package com.cracker.schematic;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;

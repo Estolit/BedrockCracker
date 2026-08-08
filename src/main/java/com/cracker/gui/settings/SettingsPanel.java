@@ -20,8 +20,8 @@ import javax.swing.Timer;
 import com.cracker.gui.AppWindow;
 import com.cracker.gui.components.ConstrainedPanel;
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.profiles.ProfileStorage;
 import com.cracker.design.DesignStorage;
-import com.cracker.settings.Profiles;
 import com.cracker.settings.Settings;
 
 @SuppressWarnings("serial")
@@ -48,7 +48,7 @@ public class SettingsPanel extends JPanel {
 	private ActionListener profileSelection = e -> profileSelected();
 	private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
 	
-	private final Profiles settings = new Profiles();
+	private final ProfileStorage settings = new ProfileStorage();
 
 	
     /*

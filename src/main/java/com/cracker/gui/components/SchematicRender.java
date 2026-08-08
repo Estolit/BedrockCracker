@@ -1,4 +1,4 @@
-package com.cracker.gui.settings;
+package com.cracker.gui.components;
 
 import java.awt.Color;
 import java.awt.Graphics;
@@ -6,11 +6,11 @@ import java.awt.Graphics2D;
 
 import javax.swing.JPanel;
 
-import com.cracker.design.Schematic.SchematicData;
 import com.cracker.minecraft.Minecraft;
+import com.cracker.schematic.Schematic.SchematicData;
 
 @SuppressWarnings("serial")
-public class SchematicViewer extends JPanel {
+public class SchematicRender extends JPanel {
 
     private static final int AREA_SIDE_LENGTH = 240;
 
