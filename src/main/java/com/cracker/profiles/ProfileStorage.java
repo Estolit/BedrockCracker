@@ -1,77 +1,58 @@
 package com.cracker.profiles;
 
+import com.cracker.util.AppFiles;
+import com.cracker.util.JsonFile;
+import com.fasterxml.jackson.core.type.TypeReference;
+
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
-
-import com.cracker.AppFiles;
-import com.cracker.settings.Settings;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import java.util.List;
+import java.util.Map;
 
 public class ProfileStorage {
 
-  private static final ObjectMapper MAPPER = new ObjectMapper().enable(
-      SerializationFeature.INDENT_OUTPUT);
-
-  private final HashMap<String, Settings> profiles;
-
-  public HashMap<String, Settings> getProfiles() {
-    return profiles;
-  }
-
-  private final File profilesFile;
-
-  public ProfileStorage() {
-
-    this.profilesFile = AppFiles.getProfilesFile();
-    this.profiles = loadProfiles();
-  }
-
-  public Settings getProfile(String name) {
-
-    return profiles.get(name);
-  }
-
-  public void saveProfile(String name, Settings settings) {
-
-    profiles.put(name, settings);
-    writeProfiles();
-  }
-
-  public void deleteProfile(String name) {
-
-    profiles.remove(name);
-    writeProfiles();
-  }
-
-  private HashMap<String, Settings> loadProfiles() {
-
-    try {
-      if (!profilesFile.exists()) {
-        return new HashMap<String, Settings>();
-      }
-
-      return MAPPER.readValue(
-          profilesFile,
-          new TypeReference<HashMap<String, Settings>>() {
-          }
-      );
-
-    } catch (IOException e) {
-      e.printStackTrace();
-      return new HashMap<String, Settings>();
+    private final File profilesFile = AppFiles.getProfilesFile();
+    
+    private final Map<String, Profile> profiles = new HashMap<>();
+    
+    public void init() throws IOException {
+        
+        List<Profile> profiles = new ArrayList<Profile>();
+        
+        if (!profilesFile.exists()) throw new IOException("Could not find the Profiles file.");
+        
+		profiles = JsonFile.read(profilesFile, new TypeReference<List<Profile>>() {});
+		
+		for (Profile profile : profiles) {
+			this.profiles.put(profile.name(), profile);
+		}
     }
-  }
 
-  private void writeProfiles() {
-
-    try {
-      MAPPER.writeValue(profilesFile, profiles);
-    } catch (IOException e) {
-      e.printStackTrace();
+    public Map<String, Profile> getProfiles() {
+        return profiles;
     }
-  }
 
+    public Profile getProfile(String name) {
+        return profiles.get(name);
+    }
+
+    public void save(Profile profile) throws IOException {
+        profiles.put(profile.name(), profile);
+        write();
+    }
+
+    public void delete(String name) throws IOException {
+        profiles.remove(name);
+        write();
+    }
+
+    private void write() throws IOException {
+    	List<Profile> profiles = new ArrayList<Profile>();
+    	for (Profile profile : this.profiles.values()) {
+    		profiles.add(profile);
+    	}
+        JsonFile.write(profilesFile, profiles);
+    }
 }

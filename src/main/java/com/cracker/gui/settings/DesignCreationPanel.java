@@ -25,7 +25,9 @@ import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-import com.cracker.design.DesignStorage;
+import com.cracker.App;
+import com.cracker.design.Design;
+import com.cracker.design.DesignBuilder;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.schematic.Schematic;
@@ -48,11 +50,9 @@ public class DesignCreationPanel extends JPanel {
 	private final SchematicRender schematicViewer = new SchematicRender();
 	private File schematicFile;
 	
-	private final DesignStorage designStorage;
+	private final DesignBuilder designBuilder = new DesignBuilder();
 	
-	public DesignCreationPanel(DesignStorage designStorage) {
-		
-		this.designStorage = designStorage;
+	public DesignCreationPanel() {
     	
     	final int PADDING = 10;
     	
@@ -261,7 +261,9 @@ public class DesignCreationPanel extends JPanel {
 		int instantLineCalls = Integer.parseInt(instantLineField.getText());
         
     	try {
-			designStorage.save(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
+			Design design = designBuilder.build(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
+			App.DESIGNS.save(design);
+			
 	        JOptionPane.showMessageDialog(
 	                this,
 	                "Design JSON generated successfully!",

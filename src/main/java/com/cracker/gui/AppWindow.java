@@ -28,8 +28,8 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.Settings;
+import com.cracker.App;
 import com.cracker.design.Design;
-import com.cracker.design.DesignStorage;
 import com.cracker.gui.components.TexturedPanel;
 import com.cracker.gui.components.TransparentPanel;
 import com.cracker.gui.info.InfoPanel;
@@ -82,8 +82,6 @@ public class AppWindow {
     public void setStatus(String text) { statusLabel.setText(text); }
     public boolean isDevMode() { return infoPanel.isDevMode(); }
     
-    private final DesignStorage designStorage;
-    
     /*
      * Frame creation and initialization.
      * 
@@ -92,16 +90,6 @@ public class AppWindow {
      * At the bottom, the frame contains a label that will display information about the state and outputs of different processes in the program. It's blank on start.
      * Dark mode is enabled by default.
      */
-    
-    public AppWindow() {
-    	designStorage = new DesignStorage();
-        try {
-			designStorage.loadAll();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-    }
 
     public void show() {
     	
@@ -115,7 +103,7 @@ public class AppWindow {
         tabs = new JTabbedPane();
         
         infoPanel = new InfoPanel(this);
-        settingsPanel = new SettingsPanel(this, designStorage);
+        settingsPanel = new SettingsPanel(this);
         reversalPanel = new ReversalPanel(this);
         
         infoPanel.addDevListener(e -> {
@@ -267,7 +255,7 @@ public class AppWindow {
 	        Reversal reversal = new Reversal(readings);
 	        reversal.reverseSeed();
 	        
-	        Design design = designStorage.findByName(settings.designSettings().designName()).orElse(null);
+	        Design design = App.DESIGNS.getDesign(settings.designSettings().designName()).orElse(null);
             
         	Simulation sim = new Simulation(settings, reversal.getReversedSeed(), design);
         	sim.simulate();

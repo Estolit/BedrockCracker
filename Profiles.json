@@ -1,16 +1,13 @@
-{
-  "MobSpawningTesting" : {
+[ {
+  "name" : "MobSpawningTesting",
+  "settings" : {
     "minecraftSettings" : {
       "version" : "V1_7_ONE",
       "playerNumber" : 1,
       "renderDistance" : 2
     },
     "pillarSettings" : {
-      "bedrockPos" : {
-        "x" : 543,
-        "y" : 15,
-        "z" : -216
-      },
+      "bedrockPos" : [ 543, 15, -216 ],
       "forceWidth" : false,
       "pillarWidth" : 0,
       "endstoneHeight" : 8
@@ -33,19 +30,17 @@
         "z" : 18
       }
     }
-  },
-  "KobraTesting" : {
+  }
+}, {
+  "name" : "KobraTesting",
+  "settings" : {
     "minecraftSettings" : {
       "version" : "V1_7_ONE",
       "playerNumber" : 1,
       "renderDistance" : 2
     },
     "pillarSettings" : {
-      "bedrockPos" : {
-        "x" : 239,
-        "y" : 15,
-        "z" : -216
-      },
+      "bedrockPos" : [ 239, 15, -216 ],
       "forceWidth" : false,
       "pillarWidth" : 0,
       "endstoneHeight" : 8
@@ -69,4 +64,4 @@
       }
     }
   }
-}
+} ]

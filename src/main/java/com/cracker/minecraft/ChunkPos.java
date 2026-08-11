@@ -1,7 +1,13 @@
 package com.cracker.minecraft;
 
+import java.io.IOException;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.SerializerProvider;
 
 public class ChunkPos {
 
@@ -41,5 +47,29 @@ public class ChunkPos {
       return this.x == chunkPos.x && this.z == chunkPos.z;
     }
     return false;
+  }
+
+  public static class KeySerializer extends JsonSerializer<ChunkPos> {
+
+	@Override
+	public void serialize(ChunkPos value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+
+	  gen.writeFieldName(value.getX() + "," + value.getZ());
+	}
+  }
+
+  public static class KeyDeserializer extends com.fasterxml.jackson.databind.KeyDeserializer {
+
+	@Override
+    public ChunkPos deserializeKey(String key, DeserializationContext ctxt) throws IOException {
+
+      String[] parts = key.split(",");
+
+      if (parts.length != 2) {
+          throw new IOException("Invalid ChunkPos: " + key);
+      }
+
+      return new ChunkPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+    }
   }
 }

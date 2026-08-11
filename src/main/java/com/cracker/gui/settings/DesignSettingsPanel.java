@@ -17,8 +17,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
+import com.cracker.App;
 import com.cracker.design.Design;
-import com.cracker.design.DesignStorage;
 import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.NumberField;
@@ -45,13 +45,10 @@ public class DesignSettingsPanel extends JPanel {
     private JTextField instantLineCallsField = new NumberField(5);
     
     private MinecraftVersion currentVersion;
-    
-    private final DesignStorage designStorage;
 	
-	public DesignSettingsPanel(DesignStorage designStorage) {
+	public DesignSettingsPanel() {
 		
-		this.designStorage = designStorage;
-		this.designStorage.setListener(this::refreshDesigns);
+		App.DESIGNS.setListener(this::refreshDesigns);
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
@@ -112,7 +109,7 @@ public class DesignSettingsPanel extends JPanel {
             
             if (designName == null) return;
             
-        	Design design = designStorage.findByName(designName).orElse(null);
+        	Design design = App.DESIGNS.getDesign(designName).orElse(null);
             
             if (design != null) {
                 
@@ -176,7 +173,7 @@ public class DesignSettingsPanel extends JPanel {
 		
         designBox.removeAllItems();
         
-        List<Design> compatibleDesigns = designStorage.getCompatible(currentVersion);
+        List<Design> compatibleDesigns = App.DESIGNS.getCompatible(currentVersion);
         
         for (Design design : compatibleDesigns) {
         	
@@ -195,7 +192,7 @@ public class DesignSettingsPanel extends JPanel {
         frame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        frame.add(new DesignCreationPanel(designStorage));
+        frame.add(new DesignCreationPanel());
 
         frame.setVisible(true);
     }
@@ -216,7 +213,7 @@ public class DesignSettingsPanel extends JPanel {
         if (response != JOptionPane.YES_OPTION) return;
         
         try {
-			designStorage.delete(designName);
+			App.DESIGNS.delete(designName);
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

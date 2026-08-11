@@ -1,82 +1,87 @@
 package com.cracker.design;
 
-import com.cracker.AppFiles;
 import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.util.AppFiles;
+import com.cracker.util.JsonFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 public class DesignStorage {
 	
-    private final List<Design> designs = new ArrayList<>();
-    
-    private final DesignBuilder designBuilder = new DesignBuilder();
-    
+	private final File designsDirectory = AppFiles.getDesignsDirectory();
+
+    private final Map<String, Design> designs = new HashMap<>();
+
     private DesignStorageListener listener;
     
-    public void save(String designName, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls, File schematicFile) throws IOException {
-    	
-    	designBuilder.generateJson(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
-    	
-    	designs.clear();
-    	
-    	loadAll();
-    	
-    	notifyChange();
+    public interface DesignStorageListener {
+    	void designChanged();
     }
-    
-    public void delete(String designName) throws IOException {
-    	
-    	Design design = findByName(designName).orElse(null);
-    	
-    	design.file().delete();
-    	
-    	designs.clear();
-    	
-    	loadAll();	
-    	
-    	notifyChange();
+
+    public void setListener(DesignStorageListener listener) {
+        this.listener = listener;
     }
-    
-    public void loadAll() throws IOException {
 
-        File[] files = AppFiles.getDesignsDirectory().listFiles((dir, name) -> name.endsWith(".json"));
+    private void notifyChange() {
+        if (listener != null) listener.designChanged();
+    }
 
-        if (files == null) throw new IOException("Could not access designs directory.");
+    public void init() throws IOException {
 
-        DesignLoader loader = new DesignLoader();
+        File[] files = designsDirectory.listFiles((dir, name) -> name.endsWith(".json"));
+
+        if (files == null) throw new IOException("Could not find the designs directory.");
 
         for (File file : files) {
-        	
-            designs.add(loader.load(file));
+            Design design = JsonFile.read(file, Design.class);
+            designs.put(design.name(), design);
         }
     }
-    
+
+    public Map<String, Design> getDesigns() {
+        return designs;
+    }
+
+    public Optional<Design> getDesign(String name) {
+        return Optional.ofNullable(designs.get(name));
+    }
+
     public List<Design> getCompatible(MinecraftVersion version) {
 
         List<Design> compatible = new ArrayList<>();
 
-        for (Design design : designs) {
-        	
+        for (Design design : designs.values()) {
             if (design.compatibleVersions().contains(version)) compatible.add(design);
         }
 
         return compatible;
     }
-    
-    public Optional<Design> findByName(String name) {
 
-        return designs.stream().filter(d -> d.name().equals(name)).findFirst();
+    public void save(Design design) throws IOException {
+
+        File file = AppFiles.getDesignFile(design.name());
+
+        JsonFile.write(file, design);
+
+        designs.put(design.name(), design);
+
+        notifyChange();
     }
-	
-	public void setListener(DesignStorageListener listener) {
-		
-	    this.listener = listener;
-	}
 
-	private void notifyChange() {
-		
-	    if (listener != null) listener.designChanged();
-	}
+    public void delete(String designName) throws IOException {
+
+        File file = AppFiles.getDesignFile(designName);
+
+        if (file.exists() && !file.delete()) throw new IOException("Could not delete design: " + designName);
+
+        designs.remove(designName);
+
+        notifyChange();
+    }
 }

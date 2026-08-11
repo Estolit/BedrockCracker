@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -20,8 +21,8 @@ import javax.swing.Timer;
 import com.cracker.gui.AppWindow;
 import com.cracker.gui.components.ConstrainedPanel;
 import com.cracker.gui.components.ScrollPane;
-import com.cracker.profiles.ProfileStorage;
-import com.cracker.design.DesignStorage;
+import com.cracker.profiles.Profile;
+import com.cracker.App;
 import com.cracker.settings.Settings;
 
 @SuppressWarnings("serial")
@@ -47,8 +48,6 @@ public class SettingsPanel extends JPanel {
 	
 	private ActionListener profileSelection = e -> profileSelected();
 	private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
-	
-	private final ProfileStorage settings = new ProfileStorage();
 
 	
     /*
@@ -63,7 +62,7 @@ public class SettingsPanel extends JPanel {
      * A file selection for the schematic of the setup will also appear below the design selection.
      */
 
-    public SettingsPanel(AppWindow appWindow, DesignStorage designStorage) {
+    public SettingsPanel(AppWindow appWindow) {
     	
     	this.appWindow = appWindow;
     	this.clearAnimationTimer.setRepeats(false);
@@ -88,7 +87,7 @@ public class SettingsPanel extends JPanel {
     	
     	minecraftSettingsPanel = new MinecraftSettingsPanel();
     	pillarSettingsPanel = new PillarSettingsPanel();
-    	designSettingsPanel = new DesignSettingsPanel(designStorage);
+    	designSettingsPanel = new DesignSettingsPanel();
     	mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
     	
     	minecraftSettingsPanel.setVersionChangeListener(designSettingsPanel::setVersion);
@@ -149,7 +148,7 @@ public class SettingsPanel extends JPanel {
           profileBox = new JComboBox<>();
           profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
 
-          for (String profile : settings.getProfiles().keySet()) {
+          for (String profile : App.PROFILES.getProfiles().keySet()) {
             profileBox.addItem(profile);
           }
 
@@ -194,12 +193,12 @@ public class SettingsPanel extends JPanel {
             }
 		
 		String profileName = (String) profileBox.getSelectedItem();
-		Settings settingsData = settings.getProfile(profileName);
+		Settings settings = App.PROFILES.getProfile(profileName).settings();
 		
-		minecraftSettingsPanel.loadSettings(settingsData.minecraftSettings());
-		pillarSettingsPanel.loadSettings(settingsData.pillarSettings());
-		designSettingsPanel.loadSettings(settingsData.designSettings());
-		mobSpawningSettingsPanel.loadSettings(settingsData.mobSpawningSettings());
+		minecraftSettingsPanel.loadSettings(settings.minecraftSettings());
+		pillarSettingsPanel.loadSettings(settings.pillarSettings());
+		designSettingsPanel.loadSettings(settings.designSettings());
+		mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
 		
 		//updatePosFields(); TODO
 	}
@@ -221,12 +220,17 @@ public class SettingsPanel extends JPanel {
         
 		Settings settingsData = generateSettings();
 		
-		if (!settings.getProfiles().containsKey(profileName)) {
+		if (!App.PROFILES.getProfiles().containsKey(profileName)) {
 			
 			profileBox.addItem(profileName);
 		}
 		
-		settings.saveProfile(profileName, settingsData);
+		try {
+			App.PROFILES.save(new Profile(profileName, settingsData));
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		
 		profileBox.setSelectedItem(profileName);
 		
@@ -250,7 +254,12 @@ public class SettingsPanel extends JPanel {
 
         if (response != JOptionPane.YES_OPTION) return;
 
-        settings.deleteProfile(profileName);
+        try {
+			App.PROFILES.delete(profileName);
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         profileBox.removeItem(profileName);
         
         profileBox.setSelectedIndex(-1);
