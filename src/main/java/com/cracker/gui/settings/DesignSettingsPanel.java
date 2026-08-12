@@ -38,6 +38,11 @@ public class DesignSettingsPanel extends JPanel {
 	
 	private static final ImageIcon DESIGN_ICON = new ImageIcon(DesignSettingsPanel.class.getResource("/images/piston_icon.png"));
 	
+	private IconTitledBorder titledBorder = new IconTitledBorder(DESIGN_ICON);
+	private CenteredLabel presetLabel = new CenteredLabel();
+	private CenteredLabel defaultDelayLabel = new CenteredLabel();
+	private CenteredLabel instantLineCallsLabel = new CenteredLabel();
+	
 	private JComboBox<String> designBox = new JComboBox<String>();
 	private JButton saveButton = new JButton("+");
     private JButton deleteButton = new JButton("-");
@@ -48,11 +53,12 @@ public class DesignSettingsPanel extends JPanel {
 	
 	public DesignSettingsPanel() {
 		
+		updateTranslations();
+		
 		App.DESIGNS.setListener(this::refreshDesigns);
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
-        IconTitledBorder titledBorder = new IconTitledBorder("Design", DESIGN_ICON);
         setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
         add(new DesignEntryPanel());
@@ -83,7 +89,7 @@ public class DesignSettingsPanel extends JPanel {
 			designRow.add(designBox);
 			designRow.add(buttonColumn);
 			
-	        add(new CenteredLabel("Preset"));
+	        add(presetLabel);
 	        add(Box.createVerticalStrut(5));
 	        add(designRow);
 	        
@@ -142,7 +148,7 @@ public class DesignSettingsPanel extends JPanel {
 			
 	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	    	
-	    	add(new CenteredLabel("Default delay"));
+	    	add(defaultDelayLabel);
 	    	add(Box.createVerticalStrut(5));
 	        defaultDelayField.setMaximumSize(new Dimension(120, 45));
 	        add(defaultDelayField); // Maybe delete the strut and maybe add init method? TODO
@@ -156,7 +162,7 @@ public class DesignSettingsPanel extends JPanel {
 			
 	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	    	
-	    	add(new CenteredLabel("Instant line calls"));
+	    	add(instantLineCallsLabel);
 	    	add(Box.createVerticalStrut(5));
 	        instantLineCallsField.setMaximumSize(new Dimension(120, 45)); // Add init method? TODO
 	        add(instantLineCallsField);
@@ -247,5 +253,12 @@ public class DesignSettingsPanel extends JPanel {
     	
 	    defaultDelayField.setText("");
 	    instantLineCallsField.setText("");
+    }
+    
+    public void updateTranslations() {
+    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.design"));
+    	presetLabel.setText(App.TRANSLATIONS.get("settings.preset"));
+    	defaultDelayLabel.setText(App.TRANSLATIONS.get("settings.defaultDelay"));
+    	instantLineCallsLabel.setText(App.TRANSLATIONS.get("settings.instantLineCalls"));
     }
 }

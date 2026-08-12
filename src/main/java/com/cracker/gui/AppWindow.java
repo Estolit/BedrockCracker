@@ -10,7 +10,6 @@ import java.awt.event.ComponentEvent;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
-import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -48,22 +47,20 @@ public class AppWindow {
 	private static final int DEFAULT_FRAME_WIDTH = 690;
 	private static final int DEFAULT_FRAME_HEIGHT = 700;
 	
-	public static final float BASE_FONT_SIZE = 14f;
-	public static final Font MINECRAFT_FONT = loadFont("/fonts/MinecraftRegular-Bmg3.otf");
+	public static final float BASE_FONT_SIZE = 12f;
+	public static final Font MINECRAFT_FONT = loadFont("/fonts/Minecraftia-Regular-Fixed.ttf");
 	public static final Font MINECRAFT_FONT_BOLD = loadFont("/fonts/MinecraftBold-nMK1.otf");
 	
-	private static final String[] TAB_NAMES = {"Info", "Settings", "Reversal"};
-	
-	private static final Map<String, String> ACTIVE_ICONS = Map.of(
-			TAB_NAMES[0], "/images/oxeyedaisy_animation.gif",
-			TAB_NAMES[1], "/images/gear_animation.gif",
-			TAB_NAMES[2], "/images/hopper_animation.gif"
+	private static final List<String> ACTIVE_ICONS = List.of(
+			"/images/oxeyedaisy_animation.gif",
+			"/images/gear_animation.gif",
+			"/images/hopper_animation.gif"
 		);
 
-	private static final Map<String, String> INACTIVE_ICONS = Map.of(
-			TAB_NAMES[0], "/images/oxeyedaisy_icon.png",
-			TAB_NAMES[1], "/images/gear_icon.png",
-			TAB_NAMES[2], "/images/hopper_icon.png"
+	private static final List<String> INACTIVE_ICONS = List.of(
+			"/images/oxeyedaisy_icon.png",
+			"/images/gear_icon.png",
+			"/images/hopper_icon.png"
 		);
 	
 	private static final int PADDING = 8;
@@ -93,6 +90,8 @@ public class AppWindow {
 
     public void show() {
     	
+    	App.TRANSLATIONS.setListener(this::updateTranslations);
+    	
         frame = new JFrame(FRAME_NAME);
         
         URL iconUrl = AppWindow.class.getResource("/images/bedrock_icon.png");
@@ -110,9 +109,9 @@ public class AppWindow {
             reversalPanel.setDevMode(isDevMode());
         });
         
-        tabs.addTab(TAB_NAMES[0], infoPanel);
-        tabs.addTab(TAB_NAMES[1], settingsPanel);
-        tabs.addTab(TAB_NAMES[2], reversalPanel);
+        tabs.addTab(App.TRANSLATIONS.get("tab.info"), infoPanel);
+        tabs.addTab(App.TRANSLATIONS.get("tab.settings"), settingsPanel);
+        tabs.addTab(App.TRANSLATIONS.get("tab.reversal"), reversalPanel);
 
         statusLabel = new JLabel(" ");
         statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
@@ -174,6 +173,16 @@ public class AppWindow {
         }
     }
     
+    public void updateTranslations() {
+        infoPanel.updateTranslations();
+        settingsPanel.updateTranslations();
+        reversalPanel.updateTranslations();
+
+        tabs.setTitleAt(tabs.indexOfComponent(infoPanel), App.TRANSLATIONS.get("tab.info"));
+        tabs.setTitleAt(tabs.indexOfComponent(settingsPanel), App.TRANSLATIONS.get("tab.settings"));
+        tabs.setTitleAt(tabs.indexOfComponent(reversalPanel), App.TRANSLATIONS.get("tab.reversal"));
+    }
+    
     /*
      * Dynamic icons.
      * 
@@ -187,7 +196,7 @@ public class AppWindow {
 
         for (int tab = 0; tab < tabs.getTabCount(); tab++) {
         	
-        	tabs.setIconAt(tab, new ImageIcon(getClass().getResource(tab == selectedTab ? ACTIVE_ICONS.get(TAB_NAMES[tab]) : INACTIVE_ICONS.get(TAB_NAMES[tab]))));
+        	tabs.setIconAt(tab, new ImageIcon(getClass().getResource(tab == selectedTab ? ACTIVE_ICONS.get(tab) : INACTIVE_ICONS.get(tab))));
         }
     }
     
@@ -224,7 +233,7 @@ public class AppWindow {
     private void updateComponentFonts(java.awt.Component component, float fontSize) {
         if (component instanceof javax.swing.JComponent) {
         	
-            component.setFont(MINECRAFT_FONT_BOLD.deriveFont(fontSize));
+            component.setFont(MINECRAFT_FONT.deriveFont(fontSize));
         }
         
         if (component instanceof java.awt.Container) {

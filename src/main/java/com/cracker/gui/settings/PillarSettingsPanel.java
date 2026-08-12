@@ -13,6 +13,7 @@ import javax.swing.JComboBox;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import com.cracker.App;
 import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.NumberField;
@@ -32,6 +33,11 @@ public class PillarSettingsPanel extends JPanel {
 	
 	private static final ImageIcon PILLAR_ICON = new ImageIcon(PillarSettingsPanel.class.getResource("/images/crystal_icon.png"));
 	
+	private IconTitledBorder titledBorder = new IconTitledBorder(PILLAR_ICON);
+	private CenteredLabel endstoneHeightLabel = new CenteredLabel();
+	private CenteredLabel pillarWidthLabel = new CenteredLabel();
+	private CenteredLabel bedrockPosLabel = new CenteredLabel();
+	
 	private JTextField endstoneHeightField = new NumberField(5);
 	private JCheckBox widthEnabledCheck = new JCheckBox();
 	private JComboBox<Integer> widthBox = new JComboBox<Integer>(new Integer[]{3, 5, 7, 9});
@@ -40,10 +46,11 @@ public class PillarSettingsPanel extends JPanel {
 	private JTextField bedrockZField = new NumberField(4);
 	
 	public PillarSettingsPanel() {
+		
+		updateTranslations();
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
-        IconTitledBorder titledBorder = new IconTitledBorder("End Pillar", PILLAR_ICON);
         setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
         
         add(new EndstoneHeightEntryPanel());
@@ -58,7 +65,7 @@ public class PillarSettingsPanel extends JPanel {
 			
 	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	    	
-	        add(new CenteredLabel("Endstone height"));
+	        add(endstoneHeightLabel);
 	        add(Box.createVerticalStrut(5));
 	        endstoneHeightField.setMaximumSize(new Dimension(120, 45));
 	        add(endstoneHeightField); // Same as in design shi TODO
@@ -78,7 +85,7 @@ public class PillarSettingsPanel extends JPanel {
 	        widthRow.add(widthEnabledCheck);
 	        widthRow.add(widthBox);
 	        
-	        add(new CenteredLabel("Pillar width"));
+	        add(pillarWidthLabel);
 	        add(Box.createVerticalStrut(5));
 	        add(widthRow);
 	        add(Box.createVerticalStrut(12)); //What the hell is this TODO
@@ -111,7 +118,7 @@ public class PillarSettingsPanel extends JPanel {
 	        bedrockRow.add(bedrockYField);
 	        bedrockRow.add(bedrockZField);
 	        
-	    	add(new CenteredLabel("Bedrock position"));
+	    	add(bedrockPosLabel);
 	    	add(Box.createVerticalStrut(5));
 	        add(bedrockRow);
 		}
@@ -155,5 +162,12 @@ public class PillarSettingsPanel extends JPanel {
 	    bedrockXField.setText("");
 	    bedrockYField.setText("");
 	    bedrockZField.setText("");
+	}
+	
+	public void updateTranslations() {
+    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.pillar"));
+    	endstoneHeightLabel.setText(App.TRANSLATIONS.get("settings.endstoneHeight"));
+    	pillarWidthLabel.setText(App.TRANSLATIONS.get("settings.pillarWidth"));
+    	bedrockPosLabel.setText(App.TRANSLATIONS.get("settings.bedrockPosition"));
 	}
 }

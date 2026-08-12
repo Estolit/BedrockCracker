@@ -10,11 +10,11 @@ import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 
+import com.cracker.App;
 import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.NumberField;
@@ -34,6 +34,12 @@ public class MinecraftSettingsPanel extends JPanel {
 	private static final int PADDING = 25;
 	
 	private static final ImageIcon MINECRAFT_ICON = new ImageIcon(MinecraftSettingsPanel.class.getResource("/images/grass_icon.png"));
+	
+	private IconTitledBorder titledBorder = new IconTitledBorder(MINECRAFT_ICON);
+	private CenteredLabel versionRangeLabel = new CenteredLabel();
+	private CenteredLabel multiplayerLabel = new CenteredLabel();
+	private String playerNumberText;
+	private CenteredLabel renderDistanceLabel = new CenteredLabel();
 	
 	private JComboBox<MinecraftVersion> versionBox = new JComboBox<MinecraftVersion>();
 	private JCheckBox multiplayerCheck = new JCheckBox();
@@ -56,9 +62,10 @@ public class MinecraftSettingsPanel extends JPanel {
 	
 	public MinecraftSettingsPanel() {
 		
+		updateTranslations();
+		
 		setLayout(new GridLayout(GRID_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
-        IconTitledBorder titledBorder = new IconTitledBorder("Minecraft", MINECRAFT_ICON);
         setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
 
         add(new VersionEntryPanel());
@@ -74,7 +81,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	    	
 	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	        
-	        add(new CenteredLabel("Version range"));
+	        add(versionRangeLabel);
 	        add(Box.createVerticalStrut(5));
 	        add(versionBox);
 		}
@@ -125,7 +132,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	    	multiplayerRow.add(multiplayerCheck);
 	        multiplayerRow.add(playerNumberField);
 	        
-	    	add(new CenteredLabel("Multiplayer"));
+	    	add(multiplayerLabel);
 	    	add(Box.createVerticalStrut(5));
 	        add(multiplayerRow);
 	    }
@@ -143,15 +150,13 @@ public class MinecraftSettingsPanel extends JPanel {
 		
 		private void initPlayerNumberField() {
 			
-	        playerNumberField.putClientProperty("JTextField.placeholderText", "Players");
+	        playerNumberField.putClientProperty("JTextField.placeholderText", playerNumberText);
 
 	        playerNumberField.setEnabled(false);
 		}
 	}
 	
 	private class RenderDistanceEntryPanel extends JPanel {
-		
-		private JLabel renderDistanceLabel = new CenteredLabel("Render distance: " + "16");
 		
 		private RenderDistanceEntryPanel() {
 			
@@ -174,7 +179,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	        
 	        renderDistanceSlider.addChangeListener(e -> {
 	        	
-	            renderDistanceLabel.setText("Render distance: " + String.valueOf(renderDistanceSlider.getValue())); // Update the displayed value over the slider.
+	        	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
 	        });
 		}
 	}
@@ -207,4 +212,12 @@ public class MinecraftSettingsPanel extends JPanel {
 	    playerNumberField.setText("");
 	    renderDistanceSlider.setValue(renderDistanceSlider.getMaximum());
 	}
+	
+    public void updateTranslations() {
+    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.minecraft"));
+    	versionRangeLabel.setText(App.TRANSLATIONS.get("settings.versionRange"));
+    	multiplayerLabel.setText(App.TRANSLATIONS.get("settings.multiplayer"));
+    	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
+    	playerNumberText = App.TRANSLATIONS.get("settings.players");
+    }
 }

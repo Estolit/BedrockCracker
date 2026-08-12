@@ -242,4 +242,8 @@ public class ReversalPanel extends JPanel {
     }
 
   }
+  
+  public void updateTranslations() {
+	  
+  }
 }

@@ -12,6 +12,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import com.cracker.App;
 import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.NumberField;
@@ -32,21 +33,26 @@ public class MobSpawningSettingsPanel extends JPanel {
 	
 	private static final ImageIcon MOB_SPAWNING_ICON = new ImageIcon(MobSpawningSettingsPanel.class.getResource("/images/egg_icon.png"));
 	
+	private IconTitledBorder titledBorder = new IconTitledBorder(MOB_SPAWNING_ICON);
+	private CenteredLabel mobSwitchesLabel = new CenteredLabel();
+	private CenteredLabel controlChunkLabel = new CenteredLabel();
+	
 	private JCheckBox[] mobSwitchChecks = new JCheckBox[] {
-    		new JCheckBox(MobType.HOSTILE.toString()), 
-    		new JCheckBox(MobType.PASSIVE.toString()), 
-    		new JCheckBox(MobType.AMBIENT.toString()), 
-    		new JCheckBox(MobType.WATER.toString())};
+    		new JCheckBox(), 
+    		new JCheckBox(), 
+    		new JCheckBox(), 
+    		new JCheckBox()};
 	private JTextField controlChunkXField = new NumberField(4);
 	private JTextField controlChunkZField = new NumberField(4);
 	
 	private MobSwitchEntryPanel mobSwitchEntryPanel = new MobSwitchEntryPanel();
 	
 	public MobSpawningSettingsPanel() {
+		
+		updateTranslations();
 
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
-        IconTitledBorder titledBorder = new IconTitledBorder("Mob Spawning", MOB_SPAWNING_ICON);
         setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
     	
         add(mobSwitchEntryPanel);
@@ -61,7 +67,7 @@ public class MobSpawningSettingsPanel extends JPanel {
 		
 	        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-	        add(new CenteredLabel("Mob switches"));
+	        add(mobSwitchesLabel);
 	        add(Box.createVerticalStrut(5));
 	        
 	        JPanel switchesPanel = new JPanel();
@@ -116,7 +122,7 @@ public class MobSpawningSettingsPanel extends JPanel {
 	        controlChunkRow.add(controlChunkXField);
 	        controlChunkRow.add(controlChunkZField);
 
-	    	add(new CenteredLabel("Control chunk"));
+	    	add(controlChunkLabel);
 	    	add(Box.createVerticalStrut(5));
 	        add(controlChunkRow);
 		}
@@ -170,5 +176,15 @@ public class MobSpawningSettingsPanel extends JPanel {
 
 	    controlChunkXField.setText("");
 	    controlChunkZField.setText("");
+	}
+	
+	public void updateTranslations() {
+    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.mobSpawning"));
+    	mobSwitchesLabel.setText(App.TRANSLATIONS.get("settings.mobSwitches"));
+    	controlChunkLabel.setText(App.TRANSLATIONS.get("settings.controlChunk"));
+        mobSwitchChecks[0].setText(App.TRANSLATIONS.get("mob.hostile"));
+        mobSwitchChecks[1].setText(App.TRANSLATIONS.get("mob.passive"));
+        mobSwitchChecks[2].setText(App.TRANSLATIONS.get("mob.ambient"));
+        mobSwitchChecks[3].setText(App.TRANSLATIONS.get("mob.water"));
 	}
 }

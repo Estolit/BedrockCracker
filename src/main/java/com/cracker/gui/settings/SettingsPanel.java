@@ -300,4 +300,12 @@ public class SettingsPanel extends JPanel {
 		    clearButton.setIcon(EXPLOSION_ANIMATION);
 		    clearAnimationTimer.restart();
 		  }
-		}
+	  
+	  public void updateTranslations() {
+		  minecraftSettingsPanel.updateTranslations();
+		  pillarSettingsPanel.updateTranslations();
+		  designSettingsPanel.updateTranslations();
+		  mobSpawningSettingsPanel.updateTranslations();
+		  
+	  }
+}

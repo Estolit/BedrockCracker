@@ -12,11 +12,16 @@ import com.cracker.gui.AppWindow;
 public class IconTitledBorder extends TitledBorder {
 
   private final ImageIcon icon;
-
-  public IconTitledBorder(String title, ImageIcon icon) {
-    super(addSpacing(title, icon));
-    this.icon = icon;
-    setTitleFont(AppWindow.MINECRAFT_FONT_BOLD.deriveFont(AppWindow.BASE_FONT_SIZE));
+  
+  public IconTitledBorder(ImageIcon icon) {
+	super("");
+	this.icon = icon;
+	setTitleFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+  }
+  
+  @Override
+  public void setTitle(String title) {
+	  super.setTitle(addSpacing(title, icon));
   }
 
   @Override
@@ -36,7 +41,7 @@ public class IconTitledBorder extends TitledBorder {
 
     String offset = "";
 
-    for (int space = 0; space < icon.getIconWidth(); space += 6) {
+    for (int space = 0; space < icon.getIconWidth(); space += 3) {
       offset += " ";
     }
 

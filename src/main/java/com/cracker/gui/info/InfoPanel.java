@@ -1,43 +1,44 @@
 package com.cracker.gui.info;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Desktop;
+import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Toolkit;
-import java.awt.datatransfer.StringSelection;
 import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
-import javax.swing.SwingUtilities;
 
+import com.cracker.App;
 import com.cracker.gui.AppWindow;
 import com.cracker.gui.components.LeverCheckBox;
+import com.cracker.gui.components.LinkLabel;
+import com.cracker.translation.Language;
 
 @SuppressWarnings("serial")
 public class InfoPanel extends JPanel {
+	
+  private static final String TUTORIAL_LINK = "https://shattereddisk.github.io/rickroll/rickroll.mp4";
+  private static final String REPOSITORY_LINK = "https://github.com/Estolit/BedrockCracker";
 
-  AppWindow mainWindow;
-
-  private LeverCheckBox darkMode;
+  private AppWindow mainWindow;
+  
+  private JLabel welcomeLabel = new JLabel();
+  private LinkLabel tutorialLabel = new LinkLabel();
+  private LinkLabel repositoryLabel = new LinkLabel();
+  private JLabel creditsLabel = new JLabel();
+  private LeverCheckBox darkMode = new LeverCheckBox();
+  private LeverCheckBox devMode = new LeverCheckBox();
+  
+  private JComboBox<Language> languageBox = new JComboBox<Language>(Language.values());
 
   public boolean isDarkMode() {
     return darkMode.isSelected();
   }
-
-  private LeverCheckBox devMode;
 
   public boolean isDevMode() {
     return devMode.isSelected();
@@ -56,6 +57,10 @@ public class InfoPanel extends JPanel {
    */
 
   public InfoPanel(AppWindow mw) {
+	  
+	updateTranslations();
+	tutorialLabel.setUrl(TUTORIAL_LINK);
+	repositoryLabel.setUrl(REPOSITORY_LINK);
 
     mainWindow = mw;
 
@@ -74,21 +79,15 @@ public class InfoPanel extends JPanel {
     JPanel northPanel = new JPanel();
     northPanel.setLayout(new BoxLayout(northPanel, BoxLayout.Y_AXIS));
 
-    northPanel.add(new JLabel("Welcome!"));
+    northPanel.add(welcomeLabel);
 
     northPanel.add(Box.createVerticalStrut(8));
 
-    northPanel.add(createLinkLabel(
-        "In depth tutorial",
-        "https://shattereddisk.github.io/rickroll/rickroll.mp4"
-    ));
+    northPanel.add(tutorialLabel);
 
     northPanel.add(Box.createVerticalStrut(4));
 
-    northPanel.add(createLinkLabel(
-        "GitHub repository",
-        "https://github.com/Estolit/BedrockCracker"
-    ));
+    northPanel.add(repositoryLabel);
 
     return northPanel;
 
@@ -98,15 +97,22 @@ public class InfoPanel extends JPanel {
 
     JPanel southPanel = new JPanel();
     southPanel.setLayout(new BoxLayout(southPanel, BoxLayout.Y_AXIS));
+    
+    languageBox.setAlignmentX(JComboBox.LEFT_ALIGNMENT);
+    languageBox.setMaximumSize(new Dimension(120, 30));
+    languageBox.addActionListener(e -> {
+    	App.TRANSLATIONS.setLocale(((Language) languageBox.getSelectedItem()).locale());
+    });
+    southPanel.add(languageBox);
+    
+    southPanel.add(Box.createVerticalStrut(6));
 
-    darkMode = new LeverCheckBox("Dark Mode");
     darkMode.setSelected(true);
     southPanel.add(darkMode);
     darkMode.addActionListener(e -> {
       mainWindow.toggleDarkMode(darkMode.isSelected());
     });
 
-    devMode = new LeverCheckBox("Developer Mode");
     southPanel.add(devMode);
     southPanel.add(Box.createVerticalStrut(6));
 
@@ -121,7 +127,7 @@ public class InfoPanel extends JPanel {
 
     panel.add(Box.createVerticalStrut(6));
 
-    JLabel creditTitle = new JLabel("Credits");
+    JLabel creditTitle = creditsLabel;
     creditTitle.setFont(creditTitle.getFont().deriveFont(Font.BOLD));
     panel.add(creditTitle);
 
@@ -134,72 +140,22 @@ public class InfoPanel extends JPanel {
     };
 
     for (String[] pair : creditList) {
-      panel.add(createLinkLabel(pair[0], pair[1]));
+      LinkLabel linkLabel = new LinkLabel();
+      linkLabel.setText(pair[0]);
+      linkLabel.setUrl(pair[1]);
+      panel.add(linkLabel);
       panel.add(Box.createVerticalStrut(4));
     }
 
   }
-
-  /*
-   * External links.
-   *
-   * The following methods manage external links.
-   * The first one creates blue labels containing the desired display text, associated to a URL.
-   * The second method is called whenever the user clicks on the label, it will try opening the URL on the default web browser.
-   * The third method will offer alternative ways of accessing the URL if the web browser doesn't open.
-   */
-
-  private JLabel createLinkLabel(String text, String url) {
-    JLabel label = new JLabel(text);
-    label.setForeground(Color.CYAN.darker());
-    label.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-    label.addMouseListener(new MouseAdapter() {
-      @Override
-      public void mouseClicked(MouseEvent e) {
-        openInBrowser(url, "Open Link");
-
-      }
-    });
-
-    return label;
-  }
-
-  private void openInBrowser(String url, String title) {
-    if (!Desktop.isDesktopSupported()) {
-      showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
-      return;
-    }
-    Desktop desktop = Desktop.getDesktop();
-    if (!desktop.isSupported(Desktop.Action.BROWSE)) {
-      showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
-      return;
-    }
-    try {
-      desktop.browse(new URI(url));
-    } catch (IOException | URISyntaxException | UnsupportedOperationException ex) {
-      showOpenFallback(title, "Failed to open the link.", url);
-    }
-  }
-
-  private void showOpenFallback(String title, String reason, String url) {
-    try {
-      Toolkit.getDefaultToolkit()
-          .getSystemClipboard()
-          .setContents(new StringSelection(url), null);
-      JOptionPane.showMessageDialog(
-          SwingUtilities.getWindowAncestor(this),
-          reason + "\nThe URL was copied to your clipboard:\n" + url,
-          title,
-          JOptionPane.INFORMATION_MESSAGE
-      );
-    } catch (IllegalStateException ex) {
-      JOptionPane.showMessageDialog(
-          SwingUtilities.getWindowAncestor(this),
-          reason + "\nPlease open this URL manually:\n" + url,
-          title,
-          JOptionPane.INFORMATION_MESSAGE
-      );
-    }
+  
+  public void updateTranslations() {
+  	welcomeLabel.setText(App.TRANSLATIONS.get("info.welcome"));
+  	tutorialLabel.setText(App.TRANSLATIONS.get("info.tutorial"));
+  	repositoryLabel.setText(App.TRANSLATIONS.get("info.repository"));
+  	creditsLabel.setText(App.TRANSLATIONS.get("info.credits"));
+  	darkMode.setText(App.TRANSLATIONS.get("info.darkMode"));
+  	devMode.setText(App.TRANSLATIONS.get("info.devMode"));
+  	
   }
 }
