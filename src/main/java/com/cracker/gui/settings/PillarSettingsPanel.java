@@ -14,8 +14,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import com.cracker.App;
-import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.settings.PillarSettings;
 import com.cracker.util.Vec3i;
@@ -34,9 +34,9 @@ public class PillarSettingsPanel extends JPanel {
 	private static final ImageIcon PILLAR_ICON = new ImageIcon(PillarSettingsPanel.class.getResource("/images/crystal_icon.png"));
 	
 	private IconTitledBorder titledBorder = new IconTitledBorder(PILLAR_ICON);
-	private CenteredLabel endstoneHeightLabel = new CenteredLabel();
-	private CenteredLabel pillarWidthLabel = new CenteredLabel();
-	private CenteredLabel bedrockPosLabel = new CenteredLabel();
+	private InfoLabel endstoneHeightLabel = new InfoLabel();
+	private InfoLabel pillarWidthLabel = new InfoLabel();
+	private InfoLabel bedrockPosLabel = new InfoLabel();
 	
 	private JTextField endstoneHeightField = new NumberField(5);
 	private JCheckBox widthEnabledCheck = new JCheckBox();
@@ -166,8 +166,20 @@ public class PillarSettingsPanel extends JPanel {
 	
 	public void updateTranslations() {
     	titledBorder.setTitle(App.TRANSLATIONS.get("settings.pillar"));
+    	
     	endstoneHeightLabel.setText(App.TRANSLATIONS.get("settings.endstoneHeight"));
+    	//endstoneHeightLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	endstoneHeightLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.endstoneHeight"));
+    	endstoneHeightLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.endstoneHeight.tooltip"));
+    	
     	pillarWidthLabel.setText(App.TRANSLATIONS.get("settings.pillarWidth"));
-    	bedrockPosLabel.setText(App.TRANSLATIONS.get("settings.bedrockPosition"));
+    	//pillarWidthLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	pillarWidthLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.pillarWidth"));
+    	pillarWidthLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.pillarWidth.tooltip"));
+    	
+    	bedrockPosLabel.setText(App.TRANSLATIONS.get("settings.bedrockPos"));
+    	//bedrockPosLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	bedrockPosLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.bedrockPos"));
+    	bedrockPosLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.bedrockPos.tooltip"));
 	}
 }

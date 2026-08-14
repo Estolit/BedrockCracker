@@ -19,8 +19,8 @@ import javax.swing.SwingUtilities;
 
 import com.cracker.App;
 import com.cracker.design.Design;
-import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.DesignSettings;
@@ -39,9 +39,9 @@ public class DesignSettingsPanel extends JPanel {
 	private static final ImageIcon DESIGN_ICON = new ImageIcon(DesignSettingsPanel.class.getResource("/images/piston_icon.png"));
 	
 	private IconTitledBorder titledBorder = new IconTitledBorder(DESIGN_ICON);
-	private CenteredLabel presetLabel = new CenteredLabel();
-	private CenteredLabel defaultDelayLabel = new CenteredLabel();
-	private CenteredLabel instantLineCallsLabel = new CenteredLabel();
+	private InfoLabel presetLabel = new InfoLabel();
+	private InfoLabel defaultDelayLabel = new InfoLabel();
+	private InfoLabel instantLineCallsLabel = new InfoLabel();
 	
 	private JComboBox<String> designBox = new JComboBox<String>();
 	private JButton saveButton = new JButton("+");
@@ -257,8 +257,20 @@ public class DesignSettingsPanel extends JPanel {
     
     public void updateTranslations() {
     	titledBorder.setTitle(App.TRANSLATIONS.get("settings.design"));
+    	
     	presetLabel.setText(App.TRANSLATIONS.get("settings.preset"));
+       	//presetLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	presetLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.preset"));
+    	presetLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.preset.tooltip"));
+    	
     	defaultDelayLabel.setText(App.TRANSLATIONS.get("settings.defaultDelay"));
+       	//defaultDelayLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	defaultDelayLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.defaultDelay"));
+    	defaultDelayLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.defaultDelay.tooltip"));
+    	
     	instantLineCallsLabel.setText(App.TRANSLATIONS.get("settings.instantLineCalls"));
+       	//instantLineCallsLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	instantLineCallsLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.instantLineCalls"));
+    	instantLineCallsLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.instantLineCalls.tooltip"));
     }
 }

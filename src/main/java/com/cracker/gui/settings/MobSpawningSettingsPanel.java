@@ -13,8 +13,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 
 import com.cracker.App;
-import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MobType;
@@ -34,8 +34,8 @@ public class MobSpawningSettingsPanel extends JPanel {
 	private static final ImageIcon MOB_SPAWNING_ICON = new ImageIcon(MobSpawningSettingsPanel.class.getResource("/images/egg_icon.png"));
 	
 	private IconTitledBorder titledBorder = new IconTitledBorder(MOB_SPAWNING_ICON);
-	private CenteredLabel mobSwitchesLabel = new CenteredLabel();
-	private CenteredLabel controlChunkLabel = new CenteredLabel();
+	private InfoLabel mobSwitchesLabel = new InfoLabel();
+	private InfoLabel controlChunkLabel = new InfoLabel();
 	
 	private JCheckBox[] mobSwitchChecks = new JCheckBox[] {
     		new JCheckBox(), 
@@ -180,8 +180,17 @@ public class MobSpawningSettingsPanel extends JPanel {
 	
 	public void updateTranslations() {
     	titledBorder.setTitle(App.TRANSLATIONS.get("settings.mobSpawning"));
+    	
     	mobSwitchesLabel.setText(App.TRANSLATIONS.get("settings.mobSwitches"));
+    	//mobSwitchesLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	mobSwitchesLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.mobSwitches"));
+    	mobSwitchesLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.mobSwitches.tooltip"));
+    	
     	controlChunkLabel.setText(App.TRANSLATIONS.get("settings.controlChunk"));
+    	//controlChunkLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	controlChunkLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.controlChunk"));
+    	controlChunkLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.controlChunk.tooltip"));
+    	
         mobSwitchChecks[0].setText(App.TRANSLATIONS.get("mob.hostile"));
         mobSwitchChecks[1].setText(App.TRANSLATIONS.get("mob.passive"));
         mobSwitchChecks[2].setText(App.TRANSLATIONS.get("mob.ambient"));

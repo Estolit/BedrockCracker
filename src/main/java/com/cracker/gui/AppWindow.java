@@ -22,6 +22,7 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
+import javax.swing.ToolTipManager;
 import javax.swing.UIManager;
 
 import com.cracker.manipulation.Reversal;
@@ -89,6 +90,8 @@ public class AppWindow {
      */
 
     public void show() {
+    	
+    	ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
     	
     	App.TRANSLATIONS.setListener(this::updateTranslations);
     	

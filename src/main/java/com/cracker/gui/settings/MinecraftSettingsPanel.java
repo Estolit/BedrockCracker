@@ -15,8 +15,8 @@ import javax.swing.JSlider;
 import javax.swing.JTextField;
 
 import com.cracker.App;
-import com.cracker.gui.components.CenteredLabel;
 import com.cracker.gui.components.IconTitledBorder;
+import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
@@ -36,10 +36,10 @@ public class MinecraftSettingsPanel extends JPanel {
 	private static final ImageIcon MINECRAFT_ICON = new ImageIcon(MinecraftSettingsPanel.class.getResource("/images/grass_icon.png"));
 	
 	private IconTitledBorder titledBorder = new IconTitledBorder(MINECRAFT_ICON);
-	private CenteredLabel versionRangeLabel = new CenteredLabel();
-	private CenteredLabel multiplayerLabel = new CenteredLabel();
-	private String playerNumberText;
-	private CenteredLabel renderDistanceLabel = new CenteredLabel();
+	private InfoLabel versionRangeLabel = new InfoLabel();
+	private InfoLabel multiplayerLabel = new InfoLabel();
+	private String multiplayerPlaceholder;
+	private InfoLabel renderDistanceLabel = new InfoLabel();
 	
 	private JComboBox<MinecraftVersion> versionBox = new JComboBox<MinecraftVersion>();
 	private JCheckBox multiplayerCheck = new JCheckBox();
@@ -150,7 +150,7 @@ public class MinecraftSettingsPanel extends JPanel {
 		
 		private void initPlayerNumberField() {
 			
-	        playerNumberField.putClientProperty("JTextField.placeholderText", playerNumberText);
+	        playerNumberField.putClientProperty("JTextField.placeholderText", multiplayerPlaceholder);
 
 	        playerNumberField.setEnabled(false);
 		}
@@ -215,9 +215,21 @@ public class MinecraftSettingsPanel extends JPanel {
 	
     public void updateTranslations() {
     	titledBorder.setTitle(App.TRANSLATIONS.get("settings.minecraft"));
+    	
     	versionRangeLabel.setText(App.TRANSLATIONS.get("settings.versionRange"));
+    	//versionRangeLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	versionRangeLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.versionRange"));
+    	versionRangeLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.versionRange.tooltip"));
+    	
     	multiplayerLabel.setText(App.TRANSLATIONS.get("settings.multiplayer"));
+    	//multiplayerLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	multiplayerLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.multiplayer"));
+    	multiplayerLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.multiplayer.tooltip"));
+    	multiplayerPlaceholder = App.TRANSLATIONS.get("settings.multiplayer.placeholder");
+    	
     	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
-    	playerNumberText = App.TRANSLATIONS.get("settings.players");
+    	//renderDistanceLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
+    	renderDistanceLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.renderDistance"));
+    	renderDistanceLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.renderDistance.tooltip"));
     }
 }
