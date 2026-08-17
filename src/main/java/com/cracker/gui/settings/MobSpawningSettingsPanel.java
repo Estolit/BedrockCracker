@@ -48,8 +48,6 @@ public class MobSpawningSettingsPanel extends JPanel {
 	private MobSwitchEntryPanel mobSwitchEntryPanel = new MobSwitchEntryPanel();
 	
 	public MobSpawningSettingsPanel() {
-		
-		updateTranslations();
 
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         

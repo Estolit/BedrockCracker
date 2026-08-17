@@ -10,18 +10,10 @@ public final class Translations {
     
     private ResourceBundle bundle = ResourceBundle.getBundle(BASE_NAME, Locale.getDefault());
     
-    private TranslationListener listener;
-    
-    public interface TranslationListener {
-        void translationsChanged();
-    }
+    private Runnable translationListener;
 
-    public void setListener(TranslationListener listener) {
-        this.listener = listener;
-    }
-
-    private void notifyChange() {
-        if (listener != null) listener.translationsChanged();
+    public void setTranslationListener(Runnable listener) {
+    	translationListener = listener;
     }
 
     public String get(String key) {
@@ -34,6 +26,6 @@ public final class Translations {
 
     public void setLocale(Locale locale) {
         bundle = ResourceBundle.getBundle(BASE_NAME, locale);
-        notifyChange();
+        translationListener.run();
     }
 }

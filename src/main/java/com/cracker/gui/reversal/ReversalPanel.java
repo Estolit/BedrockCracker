@@ -6,46 +6,43 @@ import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
 
-import com.cracker.gui.AppWindow;
-import com.cracker.gui.settings.SettingsPanel;
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.gui.components.BottomBar;
 import com.cracker.gui.components.NumberField;
 
 @SuppressWarnings("serial")
 public class ReversalPanel extends JPanel {
-	
-  private static final ImageIcon TNT_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.png"));
-  private static final ImageIcon TNT_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.gif"));
-  private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/explosion.gif"));
-  private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
-  private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
-
-  private AppWindow appWindow;
+  
+  BottomBar bottomBar = new BottomBar();
 
   private final List<JTextField> hopperFields = new ArrayList<>();
 
-  public JButton runButton;
-  private JButton clearButton;
-  private JButton testButton;
+  private JButton testButton = new JButton("?");
   
-  private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
+  Random testRandom = new Random();
 
   public void setDevMode(boolean enabled) {
     testButton.setVisible(enabled);
+  }
+
+  public void setRunListener(Runnable listener) {
+    bottomBar.setRunListener(listener);
+  }
+  
+  public void setStatusListener(Consumer<String> listener) {
+	bottomBar.setStatusListener(listener);
   }
 
   /*
@@ -54,18 +51,18 @@ public class ReversalPanel extends JPanel {
    * bla bla bla
    */
 
-  public ReversalPanel(AppWindow appWindow) {
-
-    this.appWindow = appWindow;
+  public ReversalPanel() {
 
     final int PADDING = 10;
 
     setLayout(new BorderLayout());
     setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+    
+	bottomBar.setClearListener(this::clear);
+	bottomBar.setLeftComponent(new TestPanel());
 
     add(new ScrollPane(createHopperGrid()));
-
-    add(new ButtonPanel(), BorderLayout.SOUTH);
+    add(bottomBar, BorderLayout.SOUTH);
   }
 
   private JPanel createHopperGrid() {
@@ -151,76 +148,25 @@ public class ReversalPanel extends JPanel {
 
     return readings;
   }
-
-  private class ButtonPanel extends JPanel {
-
-    private ButtonPanel() {
-
-      setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-      JPanel bottomPanel = new JPanel(new BorderLayout());
-
-      JPanel buttonPanel = new JPanel();
-
-      runButton = new JButton("Run");
-      clearButton = new JButton("Clear");
-      testButton = new JButton("?");
-
-      runButton.setIcon(LEVER_OFF_ICON);
-      runButton.setPressedIcon(LEVER_ON_ICON);
-
-      clearButton.setIcon(TNT_ICON);
-
-      testButton.setVisible(false);
-
-      buttonPanel.add(runButton);
-      buttonPanel.add(clearButton);
-
-      JPanel testPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-      testPanel.add(testButton);
-
-      bottomPanel.add(buttonPanel, BorderLayout.EAST);
-      bottomPanel.add(testPanel, BorderLayout.WEST);
-
-      clearButton.addActionListener(e -> clearClicked());
-      testButton.addActionListener(e -> testClicked());
-      runButton.addActionListener(e -> appWindow.runClicked());
-
-      add(Box.createVerticalStrut(5));
-      add(new JSeparator());
-      add(Box.createVerticalStrut(10));
-      add(bottomPanel);
-    }
+  
+  private class TestPanel extends JPanel {
+	  
+	  private TestPanel() {
+		  
+		  setLayout(new FlowLayout(FlowLayout.LEFT));
+		  
+		  testButton.setVisible(false);
+		  testButton.addActionListener(e -> testClicked());
+		  
+		  add(testButton);
+	  }
   }
 
-  private void clearClicked() {
-	  
-    clearAnimationTimer.stop();
-	  
-    clearButton.setIcon(TNT_ANIMATION);
-    
-    int response = JOptionPane.showConfirmDialog(
-        SwingUtilities.getWindowAncestor(this),
-        "Are you sure you want to clear all fields in this tab?",
-        "Confirm Clear",
-        JOptionPane.YES_NO_OPTION
-    );
-
-    if (response != JOptionPane.YES_OPTION) {
-      clearButton.setIcon(TNT_ICON);
-      return;
-    }
-    clearButton.setIcon(EXPLOSION_ANIMATION);
+  private void clear() {
 
     for (JTextField field : hopperFields) {
       field.setText("");
     }
-
-    appWindow.setStatus("Cleared");
-    
-    clearButton.setIcon(EXPLOSION_ANIMATION);
-    clearAnimationTimer.restart();
-
   }
 
   private void testClicked() {
@@ -235,8 +181,6 @@ public class ReversalPanel extends JPanel {
       return;
     }
 
-    Random testRandom = new Random();
-
     for (JTextField field : hopperFields) {
       field.setText(Integer.toString(testRandom.nextInt(16)));
     }
@@ -244,6 +188,6 @@ public class ReversalPanel extends JPanel {
   }
   
   public void updateTranslations() {
-	  
+	bottomBar.updateTranslations();
   }
 }

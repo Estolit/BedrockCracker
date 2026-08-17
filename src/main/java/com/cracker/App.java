@@ -21,6 +21,6 @@ public class App {
     PROFILES.init();
     DESIGNS.init();
 	  
-    SwingUtilities.invokeLater(() -> new AppWindow().show());
+    SwingUtilities.invokeLater(() -> new AppWindow().display());
   }
 }

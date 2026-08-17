@@ -18,18 +18,10 @@ public class DesignStorage {
 
     private final Map<String, Design> designs = new HashMap<>();
 
-    private DesignStorageListener listener;
-    
-    public interface DesignStorageListener {
-    	void designChanged();
-    }
+    private Runnable designListener;
 
-    public void setListener(DesignStorageListener listener) {
-        this.listener = listener;
-    }
-
-    private void notifyChange() {
-        if (listener != null) listener.designChanged();
+    public void setDesignListener(Runnable listener) {
+        designListener = listener;
     }
 
     public void init() throws IOException {
@@ -71,7 +63,7 @@ public class DesignStorage {
 
         designs.put(design.name(), design);
 
-        notifyChange();
+        designListener.run();
     }
 
     public void delete(String designName) throws IOException {
@@ -82,6 +74,6 @@ public class DesignStorage {
 
         designs.remove(designName);
 
-        notifyChange();
+        designListener.run();
     }
 }

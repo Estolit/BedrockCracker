@@ -4,11 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
-import java.awt.Toolkit;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.IOException;
-import java.net.URL;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -38,7 +36,8 @@ import com.cracker.gui.settings.SettingsPanel;
 import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
-public class AppWindow {
+@SuppressWarnings("serial")
+public class AppWindow  extends JFrame {
 	
 	private static final String FRAME_NAME = "Bedrock Item RNG"; // TODO (Maybe change the name)
 	
@@ -66,19 +65,19 @@ public class AppWindow {
 	
 	private static final int PADDING = 8;
 	
-	private JFrame frame;
 	private JTabbedPane tabs;
 	
 	private TexturedPanel backgroundPanel;
 	
-	private InfoPanel infoPanel;
-	private SettingsPanel settingsPanel;
-	private ReversalPanel reversalPanel;
+	private InfoPanel infoPanel = new InfoPanel();
+	private SettingsPanel settingsPanel = new SettingsPanel();
+	private ReversalPanel reversalPanel = new ReversalPanel();
 
 	private JLabel statusLabel;
 	
-    public void setStatus(String text) { statusLabel.setText(text); }
-    public boolean isDevMode() { return infoPanel.isDevMode(); }
+    public void setStatus(String text) {
+    	statusLabel.setText(text);
+    }
     
     /*
      * Frame creation and initialization.
@@ -88,29 +87,33 @@ public class AppWindow {
      * At the bottom, the frame contains a label that will display information about the state and outputs of different processes in the program. It's blank on start.
      * Dark mode is enabled by default.
      */
-
-    public void show() {
+    
+    public void display() {
     	
+        setVisible(true);
+    }
+    
+    public AppWindow() {
+    	
+    	setName(FRAME_NAME);
+    	setIconImage((new ImageIcon(AppWindow.class.getResource("/images/bedrock_icon.png")).getImage()));
+    	setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    	
+        setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
+        setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
+        setLocationRelativeTo(null);
+        
     	ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
     	
-    	App.TRANSLATIONS.setListener(this::updateTranslations);
-    	
-        frame = new JFrame(FRAME_NAME);
-        
-        URL iconUrl = AppWindow.class.getResource("/images/bedrock_icon.png");
-        frame.setIconImage(Toolkit.getDefaultToolkit().getImage(iconUrl));
-        
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    	App.TRANSLATIONS.setTranslationListener(this::updateTranslations);
+        infoPanel.setDarkModeListener(this::toggleDarkMode);
+        infoPanel.setDevModeListener(reversalPanel::setDevMode);
+        settingsPanel.setRunListener(this::runClicked);
+        settingsPanel.setStatusListener(this::setStatus);
+        reversalPanel.setStatusListener(this::setStatus);
+        reversalPanel.setRunListener(this::runClicked);
         
         tabs = new JTabbedPane();
-        
-        infoPanel = new InfoPanel(this);
-        settingsPanel = new SettingsPanel(this);
-        reversalPanel = new ReversalPanel(this);
-        
-        infoPanel.addDevListener(e -> {
-            reversalPanel.setDevMode(isDevMode());
-        });
         
         tabs.addTab(App.TRANSLATIONS.get("tab.info"), infoPanel);
         tabs.addTab(App.TRANSLATIONS.get("tab.settings"), settingsPanel);
@@ -131,25 +134,20 @@ public class AppWindow {
     	backgroundPanel.setLayout(new BoxLayout(backgroundPanel, BoxLayout.Y_AXIS));
         backgroundPanel.add(mainPanel);
 
-        frame.setContentPane(backgroundPanel);
-        frame.setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
-        frame.setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
-        frame.setResizable(true);
+        setContentPane(backgroundPanel);
         
         tabs.addChangeListener(e -> updateIcons());
         
-        frame.addComponentListener(new ComponentAdapter() {
+        addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) { 
                 updateFontSizes();
             }
         });
         
-        updateIcons();
         toggleDarkMode(true);
-        
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+    	updateTranslations();
+        updateIcons();
     }
     
     /*
@@ -164,7 +162,7 @@ public class AppWindow {
         try {
         	
             UIManager.setLookAndFeel(dark ? new FlatDarkLaf() : new FlatLightLaf());
-            SwingUtilities.updateComponentTreeUI(frame);
+            SwingUtilities.updateComponentTreeUI(this);
             
             String path = (dark) ? "/images/tile_dark.png" : "/images/tile_light.png";
         	backgroundPanel.paint(path);
@@ -224,13 +222,13 @@ public class AppWindow {
     
     private void updateFontSizes() {
     	
-        int width = frame.getWidth();
-        int height = frame.getHeight();
+        int width = this.getWidth();
+        int height = this.getHeight();
         float base = Math.min(width, height) / 600f;
         float scaleFactor = Math.max(0.75f, Math.min(1.10f, base));
         float newFontSize = BASE_FONT_SIZE * scaleFactor;
         
-        updateComponentFonts(frame, newFontSize);
+        updateComponentFonts(this, newFontSize);
     }
     
     private void updateComponentFonts(java.awt.Component component, float fontSize) {
@@ -281,7 +279,7 @@ public class AppWindow {
 	    	statusLabel.setText("Incorrect number format.");
 	    	
 	        JOptionPane.showMessageDialog(
-		            frame,
+		            this,
 		            "Please enter valid numbers in all enabled fields.",
 		            "Invalid Input",
 		            JOptionPane.ERROR_MESSAGE
@@ -292,7 +290,7 @@ public class AppWindow {
 	    	statusLabel.setText("Incorrect information provided.");	
 	    	
 	        JOptionPane.showMessageDialog(
-		            frame,
+		            this,
 		            e.getMessage(),
 		            "Invalid Input",
 		            JOptionPane.ERROR_MESSAGE
@@ -303,7 +301,7 @@ public class AppWindow {
 	    	statusLabel.setText(e.getMessage());	
 	    	
 	        JOptionPane.showMessageDialog(
-		            frame,
+		            this,
 		            e.getMessage(),
 		            "Invalid Input",
 		            JOptionPane.ERROR_MESSAGE
@@ -314,7 +312,7 @@ public class AppWindow {
 	    	statusLabel.setText(e.getMessage());
 	        
             JOptionPane.showMessageDialog(
-                    frame,
+                    this,
                     "Fatal failure. Avoid chunk population and try again.",
                     "Attempt failure",
                     JOptionPane.ERROR_MESSAGE
@@ -360,7 +358,7 @@ public class AppWindow {
         
         
         JOptionPane.showMessageDialog(
-            frame,
+            this,
             stepsPanel,
             "Success!",
             JOptionPane.PLAIN_MESSAGE

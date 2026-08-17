@@ -5,21 +5,15 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
 import java.io.IOException;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-
-import com.cracker.gui.AppWindow;
-import com.cracker.gui.components.ConstrainedPanel;
+import com.cracker.gui.components.BottomBar;
 import com.cracker.gui.components.ScrollPane;
 import com.cracker.profiles.Profile;
 import com.cracker.App;
@@ -28,28 +22,33 @@ import com.cracker.settings.Settings;
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
 	
-	private static final ImageIcon TNT_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.png"));
-	private static final ImageIcon TNT_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.gif"));
-	private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/explosion.gif"));
-	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
-	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
+	private static final int GRID_ROWS = 2;
+	private static final int GRID_COLUMNS = 2;
 	
-	private AppWindow appWindow;
-
+	private static final int GAP_X = 10;
+	private static final int GAP_Y = 10;
+	
+	private static final int PADDING = 10;
+	
+	MinecraftSettingsPanel minecraftSettingsPanel = new MinecraftSettingsPanel();
+	PillarSettingsPanel pillarSettingsPanel = new PillarSettingsPanel();
+	DesignSettingsPanel designSettingsPanel = new DesignSettingsPanel();
+	MobSpawningSettingsPanel mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
+	
+	BottomBar bottomBar = new BottomBar();
+	
 	private JComboBox<String> profileBox;
 	
-	private JButton runButton;
-	private JButton clearButton;
-	
-	MinecraftSettingsPanel minecraftSettingsPanel;
-	PillarSettingsPanel pillarSettingsPanel;
-	DesignSettingsPanel designSettingsPanel;
-	MobSpawningSettingsPanel mobSpawningSettingsPanel;
-	
 	private ActionListener profileSelection = e -> profileSelected();
-	private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
 
+	public void setRunListener(Runnable listener) {
+	    bottomBar.setRunListener(listener);
+	}
 	
+    public void setStatusListener(Consumer<String> listener) {
+	  	bottomBar.setStatusListener(listener);
+    }
+    
     /*
      * Settings tab.
      * 
@@ -62,21 +61,12 @@ public class SettingsPanel extends JPanel {
      * A file selection for the schematic of the setup will also appear below the design selection.
      */
 
-    public SettingsPanel(AppWindow appWindow) {
+    public SettingsPanel() {
     	
-    	this.appWindow = appWindow;
-    	this.clearAnimationTimer.setRepeats(false);
-    	
-    	final int GRID_ROWS = 2;
-    	final int GRID_COLUMNS = 2;
-    	
-    	final int GAP_X = 10;
-    	final int GAP_Y = 10;
-    	
-    	final int MAX_CELL_WIDTH = 420;
-    	final int MAX_CELL_HEIGHT = 450;
-    	
-    	final int PADDING = 10;
+    	minecraftSettingsPanel.setVersionListener(designSettingsPanel::setVersion);
+    	minecraftSettingsPanel.notifyVersionChange();
+    	bottomBar.setClearListener(this::clear);
+    	bottomBar.setLeftComponent(new ProfilePanel());
     	
     	setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
@@ -85,23 +75,13 @@ public class SettingsPanel extends JPanel {
     	
     	settingsGrid.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
     	
-    	minecraftSettingsPanel = new MinecraftSettingsPanel();
-    	pillarSettingsPanel = new PillarSettingsPanel();
-    	designSettingsPanel = new DesignSettingsPanel();
-    	mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
+    	settingsGrid.add(minecraftSettingsPanel);
+    	settingsGrid.add(pillarSettingsPanel);
+    	settingsGrid.add(designSettingsPanel);
+    	settingsGrid.add(mobSpawningSettingsPanel);
     	
-    	minecraftSettingsPanel.setVersionChangeListener(designSettingsPanel::setVersion);
-    	minecraftSettingsPanel.notifyVersionChange();
-    	
-    	settingsGrid.add(new ConstrainedPanel(minecraftSettingsPanel, MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(new ConstrainedPanel(pillarSettingsPanel, MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(new ConstrainedPanel(designSettingsPanel, MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	settingsGrid.add(new ConstrainedPanel(mobSpawningSettingsPanel, MAX_CELL_WIDTH, MAX_CELL_HEIGHT));
-    	
-        add(new ScrollPane(new ConstrainedPanel(settingsGrid, GRID_COLUMNS * MAX_CELL_WIDTH, GRID_ROWS * MAX_CELL_HEIGHT)));
-        add(new ButtonPanel(), BorderLayout.SOUTH);
-        
-        //updatePosFields(); TODO
+        add(new ScrollPane(settingsGrid));
+        add(bottomBar, BorderLayout.SOUTH);
     }
     
 	/*
@@ -122,62 +102,33 @@ public class SettingsPanel extends JPanel {
     	    	mobSpawningSettingsPanel.parseSettings());
     }
     
-    private class ButtonPanel extends JPanel {
+    private class ProfilePanel extends JPanel {
+    	
+    	private ProfilePanel() {
+    		
+            setLayout(new FlowLayout(FlowLayout.LEFT));
 
-        private ButtonPanel() {
+            profileBox = new JComboBox<>();
+            profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
 
-          setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+            for (String profile : App.PROFILES.getProfiles().keySet()) {
+              profileBox.addItem(profile);
+            }
 
-          JPanel bottomPanel = new JPanel(new BorderLayout());
+            profileBox.setSelectedIndex(-1);
 
-          JPanel buttonPanel = new JPanel();
+            JButton saveButton = new JButton("+");
+            JButton deleteButton = new JButton("-");
 
-          runButton = new JButton("Run");
-          clearButton = new JButton("Clear");
+            profileBox.addActionListener(profileSelection);
+            saveButton.addActionListener(e -> saveProfileClicked());
+            deleteButton.addActionListener(e -> deleteProfileClicked());
 
-          runButton.setIcon(LEVER_OFF_ICON);
-          runButton.setPressedIcon(LEVER_ON_ICON);
-
-          clearButton.setIcon(TNT_ICON);
-
-          buttonPanel.add(runButton);
-          buttonPanel.add(clearButton);
-
-          JPanel profilePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-
-          profileBox = new JComboBox<>();
-          profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
-
-          for (String profile : App.PROFILES.getProfiles().keySet()) {
-            profileBox.addItem(profile);
-          }
-
-          profileBox.setSelectedIndex(-1);
-
-          JButton saveButton = new JButton("+");
-          JButton deleteButton = new JButton("-");
-
-          profileBox.addActionListener(profileSelection);
-          saveButton.addActionListener(e -> saveProfileClicked());
-          deleteButton.addActionListener(e -> deleteProfileClicked());
-
-          profilePanel.add(profileBox);
-          profilePanel.add(saveButton);
-          profilePanel.add(deleteButton);
-
-          bottomPanel.add(buttonPanel, BorderLayout.EAST);
-          bottomPanel.add(profilePanel, BorderLayout.WEST);
-
-          clearButton.addActionListener(e -> clearClicked());
-          runButton.addActionListener(e -> appWindow.runClicked());
-
-          add(Box.createVerticalStrut(5));
-          add(new JSeparator());
-          add(Box.createVerticalStrut(10));
-
-          add(bottomPanel);
-        }
-      }
+            add(profileBox);
+            add(saveButton);
+            add(deleteButton);
+    	}
+    }
 	
 	private void profileSelected() {
 		
@@ -199,8 +150,6 @@ public class SettingsPanel extends JPanel {
 		pillarSettingsPanel.loadSettings(settings.pillarSettings());
 		designSettingsPanel.loadSettings(settings.designSettings());
 		mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
-		
-		//updatePosFields(); TODO
 	}
 	
 	private void saveProfileClicked() {
@@ -267,45 +216,24 @@ public class SettingsPanel extends JPanel {
         profileBox.addActionListener(profileSelection);
 	}
     
-	  private void clearClicked() {
-		  
-		    clearAnimationTimer.stop();
-		  
-		    clearButton.setIcon(TNT_ANIMATION);
-		    
-		    int response = JOptionPane.showConfirmDialog(
-		        SwingUtilities.getWindowAncestor(this),
-		        "Are you sure you want to clear all fields in this tab?",
-		        "Confirm Clear",
-		        JOptionPane.YES_NO_OPTION
-		    );
-
-		    if (response != JOptionPane.YES_OPTION) {
-		      clearButton.setIcon(TNT_ICON);
-		      return;
-		    }
-		    clearButton.setIcon(EXPLOSION_ANIMATION);
-		    
-		    minecraftSettingsPanel.clearSettings();
-		    pillarSettingsPanel.clearSettings();
-		    designSettingsPanel.clearSettings();
-		    mobSpawningSettingsPanel.clearSettings();
-
-		    profileBox.removeActionListener(profileSelection);
-		    profileBox.setSelectedIndex(-1);
-		    profileBox.addActionListener(profileSelection);
-
-		    appWindow.setStatus("Cleared");
-		    
-		    clearButton.setIcon(EXPLOSION_ANIMATION);
-		    clearAnimationTimer.restart();
-		  }
+	private void clear() {
+		
+	    minecraftSettingsPanel.clearSettings();
+	    pillarSettingsPanel.clearSettings();
+	    designSettingsPanel.clearSettings();
+	    mobSpawningSettingsPanel.clearSettings();
+	    
+	    profileBox.removeActionListener(profileSelection);
+	    profileBox.setSelectedIndex(-1);
+	    profileBox.addActionListener(profileSelection);
+	}
 	  
-	  public void updateTranslations() {
-		  minecraftSettingsPanel.updateTranslations();
-		  pillarSettingsPanel.updateTranslations();
-		  designSettingsPanel.updateTranslations();
-		  mobSpawningSettingsPanel.updateTranslations();
-		  
-	  }
+	public void updateTranslations() {
+		minecraftSettingsPanel.updateTranslations();
+		pillarSettingsPanel.updateTranslations();
+		designSettingsPanel.updateTranslations();
+		mobSpawningSettingsPanel.updateTranslations();
+		
+		bottomBar.updateTranslations();
+	}
 }

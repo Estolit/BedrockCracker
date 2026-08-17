@@ -53,9 +53,7 @@ public class DesignSettingsPanel extends JPanel {
 	
 	public DesignSettingsPanel() {
 		
-		updateTranslations();
-		
-		App.DESIGNS.setListener(this::refreshDesigns);
+		App.DESIGNS.setDesignListener(this::refreshDesigns);
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
@@ -107,29 +105,6 @@ public class DesignSettingsPanel extends JPanel {
 	        designBox.addActionListener(e -> {
 	        	refreshPlaceholders();
 	        });
-		}
-		
-		private void refreshPlaceholders() {
-        	
-            String designName = (String) designBox.getSelectedItem();
-            
-            if (designName == null) return;
-            
-        	Design design = App.DESIGNS.getDesign(designName).orElse(null);
-            
-            if (design != null) {
-                
-                String instantLinePH = String.valueOf(design.instantLineCalls());
-                instantLineCallsField.putClientProperty("JTextField.placeholderText", instantLinePH);
-                
-                String defaultDelayPH = String.valueOf(design.defaultDelay());
-                defaultDelayField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
-                
-            } else {
-            	
-                instantLineCallsField.putClientProperty("JTextField.placeholderText", null);
-                defaultDelayField.putClientProperty("JTextField.placeholderText", null);
-            } 
 		}
 		
 		private void initButtons() {
@@ -187,6 +162,29 @@ public class DesignSettingsPanel extends JPanel {
         }
         
         designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
+        
+        refreshPlaceholders();
+	}
+	
+	private void refreshPlaceholders() {
+    	
+        String designName = (String) designBox.getSelectedItem();
+        
+    	Design design = App.DESIGNS.getDesign(designName).orElse(null);
+        
+        if (design != null) {
+            
+            String instantLinePH = String.valueOf(design.instantLineCalls());
+            instantLineCallsField.putClientProperty("JTextField.placeholderText", instantLinePH);
+            
+            String defaultDelayPH = String.valueOf(design.defaultDelay());
+            defaultDelayField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
+            
+        } else {
+        	
+            instantLineCallsField.putClientProperty("JTextField.placeholderText", null);
+            defaultDelayField.putClientProperty("JTextField.placeholderText", null);
+        } 
 	}
 	
     private void createDesignClicked() {

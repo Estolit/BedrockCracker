@@ -3,7 +3,7 @@ package com.cracker.gui.info;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.event.ActionListener;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -14,7 +14,6 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 
 import com.cracker.App;
-import com.cracker.gui.AppWindow;
 import com.cracker.gui.components.LeverCheckBox;
 import com.cracker.gui.components.LinkLabel;
 import com.cracker.translation.Language;
@@ -24,8 +23,6 @@ public class InfoPanel extends JPanel {
 	
   private static final String TUTORIAL_LINK = "https://shattereddisk.github.io/rickroll/rickroll.mp4";
   private static final String REPOSITORY_LINK = "https://github.com/Estolit/BedrockCracker";
-
-  private AppWindow mainWindow;
   
   private JLabel welcomeLabel = new JLabel();
   private LinkLabel tutorialLabel = new LinkLabel();
@@ -35,17 +32,16 @@ public class InfoPanel extends JPanel {
   private LeverCheckBox devMode = new LeverCheckBox();
   
   private JComboBox<Language> languageBox = new JComboBox<Language>(Language.values());
+  
+  private Consumer<Boolean> devModeListener;
+  private Consumer<Boolean> darkModeListener;
 
-  public boolean isDarkMode() {
-    return darkMode.isSelected();
+  public void setDevModeListener(Consumer<Boolean> listener) {
+    devModeListener = listener;
   }
-
-  public boolean isDevMode() {
-    return devMode.isSelected();
-  }
-
-  public void addDevListener(ActionListener listener) {
-    devMode.addActionListener(listener);
+  
+  public void setDarkModeListener(Consumer<Boolean> listener) {
+	darkModeListener = listener;
   }
 
   /*
@@ -56,13 +52,10 @@ public class InfoPanel extends JPanel {
    * The Developer Mode will display a test button in both Settings and Cracker tabs that will automatically fill the inputs with randomly generated working values.
    */
 
-  public InfoPanel(AppWindow mw) {
-	  
-	updateTranslations();
+  public InfoPanel() {
+	
 	tutorialLabel.setUrl(TUTORIAL_LINK);
 	repositoryLabel.setUrl(REPOSITORY_LINK);
-
-    mainWindow = mw;
 
     final int PADDING = 10;
 
@@ -106,15 +99,16 @@ public class InfoPanel extends JPanel {
     southPanel.add(languageBox);
     
     southPanel.add(Box.createVerticalStrut(6));
-
-    darkMode.setSelected(true);
+    
     southPanel.add(darkMode);
-    darkMode.addActionListener(e -> {
-      mainWindow.toggleDarkMode(darkMode.isSelected());
-    });
-
     southPanel.add(devMode);
+    
     southPanel.add(Box.createVerticalStrut(6));
+    
+    darkMode.setSelected(true);
+    
+    darkMode.addActionListener(e -> darkModeListener.accept(darkMode.isSelected()));
+    devMode.addActionListener(e -> devModeListener.accept(devMode.isSelected()));
 
     addCredits(southPanel);
 

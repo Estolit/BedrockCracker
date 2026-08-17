@@ -3,6 +3,7 @@ package com.cracker.gui.settings;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -46,23 +47,17 @@ public class MinecraftSettingsPanel extends JPanel {
 	private JTextField playerNumberField = new NumberField(5);
 	private JSlider renderDistanceSlider = new JSlider(1, 16, 16);
 	
-	private VersionChangeListener listener;
+	private Consumer<MinecraftVersion> versionListener;
 	
-	public interface VersionChangeListener { //Relocate? TODO
-	    void versionChanged(MinecraftVersion version);
+	public void setVersionListener(Consumer<MinecraftVersion>  listener) {
+	    versionListener = listener;
 	}
 	
-	public void setVersionChangeListener(VersionChangeListener listener) {
-	    this.listener = listener;
-	}
-
 	public void notifyVersionChange() {
-		listener.versionChanged((MinecraftVersion) versionBox.getSelectedItem());
+		versionListener.accept((MinecraftVersion) versionBox.getSelectedItem());
 	}
 	
 	public MinecraftSettingsPanel() {
-		
-		updateTranslations();
 		
 		setLayout(new GridLayout(GRID_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         

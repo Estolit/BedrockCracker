@@ -46,8 +46,6 @@ public class PillarSettingsPanel extends JPanel {
 	private JTextField bedrockZField = new NumberField(4);
 	
 	public PillarSettingsPanel() {
-		
-		updateTranslations();
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         

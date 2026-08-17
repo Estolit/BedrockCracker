@@ -29,7 +29,8 @@ public interface BetterToolTip {
 
     void setToolTipDescription(String description);
 
-    default JToolTip createImageToolTip(JComponent component) {
+    @SuppressWarnings("serial")
+	default JToolTip createImageToolTip(JComponent component) {
 
         JLabel iconLabel = new JLabel(getToolTipIcon());
         JLabel titleLabel = new JLabel(getToolTipTitle());

@@ -32,7 +32,6 @@ import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.schematic.Schematic;
 import com.cracker.gui.components.ScrollPane;
-import com.cracker.gui.components.ConstrainedPanel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.gui.components.SchematicRender;
 import com.cracker.gui.components.CenteredLabel;
@@ -84,7 +83,7 @@ public class DesignCreationPanel extends JPanel {
     	gbc.fill = GridBagConstraints.BOTH;
     	designGrid.add(metadataPanel, gbc);
     	
-        add(new ScrollPane(new ConstrainedPanel(designGrid, 800, 800)));
+        add(new ScrollPane(designGrid));
         add(new ButtonPanel(), BorderLayout.SOUTH);
 	}
 	
