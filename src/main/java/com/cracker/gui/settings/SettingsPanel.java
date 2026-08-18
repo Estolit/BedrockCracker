@@ -106,7 +106,7 @@ public class SettingsPanel extends JPanel {
     	
     	private ProfilePanel() {
     		
-            setLayout(new FlowLayout(FlowLayout.LEFT));
+    		setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
             profileBox = new JComboBox<>();
             profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");

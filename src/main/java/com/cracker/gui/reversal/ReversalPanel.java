@@ -153,7 +153,7 @@ public class ReversalPanel extends JPanel {
 	  
 	  private TestPanel() {
 		  
-		  setLayout(new FlowLayout(FlowLayout.LEFT));
+		  setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		  
 		  testButton.setVisible(false);
 		  testButton.addActionListener(e -> testClicked());

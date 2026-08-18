@@ -27,7 +27,7 @@ public class BottomBar extends JPanel {
 	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
 	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
 	
-	JPanel leftPanel = new JPanel();
+	JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 	
 	JButton runButton = new JButton();
 	JButton clearButton = new JButton();
@@ -73,7 +73,7 @@ public class BottomBar extends JPanel {
     	  
     	initButtons();
     	  
-    	setLayout(new FlowLayout(FlowLayout.RIGHT));
+    	setLayout(new FlowLayout(FlowLayout.RIGHT, 5, 0));
     	  
     	add(runButton);
     	add(clearButton);
