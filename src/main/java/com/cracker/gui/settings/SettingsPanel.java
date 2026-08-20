@@ -30,16 +30,16 @@ public class SettingsPanel extends JPanel {
 	
 	private static final int PADDING = 10;
 	
-	MinecraftSettingsPanel minecraftSettingsPanel = new MinecraftSettingsPanel();
-	PillarSettingsPanel pillarSettingsPanel = new PillarSettingsPanel();
-	DesignSettingsPanel designSettingsPanel = new DesignSettingsPanel();
-	MobSpawningSettingsPanel mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
+	private final MinecraftSettingsPanel minecraftSettingsPanel = new MinecraftSettingsPanel();
+	private final PillarSettingsPanel pillarSettingsPanel = new PillarSettingsPanel();
+	private final DesignSettingsPanel designSettingsPanel = new DesignSettingsPanel();
+	private final MobSpawningSettingsPanel mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
 	
-	BottomBar bottomBar = new BottomBar();
+	private final BottomBar bottomBar = new BottomBar();
 	
-	private JComboBox<String> profileBox;
+	private final JComboBox<String> profileBox= new JComboBox<>();
 	
-	private ActionListener profileSelection = e -> profileSelected();
+	private final ActionListener profileSelection = e -> profileSelected();
 
 	public void setRunListener(Runnable listener) {
 	    bottomBar.setRunListener(listener);
@@ -108,7 +108,6 @@ public class SettingsPanel extends JPanel {
     		
     		setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
-            profileBox = new JComboBox<>();
             profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
 
             for (String profile : App.PROFILES.getProfiles().keySet()) {

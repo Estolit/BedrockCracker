@@ -14,20 +14,12 @@ import javax.swing.JToolTip;
 @SuppressWarnings("serial")
 public class InfoLabel extends JPanel implements BetterToolTip {
 
+    private final DisplacedLabel label = new DisplacedLabel(0, 2.5f);
+    private final InfoIcon infoIcon = new InfoIcon();
+    
     private ImageIcon toolTipIcon;
     private String toolTipTitle;
     private String toolTipDescription;
-
-    private JLabel label = new JLabel() {
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.translate(0, 2.5);
-            super.paintComponent(g2);
-            g2.dispose();
-        }
-    };
-    private InfoIcon infoIcon = new InfoIcon();
 
     public InfoLabel() {
 
@@ -38,6 +30,25 @@ public class InfoLabel extends JPanel implements BetterToolTip {
         add(label);
         add(Box.createHorizontalStrut(5));
         add(infoIcon);
+    }
+    
+    private class DisplacedLabel extends JLabel {
+    	
+    	float xDisplacement;
+    	float yDisplacement;
+    	
+    	private DisplacedLabel(float xDisplacement, float yDisplacement) {
+    		this.xDisplacement = xDisplacement;
+    		this.yDisplacement = yDisplacement;
+    	}
+    	
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.translate(xDisplacement, yDisplacement);
+            super.paintComponent(g2);
+            g2.dispose();
+        }
     }
     
     public void setText(String text) {

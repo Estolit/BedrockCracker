@@ -19,6 +19,7 @@ import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.settings.PillarSettings;
 import com.cracker.util.Vec3i;
+import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
 public class PillarSettingsPanel extends JPanel {
@@ -33,17 +34,17 @@ public class PillarSettingsPanel extends JPanel {
 	
 	private static final ImageIcon PILLAR_ICON = new ImageIcon(PillarSettingsPanel.class.getResource("/images/crystal_icon.png"));
 	
-	private IconTitledBorder titledBorder = new IconTitledBorder(PILLAR_ICON);
-	private InfoLabel endstoneHeightLabel = new InfoLabel();
-	private InfoLabel pillarWidthLabel = new InfoLabel();
-	private InfoLabel bedrockPosLabel = new InfoLabel();
+	private final IconTitledBorder titledBorder = new IconTitledBorder(PILLAR_ICON);
+	private final InfoLabel endstoneHeightLabel = new InfoLabel();
+	private final InfoLabel pillarWidthLabel = new InfoLabel();
+	private final InfoLabel bedrockPosLabel = new InfoLabel();
 	
-	private JTextField endstoneHeightField = new NumberField(5);
-	private JCheckBox widthEnabledCheck = new JCheckBox();
-	private JComboBox<Integer> widthBox = new JComboBox<Integer>(new Integer[]{3, 5, 7, 9});
-	private JTextField bedrockXField = new NumberField(4);
-	private JTextField bedrockYField = new NumberField(4);
-	private JTextField bedrockZField = new NumberField(4);
+	private final JTextField endstoneHeightField = new NumberField(5);
+	private final JCheckBox widthEnabledCheck = new JCheckBox();
+	private final JComboBox<Integer> widthBox = new JComboBox<Integer>(new Integer[]{3, 5, 7, 9});
+	private final JTextField bedrockXField = new NumberField(4);
+	private final JTextField bedrockYField = new NumberField(4);
+	private final JTextField bedrockZField = new NumberField(4);
 	
 	public PillarSettingsPanel() {
     	
@@ -65,7 +66,7 @@ public class PillarSettingsPanel extends JPanel {
 	    	
 	        add(endstoneHeightLabel);
 	        add(Box.createVerticalStrut(5));
-	        endstoneHeightField.setMaximumSize(new Dimension(120, 45));
+	        endstoneHeightField.setMaximumSize(new Dimension(140, 50));
 	        add(endstoneHeightField); // Same as in design shi TODO
 	        add(Box.createVerticalStrut(5));
 		}
@@ -109,9 +110,9 @@ public class PillarSettingsPanel extends JPanel {
 	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 	    	
 	        JPanel bedrockRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
-	        bedrockXField.putClientProperty("JTextField.placeholderText", "X");
-	        bedrockYField.putClientProperty("JTextField.placeholderText", "Y");
-	        bedrockZField.putClientProperty("JTextField.placeholderText", "Z");
+	        bedrockXField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "X");
+	        bedrockYField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Y");
+	        bedrockZField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Z");
 	        bedrockRow.add(bedrockXField);
 	        bedrockRow.add(bedrockYField);
 	        bedrockRow.add(bedrockZField);

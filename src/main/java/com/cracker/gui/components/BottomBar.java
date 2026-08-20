@@ -27,10 +27,10 @@ public class BottomBar extends JPanel {
 	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
 	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
 	
-	JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+	private final JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 	
-	JButton runButton = new JButton();
-	JButton clearButton = new JButton();
+	private final JButton runButton = new JButton();
+	private final JButton clearButton = new JButton();
 	
 	private final Timer clearAnimationTimer = new Timer(2100, e -> clearButton.setIcon(TNT_ICON));
 	

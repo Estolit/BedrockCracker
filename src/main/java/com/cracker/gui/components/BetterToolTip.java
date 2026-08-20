@@ -50,8 +50,10 @@ public interface BetterToolTip {
 
         textPanel.add(titleLabel, BorderLayout.NORTH);
         textPanel.add(descriptionArea, BorderLayout.CENTER);
+        textPanel.setOpaque(false);
 
         JPanel contentPanel = new JPanel(new BorderLayout(15, 0));
+        contentPanel.setOpaque(false);
 
         contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 

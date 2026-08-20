@@ -24,6 +24,7 @@ import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.DesignSettings;
+import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
 public class DesignSettingsPanel extends JPanel {
@@ -38,18 +39,23 @@ public class DesignSettingsPanel extends JPanel {
 	
 	private static final ImageIcon DESIGN_ICON = new ImageIcon(DesignSettingsPanel.class.getResource("/images/piston_icon.png"));
 	
-	private IconTitledBorder titledBorder = new IconTitledBorder(DESIGN_ICON);
-	private InfoLabel presetLabel = new InfoLabel();
-	private InfoLabel defaultDelayLabel = new InfoLabel();
-	private InfoLabel instantLineCallsLabel = new InfoLabel();
+	private final IconTitledBorder titledBorder = new IconTitledBorder(DESIGN_ICON);
+	private final InfoLabel presetLabel = new InfoLabel();
+	private final InfoLabel defaultDelayLabel = new InfoLabel();
+	private final InfoLabel instantLineCallsLabel = new InfoLabel();
 	
-	private JComboBox<String> designBox = new JComboBox<String>();
-	private JButton saveButton = new JButton("+");
-    private JButton deleteButton = new JButton("-");
-    private JTextField defaultDelayField = new NumberField(5);
-    private JTextField instantLineCallsField = new NumberField(5);
+	private final JComboBox<String> designBox = new JComboBox<String>();
+	private final JButton saveButton = new JButton("+");
+    private final JButton deleteButton = new JButton("-");
+    private final JTextField defaultDelayField = new NumberField(5);
+    private final JTextField instantLineCallsField = new NumberField(5);
     
     private MinecraftVersion currentVersion;
+    
+	public void setVersion(MinecraftVersion version) {
+		currentVersion = version;
+		refreshDesigns();
+	}
 	
 	public DesignSettingsPanel() {
 		
@@ -97,7 +103,7 @@ public class DesignSettingsPanel extends JPanel {
 		private void initDesignBox() {
 	    	
 	        designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-	        designBox.setMaximumSize(new Dimension(120, 50));
+	        designBox.setMaximumSize(new Dimension(115, 50));
 	        designBox.setPrototypeDisplayValue("XXXXXXX");
 	        
 	        refreshDesigns();
@@ -110,7 +116,10 @@ public class DesignSettingsPanel extends JPanel {
 		private void initButtons() {
 			
 	        saveButton.setMaximumSize(new Dimension(25, 25));
+	        saveButton.setPreferredSize(new Dimension(25, 25));
+	        
 	        deleteButton.setMaximumSize(new Dimension(25, 25));
+	        deleteButton.setPreferredSize(new Dimension(25, 25));
 	        
 	        saveButton.addActionListener(e -> createDesignClicked());
 	    	deleteButton.addActionListener(e -> deleteDesignClicked());
@@ -125,7 +134,7 @@ public class DesignSettingsPanel extends JPanel {
 	    	
 	    	add(defaultDelayLabel);
 	    	add(Box.createVerticalStrut(5));
-	        defaultDelayField.setMaximumSize(new Dimension(120, 45));
+	        defaultDelayField.setMaximumSize(new Dimension(140, 50));
 	        add(defaultDelayField); // Maybe delete the strut and maybe add init method? TODO
 	        add(Box.createVerticalStrut(3));
 		}
@@ -139,52 +148,9 @@ public class DesignSettingsPanel extends JPanel {
 	    	
 	    	add(instantLineCallsLabel);
 	    	add(Box.createVerticalStrut(5));
-	        instantLineCallsField.setMaximumSize(new Dimension(120, 45)); // Add init method? TODO
+	        instantLineCallsField.setMaximumSize(new Dimension(140, 50)); // Add init method? TODO
 	        add(instantLineCallsField);
 		}
-	}
-	
-	public void setVersion(MinecraftVersion version) {
-		
-		currentVersion = version;
-		refreshDesigns();
-	}
-	
-	public void refreshDesigns() {
-		
-        designBox.removeAllItems();
-        
-        List<Design> compatibleDesigns = App.DESIGNS.getCompatible(currentVersion);
-        
-        for (Design design : compatibleDesigns) {
-        	
-        	designBox.addItem(design.name());
-        }
-        
-        designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
-        
-        refreshPlaceholders();
-	}
-	
-	private void refreshPlaceholders() {
-    	
-        String designName = (String) designBox.getSelectedItem();
-        
-    	Design design = App.DESIGNS.getDesign(designName).orElse(null);
-        
-        if (design != null) {
-            
-            String instantLinePH = String.valueOf(design.instantLineCalls());
-            instantLineCallsField.putClientProperty("JTextField.placeholderText", instantLinePH);
-            
-            String defaultDelayPH = String.valueOf(design.defaultDelay());
-            defaultDelayField.putClientProperty("JTextField.placeholderText", defaultDelayPH);
-            
-        } else {
-        	
-            instantLineCallsField.putClientProperty("JTextField.placeholderText", null);
-            defaultDelayField.putClientProperty("JTextField.placeholderText", null);
-        } 
 	}
 	
     private void createDesignClicked() {
@@ -252,6 +218,43 @@ public class DesignSettingsPanel extends JPanel {
 	    defaultDelayField.setText("");
 	    instantLineCallsField.setText("");
     }
+    
+	public void refreshDesigns() {
+		
+        designBox.removeAllItems();
+        
+        List<Design> compatibleDesigns = App.DESIGNS.getCompatible(currentVersion);
+        
+        for (Design design : compatibleDesigns) {
+        	
+        	designBox.addItem(design.name());
+        }
+        
+        designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
+        
+        refreshPlaceholders();
+	}
+	
+	private void refreshPlaceholders() {
+    	
+        String designName = (String) designBox.getSelectedItem();
+        
+    	Design design = App.DESIGNS.getDesign(designName).orElse(null);
+        
+        if (design != null) {
+            
+            String instantLinePH = String.valueOf(design.instantLineCalls());
+            instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, instantLinePH);
+            
+            String defaultDelayPH = String.valueOf(design.defaultDelay());
+            defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, defaultDelayPH);
+            
+        } else {
+        	
+            instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
+            defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
+        } 
+	}
     
     public void updateTranslations() {
     	titledBorder.setTitle(App.TRANSLATIONS.get("settings.design"));

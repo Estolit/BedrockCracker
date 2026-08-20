@@ -71,7 +71,7 @@ public class AppWindow  extends JFrame {
 	
 	private InfoPanel infoPanel = new InfoPanel();
 	private SettingsPanel settingsPanel = new SettingsPanel();
-	private ReversalPanel reversalPanel = new ReversalPanel();
+	private ReversalPanel reversalPanel;
 
 	private JLabel statusLabel;
 	
@@ -88,11 +88,6 @@ public class AppWindow  extends JFrame {
      * Dark mode is enabled by default.
      */
     
-    public void display() {
-    	
-        setVisible(true);
-    }
-    
     public AppWindow() {
     	
     	setName(FRAME_NAME);
@@ -103,7 +98,11 @@ public class AppWindow  extends JFrame {
         setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         setLocationRelativeTo(null);
         
+        FlatLightLaf.setup();
+        FlatDarkLaf.setup();
     	ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
+    	
+    	reversalPanel = new ReversalPanel();
     	
     	App.TRANSLATIONS.setTranslationListener(this::updateTranslations);
         infoPanel.setDarkModeListener(this::toggleDarkMode);
@@ -258,7 +257,7 @@ public class AppWindow  extends JFrame {
 	    try {
 	    	
         	Settings settings = settingsPanel.generateSettings();
-	        List<Integer> readings = reversalPanel.getReadings();
+	        List<Integer> readings = reversalPanel.generateReadings();
 	        
             checkRestrictions(settings);
 	        

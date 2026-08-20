@@ -19,6 +19,7 @@ import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MobType;
 import com.cracker.settings.MobSpawningSettings;
+import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
 public class MobSpawningSettingsPanel extends JPanel {
@@ -33,19 +34,17 @@ public class MobSpawningSettingsPanel extends JPanel {
 	
 	private static final ImageIcon MOB_SPAWNING_ICON = new ImageIcon(MobSpawningSettingsPanel.class.getResource("/images/egg_icon.png"));
 	
-	private IconTitledBorder titledBorder = new IconTitledBorder(MOB_SPAWNING_ICON);
-	private InfoLabel mobSwitchesLabel = new InfoLabel();
-	private InfoLabel controlChunkLabel = new InfoLabel();
+	private final IconTitledBorder titledBorder = new IconTitledBorder(MOB_SPAWNING_ICON);
+	private final InfoLabel mobSwitchesLabel = new InfoLabel();
+	private final InfoLabel controlChunkLabel = new InfoLabel();
 	
-	private JCheckBox[] mobSwitchChecks = new JCheckBox[] {
+	private final JCheckBox[] mobSwitchChecks = new JCheckBox[] {
     		new JCheckBox(), 
     		new JCheckBox(), 
     		new JCheckBox(), 
     		new JCheckBox()};
-	private JTextField controlChunkXField = new NumberField(4);
-	private JTextField controlChunkZField = new NumberField(4);
-	
-	private MobSwitchEntryPanel mobSwitchEntryPanel = new MobSwitchEntryPanel();
+	private final JTextField controlChunkXField = new NumberField(4);
+	private final JTextField controlChunkZField = new NumberField(4);
 	
 	public MobSpawningSettingsPanel() {
 
@@ -53,7 +52,7 @@ public class MobSpawningSettingsPanel extends JPanel {
         
         setBorder(BorderFactory.createCompoundBorder(titledBorder, BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING)));
     	
-        add(mobSwitchEntryPanel);
+        add(new MobSwitchEntryPanel());
         add(new ControlChunkPosEntryPanel());
 	}
 	
@@ -92,21 +91,6 @@ public class MobSpawningSettingsPanel extends JPanel {
 	            	refreshPlaceholders();
 	            });
 	        }
-		}
-		
-		public void refreshPlaceholders() {
-        	
-            boolean mobSpawning = !(
-                    mobSwitchChecks[0].isSelected() &&
-                    mobSwitchChecks[1].isSelected() &&
-                    mobSwitchChecks[2].isSelected() &&
-                    mobSwitchChecks[3].isSelected());
-            
-            controlChunkXField.setEnabled(mobSpawning);
-            controlChunkZField.setEnabled(mobSpawning);
-            
-            controlChunkXField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "X");
-            controlChunkZField.putClientProperty("JTextField.placeholderText", !mobSpawning ? "-" : "Z");
 		}
 	}
 	
@@ -162,7 +146,7 @@ public class MobSpawningSettingsPanel extends JPanel {
 		controlChunkXField.setText(mobSpawningSettings.mobSpawning() ? String.valueOf(mobSpawningSettings.controlChunkPos().getX()) : "");
 		controlChunkZField.setText(mobSpawningSettings.mobSpawning() ? String.valueOf(mobSpawningSettings.controlChunkPos().getZ()) : "");
 		
-		mobSwitchEntryPanel.refreshPlaceholders();
+		refreshPlaceholders();
 	}
 	
 	public void clearSettings() {
@@ -174,6 +158,21 @@ public class MobSpawningSettingsPanel extends JPanel {
 
 	    controlChunkXField.setText("");
 	    controlChunkZField.setText("");
+	}
+	
+	public void refreshPlaceholders() {
+    	
+        boolean mobSpawning = !(
+                mobSwitchChecks[0].isSelected() &&
+                mobSwitchChecks[1].isSelected() &&
+                mobSwitchChecks[2].isSelected() &&
+                mobSwitchChecks[3].isSelected());
+        
+        controlChunkXField.setEnabled(mobSpawning);
+        controlChunkZField.setEnabled(mobSpawning);
+        
+        controlChunkXField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, !mobSpawning ? "-" : "X");
+        controlChunkZField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, !mobSpawning ? "-" : "Z");
 	}
 	
 	public void updateTranslations() {

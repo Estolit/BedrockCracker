@@ -22,6 +22,7 @@ import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.MinecraftSettings;
+import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
 public class MinecraftSettingsPanel extends JPanel {
@@ -36,16 +37,15 @@ public class MinecraftSettingsPanel extends JPanel {
 	
 	private static final ImageIcon MINECRAFT_ICON = new ImageIcon(MinecraftSettingsPanel.class.getResource("/images/grass_icon.png"));
 	
-	private IconTitledBorder titledBorder = new IconTitledBorder(MINECRAFT_ICON);
-	private InfoLabel versionRangeLabel = new InfoLabel();
-	private InfoLabel multiplayerLabel = new InfoLabel();
-	private String multiplayerPlaceholder;
-	private InfoLabel renderDistanceLabel = new InfoLabel();
+	private final IconTitledBorder titledBorder = new IconTitledBorder(MINECRAFT_ICON);
+	private final InfoLabel versionRangeLabel = new InfoLabel();
+	private final InfoLabel multiplayerLabel = new InfoLabel();
+	private final InfoLabel renderDistanceLabel = new InfoLabel();
 	
-	private JComboBox<MinecraftVersion> versionBox = new JComboBox<MinecraftVersion>();
-	private JCheckBox multiplayerCheck = new JCheckBox();
-	private JTextField playerNumberField = new NumberField(5);
-	private JSlider renderDistanceSlider = new JSlider(1, 16, 16);
+	private final JComboBox<MinecraftVersion> versionBox = new JComboBox<MinecraftVersion>();
+	private final JCheckBox multiplayerCheck = new JCheckBox();
+	private final JTextField playerNumberField = new NumberField(5);
+	private final JSlider renderDistanceSlider = new JSlider(1, 16, 16);
 	
 	private Consumer<MinecraftVersion> versionListener;
 	
@@ -89,7 +89,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	        
 	        versionBox.setSelectedIndex(0);
 	        versionBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-	        versionBox.setMaximumSize(new Dimension(120, 50));
+	        versionBox.setMaximumSize(new Dimension(140, 50));
 	        
 	        versionBox.addActionListener(e -> {
 	        	
@@ -134,7 +134,6 @@ public class MinecraftSettingsPanel extends JPanel {
 		
 		private void initMultiplayerCheck() {
 			
-	        multiplayerCheck = new JCheckBox();
 	        multiplayerCheck.setAlignmentX(JCheckBox.CENTER_ALIGNMENT);
 			
 	        multiplayerCheck.addActionListener(e -> {
@@ -144,8 +143,6 @@ public class MinecraftSettingsPanel extends JPanel {
 		}
 		
 		private void initPlayerNumberField() {
-			
-	        playerNumberField.putClientProperty("JTextField.placeholderText", multiplayerPlaceholder);
 
 	        playerNumberField.setEnabled(false);
 		}
@@ -220,7 +217,7 @@ public class MinecraftSettingsPanel extends JPanel {
     	//multiplayerLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	multiplayerLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.multiplayer"));
     	multiplayerLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.multiplayer.tooltip"));
-    	multiplayerPlaceholder = App.TRANSLATIONS.get("settings.multiplayer.placeholder");
+        playerNumberField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, App.TRANSLATIONS.get("settings.multiplayer.placeholder"));
     	
     	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
     	//renderDistanceLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));

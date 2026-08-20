@@ -35,9 +35,6 @@ public class TexturedPanel extends JPanel {
     }
   }
 
-  public TexturedPanel() {
-  }
-
   @Override
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
