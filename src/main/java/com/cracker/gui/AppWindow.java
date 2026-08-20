@@ -29,7 +29,6 @@ import com.cracker.settings.Settings;
 import com.cracker.App;
 import com.cracker.design.Design;
 import com.cracker.gui.components.TexturedPanel;
-import com.cracker.gui.components.TransparentPanel;
 import com.cracker.gui.info.InfoPanel;
 import com.cracker.gui.reversal.ReversalPanel;
 import com.cracker.gui.settings.SettingsPanel;
@@ -122,10 +121,11 @@ public class AppWindow  extends JFrame {
         statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
         statusLabel.setOpaque(true);
         
-        TransparentPanel mainPanel = new TransparentPanel();
-        mainPanel.setLayout(new BorderLayout());
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setOpaque(false);
         mainPanel.add(tabs, BorderLayout.CENTER);
         mainPanel.add(statusLabel, BorderLayout.SOUTH);
+        
         mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
         mainPanel.setMaximumSize(new Dimension(1000, 1000));
         
