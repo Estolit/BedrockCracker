@@ -13,11 +13,15 @@ import javax.swing.JComboBox;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import com.cracker.App;
+import com.cracker.exception.AppException;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.settings.PillarSettings;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.cracker.util.Vec3i;
 import com.formdev.flatlaf.FlatClientProperties;
 
@@ -123,24 +127,32 @@ public class PillarSettingsPanel extends JPanel {
 		}
 	}
 	
-	public PillarSettings parseSettings() {
-		
-		Vec3i bedrockPos = new Vec3i(
-				bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim()),
-				Integer.parseInt(bedrockYField.getText().trim()),
-				bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));
-		
-		boolean forceWidth = widthEnabledCheck.isSelected();
-		
-		int pillarWidth = widthEnabledCheck.isSelected() ? (Integer) widthBox.getSelectedItem() : 0;
-		
-		int endstoneHeight = Integer.parseInt(endstoneHeightField.getText().trim());
-    	
-    	return new PillarSettings(
-    			bedrockPos,
-    			forceWidth,
-    			pillarWidth,
-    			endstoneHeight);
+	public PillarSettings parseSettings() throws AppException {
+		try {
+			Vec3i bedrockPos = new Vec3i(
+					bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim()),
+					Integer.parseInt(bedrockYField.getText().trim()),
+					bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));
+			
+			boolean forceWidth = widthEnabledCheck.isSelected();
+			
+			int pillarWidth = widthEnabledCheck.isSelected() ? (Integer) widthBox.getSelectedItem() : 0;
+			
+			int endstoneHeight = Integer.parseInt(endstoneHeightField.getText().trim());
+	    	
+	    	return new PillarSettings(
+	    			bedrockPos,
+	    			forceWidth,
+	    			pillarWidth,
+	    			endstoneHeight);
+	    	
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
 	}
 	
 	public void loadSettings(PillarSettings pillarSettings) {
@@ -164,21 +176,21 @@ public class PillarSettingsPanel extends JPanel {
 	}
 	
 	public void updateTranslations() {
-    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.pillar"));
+    	titledBorder.setTitle(Translations.INSTANCE.get(MessageKey.PILLAR));
     	
-    	endstoneHeightLabel.setText(App.TRANSLATIONS.get("settings.endstoneHeight"));
+    	endstoneHeightLabel.setText(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT));
     	//endstoneHeightLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	endstoneHeightLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.endstoneHeight"));
-    	endstoneHeightLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.endstoneHeight.tooltip"));
+    	endstoneHeightLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT));
+    	endstoneHeightLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT_TOOLTIP));
     	
-    	pillarWidthLabel.setText(App.TRANSLATIONS.get("settings.pillarWidth"));
+    	pillarWidthLabel.setText(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH));
     	//pillarWidthLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	pillarWidthLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.pillarWidth"));
-    	pillarWidthLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.pillarWidth.tooltip"));
+    	pillarWidthLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH));
+    	pillarWidthLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH_TOOLTIP));
     	
-    	bedrockPosLabel.setText(App.TRANSLATIONS.get("settings.bedrockPos"));
+    	bedrockPosLabel.setText(Translations.INSTANCE.get(MessageKey.BEDROCK_POS));
     	//bedrockPosLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	bedrockPosLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.bedrockPos"));
-    	bedrockPosLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.bedrockPos.tooltip"));
+    	bedrockPosLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.BEDROCK_POS));
+    	bedrockPosLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.BEDROCK_POS_TOOLTIP));
 	}
 }

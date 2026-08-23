@@ -26,8 +26,14 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.Settings;
-import com.cracker.App;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.cracker.design.Design;
+import com.cracker.design.DesignStorage;
+import com.cracker.exception.AppException;
+import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.TexturedPanel;
 import com.cracker.gui.info.InfoPanel;
 import com.cracker.gui.reversal.ReversalPanel;
@@ -103,7 +109,7 @@ public class AppWindow  extends JFrame {
     	
     	reversalPanel = new ReversalPanel();
     	
-    	App.TRANSLATIONS.setTranslationListener(this::updateTranslations);
+    	Translations.INSTANCE.setTranslationListener(this::updateTranslations);
         infoPanel.setDarkModeListener(this::toggleDarkMode);
         infoPanel.setDevModeListener(reversalPanel::setDevMode);
         settingsPanel.setRunListener(this::runClicked);
@@ -113,9 +119,9 @@ public class AppWindow  extends JFrame {
         
         tabs = new JTabbedPane();
         
-        tabs.addTab(App.TRANSLATIONS.get("tab.info"), infoPanel);
-        tabs.addTab(App.TRANSLATIONS.get("tab.settings"), settingsPanel);
-        tabs.addTab(App.TRANSLATIONS.get("tab.reversal"), reversalPanel);
+        tabs.addTab(null, infoPanel);
+        tabs.addTab(null, settingsPanel);
+        tabs.addTab(null, reversalPanel);
 
         statusLabel = new JLabel(" ");
         statusLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
@@ -178,9 +184,9 @@ public class AppWindow  extends JFrame {
         settingsPanel.updateTranslations();
         reversalPanel.updateTranslations();
 
-        tabs.setTitleAt(tabs.indexOfComponent(infoPanel), App.TRANSLATIONS.get("tab.info"));
-        tabs.setTitleAt(tabs.indexOfComponent(settingsPanel), App.TRANSLATIONS.get("tab.settings"));
-        tabs.setTitleAt(tabs.indexOfComponent(reversalPanel), App.TRANSLATIONS.get("tab.reversal"));
+        tabs.setTitleAt(tabs.indexOfComponent(infoPanel), Translations.INSTANCE.get(MessageKey.INFO));
+        tabs.setTitleAt(tabs.indexOfComponent(settingsPanel), Translations.INSTANCE.get(MessageKey.SETTINGS));
+        tabs.setTitleAt(tabs.indexOfComponent(reversalPanel), Translations.INSTANCE.get(MessageKey.REVERSAL));
     }
     
     /*
@@ -253,9 +259,7 @@ public class AppWindow  extends JFrame {
 	 */
 
     public void runClicked() {
-    	
 	    try {
-	    	
         	Settings settings = settingsPanel.generateSettings();
 	        List<Integer> readings = reversalPanel.generateReadings();
 	        
@@ -264,7 +268,7 @@ public class AppWindow  extends JFrame {
 	        Reversal reversal = new Reversal(readings);
 	        reversal.reverseSeed();
 	        
-	        Design design = App.DESIGNS.getDesign(settings.designSettings().designName()).orElse(null);
+	        Design design = DesignStorage.INSTANCE.getDesign(settings.designSettings().designName());
             
         	Simulation sim = new Simulation(settings, reversal.getReversedSeed(), design);
         	sim.simulate();
@@ -273,51 +277,10 @@ public class AppWindow  extends JFrame {
             
             displaySteps(sim);
 	        
-	    } catch (NumberFormatException e) {
-	    	
-	    	statusLabel.setText("Incorrect number format.");
-	    	
-	        JOptionPane.showMessageDialog(
-		            this,
-		            "Please enter valid numbers in all enabled fields.",
-		            "Invalid Input",
-		            JOptionPane.ERROR_MESSAGE
-	        );
-	        
-	    } catch (IllegalArgumentException e) {
-	    	
-	    	statusLabel.setText("Incorrect information provided.");	
-	    	
-	        JOptionPane.showMessageDialog(
-		            this,
-		            e.getMessage(),
-		            "Invalid Input",
-		            JOptionPane.ERROR_MESSAGE
-	        );
-	        
-	    } catch (IOException e) {
-	    	
+	    } catch (AppException e) {
 	    	statusLabel.setText(e.getMessage());	
-	    	
-	        JOptionPane.showMessageDialog(
-		            this,
-		            e.getMessage(),
-		            "Invalid Input",
-		            JOptionPane.ERROR_MESSAGE
-	        );
-	        
-	    } catch (RuntimeException e) {
-	    	
-	    	statusLabel.setText(e.getMessage());
-	        
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Fatal failure. Avoid chunk population and try again.",
-                    "Attempt failure",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            e.printStackTrace();
-	    } 
+	    	ExceptionHandler.handle(e);
+	    }
     }
     
     /*
@@ -328,14 +291,20 @@ public class AppWindow  extends JFrame {
      * ... TODO (Add more)
      */
     
-    private void checkRestrictions(Settings settings) {
+    private void checkRestrictions(Settings settings) throws AppException {
     	
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() < 7) {
-            throw new IllegalArgumentException("End Pillar can't be that short.");
+            throw new AppException(
+            		OperationKey.SIMULATION,
+            		ErrorKey.PILLAR_TOO_SHORT
+            	);
         }
         
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() > 38) {
-            throw new IllegalArgumentException("End Pillar can't be that tall.");
+            throw new AppException(
+            		OperationKey.SIMULATION,
+            		ErrorKey.PILLAR_TOO_TALL
+            	);
         }
         
     }

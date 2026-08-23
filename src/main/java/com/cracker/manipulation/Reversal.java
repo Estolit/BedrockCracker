@@ -1,5 +1,8 @@
 package com.cracker.manipulation;
 
+import com.cracker.exception.AppException;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
 import com.seedfinding.latticg.reversal.DynamicProgram;
 import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;
 import com.seedfinding.latticg.util.LCG;
@@ -26,7 +29,7 @@ public class Reversal {
     this.readings = readings;
   }
 
-  public void reverseSeed() {
+  public void reverseSeed() throws AppException {
 
     DynamicProgram dp = DynamicProgram.create(lcg);
 
@@ -34,9 +37,9 @@ public class Reversal {
       dp.add(JavaCalls.nextInt(INVENTORIES_ABOVE_HOPPER).equalTo(readings.get(index)));
     }
 
-    reversedSeed =
-        dp.reverse()
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("Reversal failed. Proceed at own risk."));
+    reversedSeed = dp.reverse().findFirst().orElseThrow(() -> new AppException(
+    		OperationKey.REVERSAL,
+    		ErrorKey.REVERSAL_FAILURE
+    	));
   }
 }

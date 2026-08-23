@@ -7,8 +7,9 @@ import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 
-import com.cracker.App;
 import com.cracker.gui.components.InfoLabel;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class HopperHeader extends JPanel {
@@ -37,11 +38,11 @@ public class HopperHeader extends JPanel {
     
     public void updateTranslations() {
     	
-	    hopperInfoLabel.setText(App.TRANSLATIONS.get("reversal.hopperReadings"));
+	    hopperInfoLabel.setText(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS));
 	    hopperInfoLabel.setToolTipIcon(null);
-	    hopperInfoLabel.setToolTipTitle(App.TRANSLATIONS.get("reversal.hopperReadings"));
-	    hopperInfoLabel.setToolTipDescription(App.TRANSLATIONS.get("reversal.hopperReadings.tooltip"));
+	    hopperInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS));
+	    hopperInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS_TOOLTIP));
 	    
-	    useCoordsCheck.setText(App.TRANSLATIONS.get("reversal.useCoordinates"));
+	    useCoordsCheck.setText(Translations.INSTANCE.get(MessageKey.USE_COORDINATES));
     }
 }

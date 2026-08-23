@@ -15,17 +15,17 @@ import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-import com.cracker.App;
-import com.cracker.gui.settings.SettingsPanel;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class BottomBar extends JPanel {
 	
-	private static final ImageIcon TNT_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.png"));
-	private static final ImageIcon TNT_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/tnt.gif"));
-	private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(SettingsPanel.class.getResource("/images/explosion.gif"));
-	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_off.png"));
-	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(SettingsPanel.class.getResource("/images/lever_on.png"));
+	private static final ImageIcon TNT_ICON = new ImageIcon(BottomBar.class.getResource("/images/tnt.png"));
+	private static final ImageIcon TNT_ANIMATION = new ImageIcon(BottomBar.class.getResource("/images/tnt.gif"));
+	private static final ImageIcon EXPLOSION_ANIMATION = new ImageIcon(BottomBar.class.getResource("/images/explosion.gif"));
+	private static final ImageIcon LEVER_OFF_ICON = new ImageIcon(BottomBar.class.getResource("/images/lever_off.png"));
+	private static final ImageIcon LEVER_ON_ICON = new ImageIcon(BottomBar.class.getResource("/images/lever_on.png"));
 	
 	private final JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 	
@@ -127,7 +127,7 @@ public class BottomBar extends JPanel {
     }
 	
 	public void updateTranslations() {
-      runButton.setText(App.TRANSLATIONS.get("button.run"));
-	  clearButton.setText(App.TRANSLATIONS.get("button.clear"));
+      runButton.setText(Translations.INSTANCE.get(MessageKey.RUN));
+	  clearButton.setText(Translations.INSTANCE.get(MessageKey.CLEAR));
 	}
   }

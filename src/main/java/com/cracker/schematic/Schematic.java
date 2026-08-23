@@ -5,6 +5,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.zip.GZIPInputStream;
 
+import com.cracker.exception.AppException;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
+
 public final class Schematic {
 
   public record Block(int id, int data, int x, int y, int z) {
@@ -49,13 +53,16 @@ public final class Schematic {
     }
   }
 
-  public static SchematicData load(File file) throws IOException {
+  public static SchematicData load(File file) throws AppException {
     try (DataInputStream in = new DataInputStream(
         new GZIPInputStream(new FileInputStream(file)))) {
 
       // Validate NBT format
       if (in.readByte() != 10) {
-        throw new IOException("Invalid NBT format");
+        throw new AppException(
+        		OperationKey.READ_SCHEMATIC,
+        		ErrorKey.SCHEMATIC_INVALID_NBT_FORMAT
+        	);
       }
 
       // Skip root name
@@ -129,13 +136,26 @@ public final class Schematic {
       }
 
       if (width != 240 || height == 0 || length != 240) {
-        throw new IOException("Invalid schematic dimensions");
+        throw new AppException(
+        		OperationKey.READ_SCHEMATIC,
+        		ErrorKey.SCHEMATIC_INVALID_DIMENSIONS
+        	);
       }
       if (blocks == null) {
-        throw new IOException("No block data found");
+        throw new AppException(
+        		OperationKey.READ_SCHEMATIC,
+        		ErrorKey.SCHEMATIC_NO_BLOCK_DATA
+        	);
       }
 
       return new SchematicData(width, height, length, blocks, blockData);
+      
+    } catch (IOException e) {
+    	throw new AppException(
+    			OperationKey.READ_SCHEMATIC,
+    			ErrorKey.SCHEMATIC_IO_ERROR,
+    			e
+    		);
     }
   }
 

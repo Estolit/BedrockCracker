@@ -2,7 +2,7 @@ package com.cracker.gui.settings;
 
 import java.awt.Dimension;
 import java.awt.GridLayout;
-import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -17,13 +17,19 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-import com.cracker.App;
 import com.cracker.design.Design;
+import com.cracker.design.DesignStorage;
+import com.cracker.exception.AppException;
+import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.DesignSettings;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
@@ -51,6 +57,7 @@ public class DesignSettingsPanel extends JPanel {
     private final JTextField instantLineCallsField = new NumberField(5);
     
     private MinecraftVersion currentVersion;
+    private HashMap<String, Design> availableDesigns = new HashMap<String, Design>();
     
 	public void setVersion(MinecraftVersion version) {
 		currentVersion = version;
@@ -59,7 +66,7 @@ public class DesignSettingsPanel extends JPanel {
 	
 	public DesignSettingsPanel() {
 		
-		App.DESIGNS.setDesignListener(this::refreshDesigns);
+		DesignStorage.INSTANCE.setDesignListener(this::refreshDesigns);
     	
         setLayout(new GridLayout(DYNAMIC_ROWS, GRID_COLUMNS, GAP_X, GAP_Y));
         
@@ -84,8 +91,6 @@ public class DesignSettingsPanel extends JPanel {
 	    	
 	    	JPanel buttonColumn = new JPanel();
 	    	buttonColumn.setLayout(new BoxLayout(buttonColumn, BoxLayout.Y_AXIS));
-	        
-			refreshDesigns();
 			
 			buttonColumn.add(saveButton);
 			buttonColumn.add(deleteButton);
@@ -96,8 +101,6 @@ public class DesignSettingsPanel extends JPanel {
 	        add(presetLabel);
 	        add(Box.createVerticalStrut(5));
 	        add(designRow);
-	        
-	        refreshPlaceholders();
 		}
 		
 		private void initDesignBox() {
@@ -168,42 +171,60 @@ public class DesignSettingsPanel extends JPanel {
     }
     
     private void deleteDesignClicked() {
-    	
-        String designName = (String) designBox.getSelectedItem();
-        
-        if (designName == null) return;
-
-        int response = JOptionPane.showConfirmDialog(
-        		SwingUtilities.getWindowAncestor(this),
-                "Delete design \"" + designName + "\"?",
-                "Confirm Design Deletion",
-                JOptionPane.YES_NO_OPTION
-        );
-
-        if (response != JOptionPane.YES_OPTION) return;
-        
-        try {
-			App.DESIGNS.delete(designName);
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+    	try {
+	        String designName = (String) designBox.getSelectedItem();
+	        
+	        if (designName == null) return;
+	
+	        int response = JOptionPane.showConfirmDialog(
+	        		SwingUtilities.getWindowAncestor(this),
+	                "Delete design \"" + designName + "\"?",
+	                "Confirm Design Deletion",
+	                JOptionPane.YES_NO_OPTION
+	        );
+	
+	        if (response != JOptionPane.YES_OPTION) return;
+	        
+			DesignStorage.INSTANCE.delete(designName);
+			
+    	} catch (AppException e) {
+    		ExceptionHandler.handle(e);
+    	}
     }
     
-    public DesignSettings parseSettings() {
-    	
-		String designName = designBox.getSelectedItem().toString();
-		
-    	//int instantLineCalls = instantLineField.getText().equals("") ? designEntry.instantLineCalls() : Integer.parseInt(instantLineField.getText().trim()); 
-		int instantLineCalls = Integer.parseInt(instantLineCallsField.getText().trim()); 
-		
-		//int defaultGameticks = gameticksField.getText().equals("") ? designEntry.defaultDelay() : Integer.parseInt(gameticksField.getText().trim());
-		int defaultDelay = Integer.parseInt(defaultDelayField.getText().trim());
-    	
-    	return new DesignSettings(
-    			designName,
-    			instantLineCalls,
-    			defaultDelay);
+    public DesignSettings parseSettings() throws AppException {
+    	try {
+    		String designName;
+    		int instantLineCalls;
+    		int defaultDelay;
+    		
+    		Design design;
+    		if (!availableDesigns.isEmpty()) {
+    			
+    			designName = (String) designBox.getSelectedItem().toString();
+    			design = availableDesigns.get(designName);
+    	    	instantLineCalls = instantLineCallsField.getText().equals("") ? design.instantLineCalls() : Integer.parseInt(instantLineCallsField.getText().trim());
+    	    	defaultDelay = defaultDelayField.getText().equals("") ? design.defaultDelay() : Integer.parseInt(defaultDelayField.getText().trim());
+    	    	
+    		} else {
+    			
+    			designName = null;
+    			instantLineCalls = Integer.parseInt(instantLineCallsField.getText().trim()); 
+    			defaultDelay = Integer.parseInt(defaultDelayField.getText().trim());
+    		}
+	    	
+	    	return new DesignSettings(
+	    			designName,
+	    			instantLineCalls,
+	    			defaultDelay);
+	    
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
     }
     
     public void loadSettings(DesignSettings designSettings) {
@@ -221,12 +242,14 @@ public class DesignSettingsPanel extends JPanel {
     
 	public void refreshDesigns() {
 		
+		availableDesigns.clear();
         designBox.removeAllItems();
         
-        List<Design> compatibleDesigns = App.DESIGNS.getCompatible(currentVersion);
+        List<Design> compatibleDesigns = DesignStorage.INSTANCE.getCompatible(currentVersion);
         
         for (Design design : compatibleDesigns) {
         	
+        	availableDesigns.put(design.name(), design);
         	designBox.addItem(design.name());
         }
         
@@ -236,42 +259,37 @@ public class DesignSettingsPanel extends JPanel {
 	}
 	
 	private void refreshPlaceholders() {
-    	
-        String designName = (String) designBox.getSelectedItem();
-        
-    	Design design = App.DESIGNS.getDesign(designName).orElse(null);
-        
-        if (design != null) {
-            
-            String instantLinePH = String.valueOf(design.instantLineCalls());
-            instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, instantLinePH);
-            
-            String defaultDelayPH = String.valueOf(design.defaultDelay());
-            defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, defaultDelayPH);
-            
-        } else {
-        	
-            instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
-            defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
-        } 
+    	if (availableDesigns.isEmpty()) {
+		    instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
+		    defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, null);
+		    
+		} else {
+			Design design = availableDesigns.get((String) designBox.getSelectedItem());
+			
+		    String instantLinePH = String.valueOf(design.instantLineCalls());
+		    instantLineCallsField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, instantLinePH);
+		    
+		    String defaultDelayPH = String.valueOf(design.defaultDelay());
+		    defaultDelayField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, defaultDelayPH);
+		}
 	}
     
     public void updateTranslations() {
-    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.design"));
+    	titledBorder.setTitle(Translations.INSTANCE.get(MessageKey.DESIGN));
     	
-    	presetLabel.setText(App.TRANSLATIONS.get("settings.preset"));
+    	presetLabel.setText(Translations.INSTANCE.get(MessageKey.PRESET));
        	//presetLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	presetLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.preset"));
-    	presetLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.preset.tooltip"));
+    	presetLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.PRESET));
+    	presetLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PRESET));
     	
-    	defaultDelayLabel.setText(App.TRANSLATIONS.get("settings.defaultDelay"));
+    	defaultDelayLabel.setText(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY));
        	//defaultDelayLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	defaultDelayLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.defaultDelay"));
-    	defaultDelayLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.defaultDelay.tooltip"));
+    	defaultDelayLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY));
+    	defaultDelayLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY_TOOLTIP));
     	
-    	instantLineCallsLabel.setText(App.TRANSLATIONS.get("settings.instantLineCalls"));
+    	instantLineCallsLabel.setText(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS));
        	//instantLineCallsLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	instantLineCallsLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.instantLineCalls"));
-    	instantLineCallsLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.instantLineCalls.tooltip"));
+    	instantLineCallsLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS));
+    	instantLineCallsLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS_TOOLTIP));
     }
 }

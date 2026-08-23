@@ -13,10 +13,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 
-import com.cracker.App;
 import com.cracker.gui.components.LeverCheckBox;
 import com.cracker.gui.components.LinkLabel;
 import com.cracker.translation.Language;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class InfoPanel extends JPanel {
@@ -94,7 +95,7 @@ public class InfoPanel extends JPanel {
     languageBox.setAlignmentX(JComboBox.LEFT_ALIGNMENT);
     languageBox.setMaximumSize(new Dimension(120, 30));
     languageBox.addActionListener(e -> {
-    	App.TRANSLATIONS.setLocale(((Language) languageBox.getSelectedItem()).locale());
+    	Translations.INSTANCE.setLocale(((Language) languageBox.getSelectedItem()).locale());
     });
     southPanel.add(languageBox);
     
@@ -144,12 +145,12 @@ public class InfoPanel extends JPanel {
   }
   
   public void updateTranslations() {
-  	welcomeLabel.setText(App.TRANSLATIONS.get("info.welcome"));
-  	tutorialLabel.setText(App.TRANSLATIONS.get("info.tutorial"));
-  	repositoryLabel.setText(App.TRANSLATIONS.get("info.repository"));
-  	creditsLabel.setText(App.TRANSLATIONS.get("info.credits"));
-  	darkMode.setText(App.TRANSLATIONS.get("info.darkMode"));
-  	devMode.setText(App.TRANSLATIONS.get("info.devMode"));
+  	welcomeLabel.setText(Translations.INSTANCE.get(MessageKey.WELCOME));
+  	tutorialLabel.setText(Translations.INSTANCE.get(MessageKey.TUTORIAL));
+  	repositoryLabel.setText(Translations.INSTANCE.get(MessageKey.REPOSITORY));
+  	creditsLabel.setText(Translations.INSTANCE.get(MessageKey.CREDITS));
+  	darkMode.setText(Translations.INSTANCE.get(MessageKey.DARK_MODE));
+  	devMode.setText(Translations.INSTANCE.get(MessageKey.DEV_MODE));
   	
   }
 }

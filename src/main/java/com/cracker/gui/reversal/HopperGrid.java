@@ -16,8 +16,11 @@ import javax.swing.JSeparator;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
+import com.cracker.exception.AppException;
 import com.cracker.gui.components.NumberField;
 import com.cracker.manipulation.Reversal;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
 import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
@@ -198,15 +201,23 @@ public class HopperGrid extends JPanel {
         }
 	}
     
-    public List<Integer> parseReadings() {
-    	
-        List<Integer> readings = new ArrayList<>();
-
-        for (JTextField field : hopperFields) {
-          readings.add(Integer.valueOf(field.getText().trim()));
-        }
-
-        return readings;
+    public List<Integer> parseReadings() throws AppException {
+    	try {
+	        List<Integer> readings = new ArrayList<>();
+	
+	        for (JTextField field : hopperFields) {
+	          readings.add(Integer.valueOf(field.getText().trim()));
+	        }
+	
+	        return readings;
+	        
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
     }
     
     public void fillRandomly() {

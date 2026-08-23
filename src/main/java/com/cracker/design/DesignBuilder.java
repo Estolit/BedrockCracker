@@ -5,11 +5,8 @@ import com.cracker.minecraft.ChunkData;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
-import com.cracker.schematic.Schematic;
 import com.cracker.schematic.Schematic.SchematicData;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,9 +32,7 @@ public final class DesignBuilder {
      * The chunksEntry, containing the relative to the player ChunkPos, the heightmap, the non-air blocks, the solid blocks and the sectionTop, calculated from the highest block in the chunk.
      */
 
-    public Design build(String name, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls, File schematicFile) throws IOException {
-    	
-        SchematicData schematic = Schematic.load(schematicFile);
+    public Design build(String name, List<MinecraftVersion> compatibleVersions, int defaultDelay, int instantLineCalls, SchematicData schematicData) {
         
         HashMap<ChunkPos, ChunkData> chunkMap = new HashMap<ChunkPos, ChunkData>();
         
@@ -60,9 +55,9 @@ public final class DesignBuilder {
         				int z = worldPosZ + dz;
         				int y = -1;
         				
-        		        for (int dy = schematic.height() - 1; dy >= 0; dy--) {
+        		        for (int dy = schematicData.height() - 1; dy >= 0; dy--) {
         		        	
-        		        	int id = schematic.getBlockId(x, dy, z);
+        		        	int id = schematicData.getBlockId(x, dy, z);
         		        	
         		        	if (id == 0) continue;
         		        	
@@ -72,7 +67,7 @@ public final class DesignBuilder {
         		        		break;
         		        	}
         		        	
-        		        	if (!NON_HEIGHT_RAISING_BLOCKS.contains(schematic.getBlockId(x, dy, z))) {
+        		        	if (!NON_HEIGHT_RAISING_BLOCKS.contains(schematicData.getBlockId(x, dy, z))) {
         		        		
         		        		chunkHeightmap[dx][dz] = dy;
         		        		
@@ -87,11 +82,11 @@ public final class DesignBuilder {
         					
         		        	if (compatibleVersions.contains(MinecraftVersion.V1_8)) {
         		        		
-        		        		if (SOLID_BLOCKS.contains(schematic.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
+        		        		if (SOLID_BLOCKS.contains(schematicData.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
         		        		
         		        	} else {
         		        		
-            					if (schematic.getBlockId(x, dy, z) != 0) nonAirBlocks.add(new Vec3i(dx, dy, dz));
+            					if (schematicData.getBlockId(x, dy, z) != 0) nonAirBlocks.add(new Vec3i(dx, dy, dz));
         		        	}
         				}
         			}

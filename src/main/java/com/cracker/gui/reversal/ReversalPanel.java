@@ -11,6 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.exception.AppException;
 import com.cracker.gui.components.BottomBar;
 
 @SuppressWarnings("serial")
@@ -74,7 +75,7 @@ public class ReversalPanel extends JPanel {
 	  }
   }
 
-  public List<Integer> generateReadings() {
+  public List<Integer> generateReadings() throws AppException {
 
 	  return hopperGrid.parseReadings();
   }

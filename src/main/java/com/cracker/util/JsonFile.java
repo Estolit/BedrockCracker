@@ -14,11 +14,11 @@ public final class JsonFile {
     private JsonFile() {}
 
     public static <T> T read(File file, Class<T> type) throws IOException {
-        return MAPPER.readValue(file, type);
+    	return MAPPER.readValue(file, type);
     }
 
     public static <T> T read(File file, TypeReference<T> type) throws IOException {
-        return MAPPER.readValue(file, type);
+    	return MAPPER.readValue(file, type);
     }
 
     public static void write(File file, Object value) throws IOException {
@@ -26,6 +26,6 @@ public final class JsonFile {
 
         if (parent != null) parent.mkdirs();
 
-        MAPPER.writeValue(file, value);
+    	MAPPER.writeValue(file, value);
     }
 }

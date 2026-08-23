@@ -8,7 +8,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -23,14 +22,18 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
-import com.cracker.App;
 import com.cracker.design.Design;
 import com.cracker.design.DesignBuilder;
+import com.cracker.design.DesignStorage;
+import com.cracker.exception.AppException;
+import com.cracker.exception.ExceptionHandler;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.schematic.Schematic;
+import com.cracker.schematic.Schematic.SchematicData;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
 import com.cracker.gui.components.ScrollPane;
 import com.cracker.gui.components.NumberField;
 import com.cracker.gui.components.SchematicRender;
@@ -47,7 +50,7 @@ public class DesignCreationPanel extends JPanel {
 	private JTextField instantLineField;
 	
 	private final SchematicRender schematicViewer = new SchematicRender();
-	private File schematicFile;
+	private SchematicData schematicData;
 	
 	private final DesignBuilder designBuilder = new DesignBuilder();
 	
@@ -218,60 +221,62 @@ public class DesignCreationPanel extends JPanel {
     }
 	
 	private void loadSchematic() {
-    	
-    	FileDialog schematicDialog = null;
-    	
-        schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
-        schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
-        schematicDialog.setVisible(true);
-        
-        String fileName = schematicDialog.getFile();
-        String dirName = schematicDialog.getDirectory();
-        if (fileName != null && dirName != null) {
-            schematicFile = new File(dirName, fileName);
-            try {
-				schematicViewer.loadSchematic(Schematic.load(schematicFile));
-				generateButton.setEnabled(true);
-			} catch (IOException e) {
-	            JOptionPane.showMessageDialog(
-	            		SwingUtilities.getWindowAncestor(this),
-	                    "Couldn't load the .schematic file.",
-	                    "Error",
-	                    JOptionPane.ERROR_MESSAGE
-	            );
-	            generateButton.setEnabled(false);
-	            
-			}
+		try {
+	    	FileDialog schematicDialog = null;
+	    	
+	        schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
+	        schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
+	        schematicDialog.setVisible(true);
+	        
+	        String fileName = schematicDialog.getFile();
+	        String dirName = schematicDialog.getDirectory();
+	        
+	        if (fileName == null || dirName == null) throw new AppException(
+	        		OperationKey.READ_SCHEMATIC,
+	        		ErrorKey.SCHEMATIC_FILE_NOT_FOUND,
+	        		fileName,
+	        		dirName
+	        	);
+	        	
+            File schematicFile = new File(dirName, fileName);
+            
+        	schematicData = Schematic.load(schematicFile);
+			schematicViewer.loadSchematic(schematicData);
+			generateButton.setEnabled(true);
+				
+        } catch (AppException e) {
+        	generateButton.setEnabled(false);
+        	ExceptionHandler.handle(e);
         }
     }
 	
 	private void generateJson() {
-		
-		String designName = nameField.getText();
-		
-		List<MinecraftVersion> compatibleVersions = new ArrayList<>();
-		
-		for (var versionCheckEntry : versionChecks.entrySet()) {
+		try {
+			String designName = nameField.getText();
 			
-		    if (versionCheckEntry.getValue().isSelected()) compatibleVersions.add(versionCheckEntry.getKey());
-		}
-		
-		int defaultDelay = Integer.parseInt(defaultDelayField.getText()); 
-		int instantLineCalls = Integer.parseInt(instantLineField.getText());
-        
-    	try {
-			Design design = designBuilder.build(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicFile);
-			App.DESIGNS.save(design);
+			List<MinecraftVersion> compatibleVersions = new ArrayList<>();
 			
-	        JOptionPane.showMessageDialog(
-	                this,
-	                "Design JSON generated successfully!",
-	                "Success",
-	                JOptionPane.INFORMATION_MESSAGE
-	            );
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			for (var versionCheckEntry : versionChecks.entrySet()) {
+				
+			    if (versionCheckEntry.getValue().isSelected()) compatibleVersions.add(versionCheckEntry.getKey());
+			}
+			
+			int defaultDelay = Integer.parseInt(defaultDelayField.getText()); 
+			int instantLineCalls = Integer.parseInt(instantLineField.getText());
+	        
+			Design design = designBuilder.build(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicData);
+			
+			DesignStorage.INSTANCE.save(design);
+			
+		    JOptionPane.showMessageDialog(
+		            this,
+		            "Design JSON generated successfully!",
+		            "Success",
+		            JOptionPane.INFORMATION_MESSAGE
+		        );
+		    
+		} catch (AppException e) {
+			ExceptionHandler.handle(e);
 		}
         
 	}

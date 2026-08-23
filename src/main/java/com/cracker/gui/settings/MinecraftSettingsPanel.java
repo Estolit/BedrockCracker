@@ -15,13 +15,17 @@ import javax.swing.JPanel;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 
-import com.cracker.App;
+import com.cracker.exception.AppException;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.MinecraftSettings;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
@@ -171,23 +175,31 @@ public class MinecraftSettingsPanel extends JPanel {
 	        
 	        renderDistanceSlider.addChangeListener(e -> {
 	        	
-	        	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
+	        	renderDistanceLabel.setText(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE, renderDistanceSlider.getValue()));
 	        });
 		}
 	}
 	
-	public MinecraftSettings parseSettings() {
-		
-		MinecraftVersion version = (MinecraftVersion) versionBox.getSelectedItem();
-		
-		int playerNumber = multiplayerCheck.isSelected() ? Integer.parseInt(playerNumberField.getText().trim()) : 1;
-		
-		int renderDistance = renderDistanceSlider.getValue();
-    	
-    	return new MinecraftSettings(
-    			version,
-    			playerNumber,
-    			renderDistance);
+	public MinecraftSettings parseSettings() throws AppException {
+		try {
+			MinecraftVersion version = (MinecraftVersion) versionBox.getSelectedItem();
+
+			int playerNumber = multiplayerCheck.isSelected() ? Integer.parseInt(playerNumberField.getText().trim()) : 1;
+			
+			int renderDistance = renderDistanceSlider.getValue();
+			
+			return new MinecraftSettings(
+					version,
+					playerNumber,
+					renderDistance);
+			
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
 	}
 	
 	public void loadSettings(MinecraftSettings minecraftSettings) {
@@ -206,22 +218,22 @@ public class MinecraftSettingsPanel extends JPanel {
 	}
 	
     public void updateTranslations() {
-    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.minecraft"));
+    	titledBorder.setTitle(Translations.INSTANCE.get(MessageKey.MINECRAFT));
     	
-    	versionRangeLabel.setText(App.TRANSLATIONS.get("settings.versionRange"));
+    	versionRangeLabel.setText(Translations.INSTANCE.get(MessageKey.VERSION_RANGE));
     	//versionRangeLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	versionRangeLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.versionRange"));
-    	versionRangeLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.versionRange.tooltip"));
+    	versionRangeLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.VERSION_RANGE));
+    	versionRangeLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.VERSION_RANGE_TOOLTIP));
     	
-    	multiplayerLabel.setText(App.TRANSLATIONS.get("settings.multiplayer"));
+    	multiplayerLabel.setText(Translations.INSTANCE.get(MessageKey.MULTIPLAYER));
     	//multiplayerLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	multiplayerLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.multiplayer"));
-    	multiplayerLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.multiplayer.tooltip"));
-        playerNumberField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, App.TRANSLATIONS.get("settings.multiplayer.placeholder"));
+    	multiplayerLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.MULTIPLAYER));
+    	multiplayerLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MULTIPLAYER_TOOLTIP));
+        playerNumberField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, Translations.INSTANCE.get(MessageKey.MULTIPLAYER_PLACEHOLDER));
     	
-    	renderDistanceLabel.setText(App.TRANSLATIONS.get("settings.renderDistance", renderDistanceSlider.getValue()));
+    	renderDistanceLabel.setText(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE, renderDistanceSlider.getValue()));
     	//renderDistanceLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	renderDistanceLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.renderDistance"));
-    	renderDistanceLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.renderDistance.tooltip"));
+    	renderDistanceLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE));
+    	renderDistanceLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE_TOOLTIP));
     }
 }

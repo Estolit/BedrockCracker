@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
-import java.io.IOException;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -13,10 +12,13 @@ import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+
+import com.cracker.exception.AppException;
+import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.BottomBar;
 import com.cracker.gui.components.ScrollPane;
 import com.cracker.profiles.Profile;
-import com.cracker.App;
+import com.cracker.profiles.ProfileStorage;
 import com.cracker.settings.Settings;
 
 @SuppressWarnings("serial")
@@ -93,7 +95,7 @@ public class SettingsPanel extends JPanel {
 	 * pillarWidth is defaulted to 0 in case the user chooses not to force a particular width for the pillar. 0 is arbitrary and will not have an effect later in the simulation.
 	 */
     
-    public Settings generateSettings() {
+    public Settings generateSettings() throws AppException {
     	
     	return new Settings(
     	    	minecraftSettingsPanel.parseSettings(),
@@ -110,7 +112,7 @@ public class SettingsPanel extends JPanel {
 
             profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
 
-            for (String profile : App.PROFILES.getProfiles().keySet()) {
+            for (String profile : ProfileStorage.INSTANCE.getProfiles().keySet()) {
               profileBox.addItem(profile);
             }
 
@@ -130,89 +132,92 @@ public class SettingsPanel extends JPanel {
     }
 	
 	private void profileSelected() {
+		try {
+	        int response = JOptionPane.showConfirmDialog(
+	            	SwingUtilities.getWindowAncestor(this),
+	                "Loading a profile will replace previously entered values. Proceed?",
+	                "Confirm Profile Loading",
+	                JOptionPane.YES_NO_OPTION
+	            );
+	            if (response != JOptionPane.YES_OPTION) {
+	            	profileBox.setSelectedIndex(-1);
+	                return;
+	            }
+			
+			String profileName = (String) profileBox.getSelectedItem();
+			Settings settings = ProfileStorage.INSTANCE.getProfile(profileName).settings();
+			
+			minecraftSettingsPanel.loadSettings(settings.minecraftSettings());
+			pillarSettingsPanel.loadSettings(settings.pillarSettings());
+			designSettingsPanel.loadSettings(settings.designSettings());
+			mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
 		
-        int response = JOptionPane.showConfirmDialog(
-            	SwingUtilities.getWindowAncestor(this),
-                "Loading a profile will replace previously entered values. Proceed?",
-                "Confirm Profile Loading",
-                JOptionPane.YES_NO_OPTION
-            );
-            if (response != JOptionPane.YES_OPTION) {
-            	profileBox.setSelectedIndex(-1);
-                return;
-            }
-		
-		String profileName = (String) profileBox.getSelectedItem();
-		Settings settings = App.PROFILES.getProfile(profileName).settings();
-		
-		minecraftSettingsPanel.loadSettings(settings.minecraftSettings());
-		pillarSettingsPanel.loadSettings(settings.pillarSettings());
-		designSettingsPanel.loadSettings(settings.designSettings());
-		mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
+		} catch (AppException e) {
+			ExceptionHandler.handle(e);
+		}
 	}
 	
 	private void saveProfileClicked() {
-		
-		profileBox.removeActionListener(profileSelection);
-		
-        String profileName = (String) JOptionPane.showInputDialog(
-        		SwingUtilities.getWindowAncestor(this),
-                "Profile name:",
-                "Save Profile",
-                JOptionPane.PLAIN_MESSAGE,
-                null,
-                null,
-                profileBox.getSelectedItem());
-
-        if (profileName == null || profileName.isBlank()) return;
-        
-		Settings settingsData = generateSettings();
-		
-		if (!App.PROFILES.getProfiles().containsKey(profileName)) {
-			
-			profileBox.addItem(profileName);
-		}
-		
 		try {
-			App.PROFILES.save(new Profile(profileName, settingsData));
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			profileBox.removeActionListener(profileSelection);
+			
+	        String profileName = (String) JOptionPane.showInputDialog(
+	        		SwingUtilities.getWindowAncestor(this),
+	                "Profile name:",
+	                "Save Profile",
+	                JOptionPane.PLAIN_MESSAGE,
+	                null,
+	                null,
+	                profileBox.getSelectedItem());
+	
+	        if (profileName == null || profileName.isBlank()) return;
+	        
+			Settings settingsData = generateSettings();
+			
+			if (!ProfileStorage.INSTANCE.getProfiles().containsKey(profileName)) {
+				
+				profileBox.addItem(profileName);
+			}
+			
+			ProfileStorage.INSTANCE.save(new Profile(profileName, settingsData));
+			
+			profileBox.setSelectedItem(profileName);
+			
+			profileBox.addActionListener(profileSelection);
+			
+		} catch (AppException e){
+			ExceptionHandler.handle(e);
 		}
-		
-		profileBox.setSelectedItem(profileName);
-		
-		profileBox.addActionListener(profileSelection);
 	}
 	
 	private void deleteProfileClicked() {
-		
-		profileBox.removeActionListener(profileSelection);
-		
-        String profileName = (String) profileBox.getSelectedItem();
-
-        if (profileName == null) return;
-
-        int response = JOptionPane.showConfirmDialog(
-        		SwingUtilities.getWindowAncestor(this),
-                "Delete profile \"" + profileName + "\"?",
-                "Confirm Profile Deletion",
-                JOptionPane.YES_NO_OPTION
-        );
-
-        if (response != JOptionPane.YES_OPTION) return;
-
-        try {
-			App.PROFILES.delete(profileName);
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		try {
+			profileBox.removeActionListener(profileSelection);
+			
+	        String profileName = (String) profileBox.getSelectedItem();
+	
+	        if (profileName == null) return;
+	
+	        int response = JOptionPane.showConfirmDialog(
+	        		SwingUtilities.getWindowAncestor(this),
+	                "Delete profile \"" + profileName + "\"?",
+	                "Confirm Profile Deletion",
+	                JOptionPane.YES_NO_OPTION
+	        );
+	
+	        if (response != JOptionPane.YES_OPTION) return;
+	
+			ProfileStorage.INSTANCE.delete(profileName);
+				
+	        profileBox.removeItem(profileName);
+	        
+	        profileBox.setSelectedIndex(-1);
+	        
+	        profileBox.addActionListener(profileSelection);
+	        
+		} catch (AppException e) {
+			ExceptionHandler.handle(e);
 		}
-        profileBox.removeItem(profileName);
-        
-        profileBox.setSelectedIndex(-1);
-        
-        profileBox.addActionListener(profileSelection);
 	}
     
 	private void clear() {

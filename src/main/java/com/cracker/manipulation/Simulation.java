@@ -3,7 +3,10 @@ package com.cracker.manipulation;
 import com.cracker.minecraft.ChunkData;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.Design;
+import com.cracker.exception.AppException;
 import com.cracker.settings.Settings;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
@@ -12,7 +15,6 @@ import com.cracker.minecraft.Ore;
 
 import com.seedfinding.latticg.util.Rand;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,11 +29,19 @@ public class Simulation {
     private int gametickDelay;
     private long targetSeed;
     
-    public int getAdvanceTimes() { return advanceTimes; }
-    public int getGametickDelay() { return gametickDelay; }
-    public long getTargetSeed() { return targetSeed; }
+    public int getAdvanceTimes() {
+    	return advanceTimes;
+    }
     
-    private HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
+    public int getGametickDelay() {
+    	return gametickDelay;
+    }
+    
+    public long getTargetSeed() {
+    	return targetSeed;
+    }
+    
+    private final HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
 
     private final MinecraftVersion version;
     private final boolean forceWidth;
@@ -47,10 +57,9 @@ public class Simulation {
     private final int pillarWidth;
     
     private final long reversedSeed;
+    private final Design design;
     
     private final PopulationGoal goal;
-    
-    private final Design design;
     
     /*
      * Settings initialization.
@@ -59,27 +68,28 @@ public class Simulation {
      * Those are the settings previously generated from the user interface.
      */
 
-    public Simulation(Settings settings, Long reversedSeed, Design design) throws IOException {
+    public Simulation(Settings settings, Long reversedSeed, Design design) {
         
-        this.version = settings.minecraftSettings().version();
-        this.playerNumber = settings.minecraftSettings().playerNumber();
-        this.renderDistance = settings.minecraftSettings().renderDistance();
+        version = settings.minecraftSettings().version();
+        playerNumber = settings.minecraftSettings().playerNumber();
+        renderDistance = settings.minecraftSettings().renderDistance();
         
-        this.bedrockPos = settings.pillarSettings().bedrockPos();
-        this.forceWidth = settings.pillarSettings().forceWidth();
-        this.pillarWidth = settings.pillarSettings().pillarWidth();
-        this.endstoneHeight = settings.pillarSettings().endstoneHeight();
+        bedrockPos = settings.pillarSettings().bedrockPos();
+        forceWidth = settings.pillarSettings().forceWidth();
+        pillarWidth = settings.pillarSettings().pillarWidth();
+        endstoneHeight = settings.pillarSettings().endstoneHeight();
         
-        this.defaultDelay = settings.designSettings().defaultDelay();
-        this.instantLineCalls = settings.designSettings().instantLineCalls();
+        defaultDelay = settings.designSettings().defaultDelay();
+        instantLineCalls = settings.designSettings().instantLineCalls();
         
-        this.mobSpawning = settings.mobSpawningSettings().mobSpawning();
-        this.switches = settings.mobSpawningSettings().switches();
-        this.controlChunkPos = settings.mobSpawningSettings().controlChunkPos();
+        mobSpawning = settings.mobSpawningSettings().mobSpawning();
+        switches = settings.mobSpawningSettings().switches();
+        controlChunkPos = settings.mobSpawningSettings().controlChunkPos();
         
         this.reversedSeed = reversedSeed;
         this.design = design;
-        this.goal = obtainPopulationGoal();
+        
+        goal = obtainPopulationGoal();
     }
     
     /*
@@ -127,7 +137,7 @@ public class Simulation {
 	 * Additional information on potential failure and how to prevent it can be found here: --- PATH TO OUR TESTLIMIT DATA AND PLOTS --- TODO
 	 */
     
-    public void simulate() throws IOException {
+    public void simulate() throws AppException {
     	
     	random = Rand.ofInternalSeed(Reversal.lcg, reversedSeed);
 
@@ -148,7 +158,10 @@ public class Simulation {
         	found = findTarget();
         }
         
-        if (!found) throw new RuntimeException("Failed attempt. Do not proceed.");
+        if (!found) throw new AppException(
+        		OperationKey.SIMULATION,
+        		ErrorKey.NO_SEED_FOUND
+        	);
     }
     
     /*
@@ -165,7 +178,7 @@ public class Simulation {
      * If the loop fails to find a close enough target seed the random object is set to the same as it was at the moment of calling this method.
      */
     
-    private boolean findTarget() throws IOException {
+    private boolean findTarget() {
     	
     	long backup = random.getSeed();
     	

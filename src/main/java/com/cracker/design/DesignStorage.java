@@ -1,6 +1,9 @@
 package com.cracker.design;
 
+import com.cracker.exception.AppException;
 import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
 import com.cracker.util.AppFiles;
 import com.cracker.util.JsonFile;
 
@@ -10,11 +13,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class DesignStorage {
 	
-	private final File designsDirectory = AppFiles.getDesignsDirectory();
+	public static final DesignStorage INSTANCE = new DesignStorage();
+	
+	private File designsDirectory;
 
     private final Map<String, Design> designs = new HashMap<>();
 
@@ -24,15 +28,33 @@ public class DesignStorage {
         designListener = listener;
     }
 
-    public void init() throws IOException {
+    public void init() throws AppException {
+    	designsDirectory = AppFiles.getDesignsDirectory();
+    		
+    	if (!designsDirectory.exists()) throw new AppException(
+				OperationKey.LOAD_DESIGN,
+				ErrorKey.DESIGNS_DIRECTORY_NOT_FOUND
+			);
 
         File[] files = designsDirectory.listFiles((dir, name) -> name.endsWith(".json"));
 
-        if (files == null) throw new IOException("Could not find the designs directory.");
+        if (files == null) throw new AppException(
+        		OperationKey.LOAD_DESIGN,
+        		ErrorKey.DESIGN_FILE_NOT_FOUND
+        	);
 
         for (File file : files) {
+        	try {
             Design design = JsonFile.read(file, Design.class);
             designs.put(design.name(), design);
+            
+        	} catch (IOException e) {
+            	throw new AppException(
+            			OperationKey.LOAD_DESIGN,
+            			ErrorKey.DESIGN_LOAD_IO_ERROR,
+            			e
+            		);
+            }
         }
     }
 
@@ -40,8 +62,16 @@ public class DesignStorage {
         return designs;
     }
 
-    public Optional<Design> getDesign(String name) {
-        return Optional.ofNullable(designs.get(name));
+    public Design getDesign(String name) throws AppException {
+        Design design = designs.get(name);
+        
+        if (design == null) throw new AppException(
+        		OperationKey.LOAD_DESIGN,
+        		ErrorKey.DESIGN_INVALID_NAME,
+        		name
+        	);
+        
+        return design;
     }
 
     public List<Design> getCompatible(MinecraftVersion version) {
@@ -52,27 +82,47 @@ public class DesignStorage {
             if (design.compatibleVersions().contains(version)) compatible.add(design);
         }
 
-        return compatible;
+        return compatible; //Probably log there isn't a design for a given version too TODO
     }
 
-    public void save(Design design) throws IOException {
+    public void save(Design design) throws AppException {
 
-        File file = AppFiles.getDesignFile(design.name());
+        File file = AppFiles.getDesignFile(design.name()); //Probably warn the user a design file with that name already exists and it will be replaced. TODO
 
-        JsonFile.write(file, design);
+        if (file != null) throw new AppException(
+        		OperationKey.SAVE_DESIGN,
+        		ErrorKey.DESIGN_ALREADY_EXISTS,
+        		design.name()
+        	);
+        try {
+        	JsonFile.write(file, design);
+        	
+        } catch (IOException e) {
+        	throw new AppException(
+        			OperationKey.SAVE_DESIGN,
+        			ErrorKey.DESIGN_SAVE_IO_ERROR,
+        			e,
+        			design.name()
+        		);
+        }
+        
 
         designs.put(design.name(), design);
 
         designListener.run();
     }
 
-    public void delete(String designName) throws IOException {
+    public void delete(String name) throws AppException {
 
-        File file = AppFiles.getDesignFile(designName);
+        File file = AppFiles.getDesignFile(name);
 
-        if (file.exists() && !file.delete()) throw new IOException("Could not delete design: " + designName);
+        if (file.exists() && !file.delete()) throw new AppException(
+        		OperationKey.DELETE_DESIGN,
+        		ErrorKey.DESIGN_DELETE_IO_ERROR,
+        		name
+        	);
 
-        designs.remove(designName);
+        designs.remove(name);
 
         designListener.run();
     }

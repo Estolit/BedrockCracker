@@ -12,13 +12,17 @@ import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
-import com.cracker.App;
+import com.cracker.exception.AppException;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MobType;
 import com.cracker.settings.MobSpawningSettings;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
@@ -110,30 +114,38 @@ public class MobSpawningSettingsPanel extends JPanel {
 		}
 	}
 	
-	public MobSpawningSettings parseSettings() {
-		
-		boolean mobSpawning = !(
-				mobSwitchChecks[0].isSelected() && 
-				mobSwitchChecks[1].isSelected() && 
-				mobSwitchChecks[2].isSelected() && 
-				mobSwitchChecks[3].isSelected());
-    			
-		Map<MobType,Boolean> switches = Map.of(
-				MobType.HOSTILE, mobSwitchChecks[0].isSelected(),
-				MobType.PASSIVE, mobSwitchChecks[1].isSelected(),
-				MobType.AMBIENT, mobSwitchChecks[2].isSelected(),
-				MobType.WATER, mobSwitchChecks[3].isSelected()         
-		);
-		
-		int controlChunkX = !mobSpawning ? 0 : Integer.parseInt(controlChunkXField.getText().trim());
-		int controlChunkZ = !mobSpawning ? 0 : Integer.parseInt(controlChunkZField.getText().trim());
-		
-		ChunkPos controlChunk = new ChunkPos(controlChunkX, controlChunkZ);
-    	
-    	return new MobSpawningSettings(
-    			mobSpawning,
-    			switches,
-    			controlChunk);
+	public MobSpawningSettings parseSettings() throws AppException {
+		try {
+			boolean mobSpawning = !(
+					mobSwitchChecks[0].isSelected() && 
+					mobSwitchChecks[1].isSelected() && 
+					mobSwitchChecks[2].isSelected() && 
+					mobSwitchChecks[3].isSelected());
+	    			
+			Map<MobType,Boolean> switches = Map.of(
+					MobType.HOSTILE, mobSwitchChecks[0].isSelected(),
+					MobType.PASSIVE, mobSwitchChecks[1].isSelected(),
+					MobType.AMBIENT, mobSwitchChecks[2].isSelected(),
+					MobType.WATER, mobSwitchChecks[3].isSelected()         
+			);
+			
+			int controlChunkX = !mobSpawning ? 0 : Integer.parseInt(controlChunkXField.getText().trim());
+			int controlChunkZ = !mobSpawning ? 0 : Integer.parseInt(controlChunkZField.getText().trim());
+			
+			ChunkPos controlChunk = new ChunkPos(controlChunkX, controlChunkZ);
+	    	
+	    	return new MobSpawningSettings(
+	    			mobSpawning,
+	    			switches,
+	    			controlChunk);
+	    	
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
 	}
 	
 	public void loadSettings(MobSpawningSettings mobSpawningSettings) {
@@ -176,21 +188,21 @@ public class MobSpawningSettingsPanel extends JPanel {
 	}
 	
 	public void updateTranslations() {
-    	titledBorder.setTitle(App.TRANSLATIONS.get("settings.mobSpawning"));
+    	titledBorder.setTitle(Translations.INSTANCE.get(MessageKey.MOB_SPAWNING));
     	
-    	mobSwitchesLabel.setText(App.TRANSLATIONS.get("settings.mobSwitches"));
+    	mobSwitchesLabel.setText(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES));
     	//mobSwitchesLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	mobSwitchesLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.mobSwitches"));
-    	mobSwitchesLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.mobSwitches.tooltip"));
+    	mobSwitchesLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES));
+    	mobSwitchesLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES_TOOLTIP));
     	
-    	controlChunkLabel.setText(App.TRANSLATIONS.get("settings.controlChunk"));
+    	controlChunkLabel.setText(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK));
     	//controlChunkLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
-    	controlChunkLabel.setToolTipTitle(App.TRANSLATIONS.get("settings.controlChunk"));
-    	controlChunkLabel.setToolTipDescription(App.TRANSLATIONS.get("settings.controlChunk.tooltip"));
+    	controlChunkLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK));
+    	controlChunkLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK_TOOLTIP));
     	
-        mobSwitchChecks[0].setText(App.TRANSLATIONS.get("mob.hostile"));
-        mobSwitchChecks[1].setText(App.TRANSLATIONS.get("mob.passive"));
-        mobSwitchChecks[2].setText(App.TRANSLATIONS.get("mob.ambient"));
-        mobSwitchChecks[3].setText(App.TRANSLATIONS.get("mob.water"));
+        mobSwitchChecks[0].setText(Translations.INSTANCE.get(MessageKey.HOSTILE));
+        mobSwitchChecks[1].setText(Translations.INSTANCE.get(MessageKey.PASSIVE));
+        mobSwitchChecks[2].setText(Translations.INSTANCE.get(MessageKey.AMBIENT));
+        mobSwitchChecks[3].setText(Translations.INSTANCE.get(MessageKey.WATER));
 	}
 }

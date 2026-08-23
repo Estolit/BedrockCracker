@@ -5,6 +5,8 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.cracker.exception.AppException;
+
 public final class AppFiles {
 
   /*
@@ -15,25 +17,23 @@ public final class AppFiles {
    * If the directory is not a file, then the program is running directly from an IDE.
    */
 
-  public static File getAppDirectory() {
-
+  public static File getAppDirectory() throws AppException {
     try {
-
-      File location = new File(
-          AppFiles.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+      File location = new File(AppFiles.class.getProtectionDomain().getCodeSource().getLocation().toURI());
 
       if (location.isFile()) {
-
         return location.getParentFile();
 
       } else {
-
         return new File(System.getProperty("user.dir"));
       }
 
     } catch (URISyntaxException e) {
-
-      throw new RuntimeException("", e); //TODO
+      throw new AppException(
+    		  null,
+    		  null, //TODO
+    		  e
+    	);
     }
   }
 
@@ -43,8 +43,7 @@ public final class AppFiles {
    * This method returns any given file inside the program directory, as it calls the getAppDirectory method.
    */
 
-  public static File getAppFile(String relativePath) {
-
+  public static File getAppFile(String relativePath) throws AppException {
     return new File(getAppDirectory(), relativePath);
   }
 
@@ -54,8 +53,7 @@ public final class AppFiles {
    * The method below returns the Profiles file so that the Settings class can easily manage settings profiles.
    */
 
-  public static File getProfilesFile() {
-
+  public static File getProfilesFile() throws AppException {
     return getAppFile("Profiles.json");
   }
 
@@ -65,8 +63,7 @@ public final class AppFiles {
    * This method will return the path to the designs directory, where design files will be stored.
    */
 
-  public static File getDesignsDirectory() {
-
+  public static File getDesignsDirectory() throws AppException {
     return getAppFile("designs");
   }
 
@@ -76,8 +73,7 @@ public final class AppFiles {
    * This method will simply return a specific design from the designs directory.
    */
 
-  public static File getDesignFile(String designName) {
-
+  public static File getDesignFile(String designName) throws AppException {
     return new File(getDesignsDirectory(), designName + ".json");
   }
 
@@ -88,8 +84,7 @@ public final class AppFiles {
    * It gets used by the Settings panel, as the design drop-down selection needs to display every available design.
    */
 
-  public static List<String> getDesignNames() {
-
+  public static List<String> getDesignNames() throws AppException {
     List<String> names = new ArrayList<>();
 
     File[] files = getDesignsDirectory().listFiles((dir, name) -> name.endsWith(".json"));
@@ -99,7 +94,6 @@ public final class AppFiles {
     }
 
     for (File file : files) {
-
       String name = file.getName();
       names.add(name.substring(0, name.length() - 5));
     }
