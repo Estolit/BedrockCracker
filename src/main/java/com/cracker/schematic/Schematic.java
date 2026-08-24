@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.zip.GZIPInputStream;
 
 import com.cracker.exception.AppException;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.OperationKey;
 
 public final class Schematic {
@@ -61,7 +61,7 @@ public final class Schematic {
       if (in.readByte() != 10) {
         throw new AppException(
         		OperationKey.READ_SCHEMATIC,
-        		ErrorKey.SCHEMATIC_INVALID_NBT_FORMAT
+        		DialogKey.SCHEMATIC_INVALID_NBT_FORMAT
         	);
       }
 
@@ -138,13 +138,13 @@ public final class Schematic {
       if (width != 240 || height == 0 || length != 240) {
         throw new AppException(
         		OperationKey.READ_SCHEMATIC,
-        		ErrorKey.SCHEMATIC_INVALID_DIMENSIONS
+        		DialogKey.SCHEMATIC_INVALID_DIMENSIONS
         	);
       }
       if (blocks == null) {
         throw new AppException(
         		OperationKey.READ_SCHEMATIC,
-        		ErrorKey.SCHEMATIC_NO_BLOCK_DATA
+        		DialogKey.SCHEMATIC_NO_BLOCK_DATA
         	);
       }
 
@@ -153,7 +153,7 @@ public final class Schematic {
     } catch (IOException e) {
     	throw new AppException(
     			OperationKey.READ_SCHEMATIC,
-    			ErrorKey.SCHEMATIC_IO_ERROR,
+    			DialogKey.SCHEMATIC_IO_ERROR,
     			e
     		);
     }

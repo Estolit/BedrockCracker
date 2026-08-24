@@ -1,4 +1,4 @@
-package com.cracker.gui.settings;
+package com.cracker.gui.dialog;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -7,6 +7,8 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.KeyboardFocusManager;
+import java.awt.Window;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -17,8 +19,8 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
@@ -32,15 +34,17 @@ import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.schematic.Schematic;
 import com.cracker.schematic.Schematic.SchematicData;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
+import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.cracker.gui.components.ScrollPane;
 import com.cracker.gui.components.NumberField;
 import com.cracker.gui.components.SchematicRender;
 import com.cracker.gui.components.CenteredLabel;
 
 @SuppressWarnings("serial")
-public class DesignCreationPanel extends JPanel {
+public class DesignCreationDialog extends JPanel {
 	
 	private JButton generateButton;
 	
@@ -54,7 +58,7 @@ public class DesignCreationPanel extends JPanel {
 	
 	private final DesignBuilder designBuilder = new DesignBuilder();
 	
-	public DesignCreationPanel() {
+	public DesignCreationDialog() {
     	
     	final int PADDING = 10;
     	
@@ -164,7 +168,7 @@ public class DesignCreationPanel extends JPanel {
     	JPanel defaultDelayPanel = new JPanel();
     	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
     	
-    	defaultDelayPanel.add(new CenteredLabel("Default delay"));
+    	defaultDelayPanel.add(new CenteredLabel(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY)));
     	defaultDelayPanel.add(Box.createVerticalStrut(3));
         defaultDelayField = new NumberField(5);
         defaultDelayPanel.add(defaultDelayField);
@@ -178,7 +182,7 @@ public class DesignCreationPanel extends JPanel {
     	JPanel instantLinePanel = new JPanel();
     	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
     	
-    	instantLinePanel.add(new CenteredLabel("Instant line calls"));
+    	instantLinePanel.add(new CenteredLabel(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS)));
     	instantLinePanel.add(Box.createVerticalStrut(3));
         instantLineField = new NumberField(5);
         instantLinePanel.add(instantLineField);
@@ -197,17 +201,17 @@ public class DesignCreationPanel extends JPanel {
             
             JPanel buttonPanel = new JPanel();
             
-            JButton schematicChooseButton = new JButton(".schematic");
-            schematicChooseButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
+            JButton schematicButton = new JButton(Translations.INSTANCE.get(MessageKey.SCHEMATIC));
+            schematicButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
             
-            schematicChooseButton.addActionListener(e -> loadSchematic());
+            schematicButton.addActionListener(e -> loadSchematic());
             
-            generateButton = new JButton("Gen. JSON");
+            generateButton = new JButton(Translations.INSTANCE.get(MessageKey.SAVE));
             generateButton.setEnabled(false);
             
             generateButton.addActionListener(e -> generateJson());
             
-            buttonPanel.add(schematicChooseButton);
+            buttonPanel.add(schematicButton);
             buttonPanel.add(generateButton);
             
             bottomPanel.add(buttonPanel, BorderLayout.EAST);
@@ -224,7 +228,7 @@ public class DesignCreationPanel extends JPanel {
 		try {
 	    	FileDialog schematicDialog = null;
 	    	
-	        schematicDialog = new FileDialog(schematicDialog, "Select .schematic file", FileDialog.LOAD);
+	        schematicDialog = new FileDialog(schematicDialog, Translations.INSTANCE.get(OperationKey.READ_SCHEMATIC), FileDialog.LOAD);
 	        schematicDialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".schematic"));
 	        schematicDialog.setVisible(true);
 	        
@@ -233,7 +237,7 @@ public class DesignCreationPanel extends JPanel {
 	        
 	        if (fileName == null || dirName == null) throw new AppException(
 	        		OperationKey.READ_SCHEMATIC,
-	        		ErrorKey.SCHEMATIC_FILE_NOT_FOUND,
+	        		DialogKey.SCHEMATIC_FILE_NOT_FOUND,
 	        		fileName,
 	        		dirName
 	        	);
@@ -268,16 +272,36 @@ public class DesignCreationPanel extends JPanel {
 			
 			DesignStorage.INSTANCE.save(design);
 			
-		    JOptionPane.showMessageDialog(
-		            this,
-		            "Design JSON generated successfully!",
-		            "Success",
-		            JOptionPane.INFORMATION_MESSAGE
-		        );
+		    InfoDialog.display(
+		    		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
+		            Translations.INSTANCE.get(DialogKey.SUCCESS_SAVE_DESIGN),
+		            Translations.INSTANCE.get(DialogKey.DESIGN_SAVED, designName),
+		            InfoDialog.Type.SUCCESS
+		    );
 		    
 		} catch (AppException e) {
 			ExceptionHandler.handle(e);
 		}
-        
+	}
+	
+	public static void display() {
+
+		Window owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
+		
+		JDialog dialog = new JDialog(
+			owner,
+			Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
+			JDialog.ModalityType.APPLICATION_MODAL
+		);
+
+		dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+		dialog.setResizable(false);
+
+		DesignCreationDialog panel = new DesignCreationDialog();
+
+		dialog.setContentPane(panel);
+		dialog.pack();
+		dialog.setLocationRelativeTo(owner);
+		dialog.setVisible(true);
 	}
 }

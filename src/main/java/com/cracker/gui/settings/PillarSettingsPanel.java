@@ -18,7 +18,7 @@ import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
 import com.cracker.settings.PillarSettings;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -149,7 +149,7 @@ public class PillarSettingsPanel extends JPanel {
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
 	    			OperationKey.PARSE_GUI,
-	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			DialogKey.INVALID_NUMBER_FORMAT,
 	    			e
 	    		);
 	    }

@@ -1,19 +1,37 @@
 package com.cracker.translation;
 
-public enum ErrorKey {
+public enum DialogKey {
 	
-	GENERIC_RENDER_GUI("operation.renderGui.error"),
-	GENERIC_PARSE_GUI("operation.parseGui.error"),
-	GENERIC_SIMULATION("operation.simulation.error"),
-	GENERIC_REVERSAL("operation.reversal.error"),
-	GENERIC_SAVE_PROFILE("operation.saveProfile.error"),
-	GENERIC_LOAD_PROFILE("operation.loadProfile.error"),
-	GENERIC_DELETE_PROFILE("operation.deleteProfile.error"),
-	GENERIC_SAVE_DESIGN("operation.saveDesign.error"),
-	GENERIC_LOAD_DESIGN("operation.loadDesign.error"),
-	GENERIC_DELETE_DESIGN("operation.deleteDesign.error"),
-	GENERIC_READ_SCHEMATIC("operation.readSchematic.error"),
-	GENERIC_OPEN_URL("operation.openUrl.error"),
+	SUCCESS_SIMULATION("operation.simulation.success"),
+	SUCCESS_SAVE_PROFILE("operation.saveProfile.success"),
+	SUCCESS_SAVE_DESIGN("operation.saveDesign.success"),
+	
+	SIMULATION_SUCCEDED("operation.simulation.success.message"),
+	PROFILE_SAVED("operation.saveProfile.success.message"),
+	DESIGN_SAVED("operation.saveDesign.success.message"),
+	
+	CONFIRMATION_REPLACE_PROFILE("operation.saveProfile.confirmation"),
+	CONFIRMATION_REPLACE_DESIGN("operation.saveDesign.confirmation"),
+	CONFIRMATION_DELETE_PROFILE("operation.deleteProfile.confirmation"),
+	CONFIRMATION_DELETE_DESIGN("operation.deleteDesign.confirmation"),
+	
+	PROFILE_WILL_BE_REPLACED("operation.saveProfile.confirmation.message"),
+	DESIGN_WILL_BE_REPLACED("operation.saveDesign.confirmation.message"),
+	PROFILE_WILL_BE_DELETED("operation.deleteProfile.confirmation.message"),
+	DESIGN_WILL_BE_DELETED("operation.deleteDesign.confirmation.message"),
+	
+	ERROR_RENDER_GUI("operation.renderGui.error"),
+	ERROR_PARSE_GUI("operation.parseGui.error"),
+	ERROR_SIMULATION("operation.simulation.error"),
+	ERROR_REVERSAL("operation.reversal.error"),
+	ERROR_SAVE_PROFILE("operation.saveProfile.error"),
+	ERROR_LOAD_PROFILE("operation.loadProfile.error"),
+	ERROR_DELETE_PROFILE("operation.deleteProfile.error"),
+	ERROR_SAVE_DESIGN("operation.saveDesign.error"),
+	ERROR_LOAD_DESIGN("operation.loadDesign.error"),
+	ERROR_DELETE_DESIGN("operation.deleteDesign.error"),
+	ERROR_READ_SCHEMATIC("operation.readSchematic.error"),
+	ERROR_OPEN_URL("operation.openUrl.error"),
 
 	INVALID_TEXTURE("operation.renderGui.error.invalidTexture"),
 
@@ -26,14 +44,12 @@ public enum ErrorKey {
 	REVERSAL_FAILURE("operation.reversal.error.failure"),
 	READING_TOO_BIG("operation.reversal.error.readingTooBig"),
 
-	PROFILE_ALREADY_EXISTS("operation.saveProfile.error.alreadyExists"),
 	PROFILE_INVALID_NAME("operation.loadProfile.error.invalidName"),
 	PROFILES_FILE_NOT_FOUND("operation.loadProfile.error.fileNotFound"),
 	PROFILE_SAVE_IO_ERROR("operation.saveProfile.error.ioError"),
 	PROFILE_LOAD_IO_ERROR("operation.loadProfile.error.ioError"),
 	PROFILE_DELETE_IO_ERROR("operation.deleteProfile.error.ioError"),
 
-	DESIGN_ALREADY_EXISTS("operation.saveDesign.error.alreadyExists"),
 	DESIGN_INVALID_NAME("operation.loadDesign.error.invalidName"),
 	DESIGNS_DIRECTORY_NOT_FOUND("operation.loadDesign.error.directoryNotFound"),
 	DESIGN_FILE_NOT_FOUND("operation.loadDesign.error.fileNotFound"),
@@ -52,7 +68,7 @@ public enum ErrorKey {
 	
 	private final String key;
 
-	ErrorKey(String key) {
+	DialogKey(String key) {
 	  this.key = key;
 	}
 

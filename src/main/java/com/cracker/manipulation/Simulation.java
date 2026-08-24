@@ -5,7 +5,7 @@ import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.Design;
 import com.cracker.exception.AppException;
 import com.cracker.settings.Settings;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
@@ -160,7 +160,7 @@ public class Simulation {
         
         if (!found) throw new AppException(
         		OperationKey.SIMULATION,
-        		ErrorKey.NO_SEED_FOUND
+        		DialogKey.NO_SEED_FOUND
         	);
     }
     

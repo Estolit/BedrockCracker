@@ -1,23 +1,23 @@
 package com.cracker.exception;
 
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.OperationKey;
 
 @SuppressWarnings("serial")
 public class AppException extends Exception {
 	
     private final OperationKey operationKey;
-    private final ErrorKey errorKey;
+    private final DialogKey errorKey;
     private final Object[] arguments;
 
-    public AppException(OperationKey operationKey, ErrorKey errorKey, Object... arguments) {
+    public AppException(OperationKey operationKey, DialogKey errorKey, Object... arguments) {
 
         this.operationKey = operationKey;
         this.errorKey = errorKey;
         this.arguments = arguments;
     }
     
-    public AppException(OperationKey operationKey, ErrorKey errorKey, Throwable cause, Object... arguments) {
+    public AppException(OperationKey operationKey, DialogKey errorKey, Throwable cause, Object... arguments) {
 
         super(cause);
         this.operationKey = operationKey;
@@ -29,7 +29,7 @@ public class AppException extends Exception {
         return operationKey;
     }
 
-    public ErrorKey getErrorKey() {
+    public DialogKey getErrorKey() {
     	return errorKey;
     }
     

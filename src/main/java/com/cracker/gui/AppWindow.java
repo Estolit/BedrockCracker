@@ -7,17 +7,15 @@ import java.awt.FontFormatException;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSeparator;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
@@ -26,7 +24,7 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.Settings;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -35,6 +33,7 @@ import com.cracker.design.DesignStorage;
 import com.cracker.exception.AppException;
 import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.TexturedPanel;
+import com.cracker.gui.dialog.InfoDialog;
 import com.cracker.gui.info.InfoPanel;
 import com.cracker.gui.reversal.ReversalPanel;
 import com.cracker.gui.settings.SettingsPanel;
@@ -296,14 +295,14 @@ public class AppWindow  extends JFrame {
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() < 7) {
             throw new AppException(
             		OperationKey.SIMULATION,
-            		ErrorKey.PILLAR_TOO_SHORT
+            		DialogKey.PILLAR_TOO_SHORT
             	);
         }
         
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() > 38) {
             throw new AppException(
             		OperationKey.SIMULATION,
-            		ErrorKey.PILLAR_TOO_TALL
+            		DialogKey.PILLAR_TOO_TALL
             	);
         }
         
@@ -311,84 +310,35 @@ public class AppWindow  extends JFrame {
     
     private void displaySteps(Simulation sim) {
     	
-        JPanel stepsPanel = new JPanel();
-        stepsPanel.setLayout(new BoxLayout(stepsPanel, BoxLayout.Y_AXIS));
+    	final Integer[] delayLevers = {1, 2, 4};
+    	final Integer[] advancerLevers = {1, 2, 4, 8, 16, 32, 64, 128};
         
-        stepsPanel.add(new JLabel("Please follow the next steps:"));
-        
-        stepsPanel.add(Box.createVerticalStrut(10));
-        
-        stepsPanel.add(new JSeparator());
-        
-        addDelay(stepsPanel, sim.getGametickDelay());
-        
-        addAdvance(stepsPanel, sim.getAdvanceTimes());
-        
-        
-        JOptionPane.showMessageDialog(
-            this,
-            stepsPanel,
-            "Success!",
-            JOptionPane.PLAIN_MESSAGE
-        );
-    }
-    
-    private void addDelay(JPanel panel, int delay) {
+    	int gametickDelay = sim.getGametickDelay();
+    	int advanceTimes = sim.getAdvanceTimes();
     	
-        panel.add(Box.createVerticalStrut(5));
+        int items = gametickDelay / 8;
+    	int redstoneDelay = gametickDelay % 8;
     	
-    	int items = delay / 8;
-    	int reducedDelay = delay % 8;
-
-        int[] delayLevers = {1, 2, 4};
-        String message = new String();
-
-        for (int lever : delayLevers) {
-            if ((reducedDelay & lever) != 0) {
-                if (message.length() > 0) {
-                    message += (", ");
-                }
-                message += lever;
-            }
-        }
-
-        if (message.length() == 0) {
-            message += " none";
-        }
-        
-        panel.add(Box.createVerticalStrut(5));
-        
-        panel.add(new JLabel("Add " + items + " items to the dropper."));
-        
-        panel.add(Box.createVerticalStrut(5));
-        
-        panel.add(new JLabel("Flick the delay levers: " + message + "."));
-        
-        statusLabel.setText(statusLabel.getText() + " | D: " + message + " | I: " + items);
+    	List<Integer> delayLeversToFlick = getLeversToFlick(redstoneDelay, delayLevers);
+    	List<Integer> advancerLeversToFlick = getLeversToFlick(advanceTimes, advancerLevers);
+    	
+    	String delayMessage = String.join(", ", delayLeversToFlick.stream().map(String::valueOf).toList());
+    	String advancerMessage = String.join(", ", advancerLeversToFlick.stream().map(String::valueOf).toList());
+    	
+    	InfoDialog.display(
+    			Translations.INSTANCE.get(OperationKey.SIMULATION),
+    			Translations.INSTANCE.get(DialogKey.SUCCESS_SIMULATION),
+    			Translations.INSTANCE.get(DialogKey.SIMULATION_SUCCEDED, items, delayMessage, advancerMessage),
+    			InfoDialog.Type.SUCCESS
+    	);
     }
     
-    private void addAdvance(JPanel panel, int advance) {
-
-        int[] advanceLevers = {1, 2, 4, 8, 16, 32, 64, 128};
-        String message = new String();
-
-        for (int lever : advanceLevers) {
-            if ((advance & lever) != 0) {
-                if (message.length() > 0) {
-                    message += (", ");
-                }
-                message += lever;
-            }
-        }
-
-        if (message.length() == 0) {
-            message += " none";
-        }
-        
-        panel.add(Box.createVerticalStrut(5));
-
-        panel.add(new JLabel("Flick the advancer levers: " + message + "."));
-        statusLabel.setText(statusLabel.getText() + " | A: " + message);
+    private List<Integer> getLeversToFlick(int number, Integer[] levers) {
+    	List<Integer> leversToFlick = new ArrayList<>();
+    	
+    	for (int lever : levers) {
+    		if ((number & lever) != 0) leversToFlick.add(lever);
+    	}
+    	return leversToFlick;
     }
-    
 }

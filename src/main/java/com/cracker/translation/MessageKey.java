@@ -51,6 +51,8 @@ public enum MessageKey {
 	CLEAR("gui.button.clear"),
 	ACCEPT("gui.button.accept"),
 	CANCEL("gui.button.cancel"),
+	SAVE("gui.button.save"),
+	SCHEMATIC("gui.button.schematic"),
 
 	HOSTILE("gui.mob.hostile"),
 	PASSIVE("gui.mob.passive"),

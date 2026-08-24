@@ -1,9 +1,7 @@
 package com.cracker.gui.dialog;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.FontMetrics;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Window;
@@ -16,15 +14,16 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 import com.cracker.gui.AppWindow;
 import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
-public class ErrorDialog extends JPanel {
+public class ProfileCreationDialog extends JPanel {
 
 	private static final int PADDING = 15;
 	private static final int GAP = 10;
@@ -33,31 +32,32 @@ public class ErrorDialog extends JPanel {
 	private final JPanel messagePanel = new JPanel();
 	private final JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
-	private JLabel operationLabel = new JLabel();
+	private JLabel titleLabel = new JLabel();
 	private JTextArea messageArea = new JTextArea();
-	private final JButton acceptButton = new JButton();
-
+	private JTextField nameField = new JTextField();
+	private final JButton saveButton = new JButton();
 	
-	public ErrorDialog(String title, String message) {
+	private String response;
+	
+	public ProfileCreationDialog() {
 
 		setLayout(new BorderLayout());
 		setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
 
-		operationLabel.setText(title);
-		operationLabel.setIcon(UIManager.getIcon("OptionPane.errorIcon"));
-		messageArea.setText(message);
-		acceptButton.setText(Translations.INSTANCE.get(MessageKey.ACCEPT));
-		
+		titleLabel.setText("Enter a name for the profile");
+		//titleLabel.setIcon();
+		messageArea.setText("A profile will be saved ... bla bla bla");
+		saveButton.setText(Translations.INSTANCE.get(MessageKey.SAVE));
 
-		operationLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE + 4));
+		titleLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE + 4));
 		messageArea.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
-		acceptButton.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
-
+		saveButton.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		
 		headerPanel.setOpaque(false);
 		messagePanel.setOpaque(false);
 		buttonPanel.setOpaque(false);
 		
-		headerPanel.add(operationLabel, BorderLayout.CENTER);
+		headerPanel.add(titleLabel, BorderLayout.CENTER);
 		headerPanel.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
 
 		messageArea.setEditable(false);
@@ -71,18 +71,19 @@ public class ErrorDialog extends JPanel {
 		messagePanel.setLayout(new BoxLayout(messagePanel, BoxLayout.Y_AXIS));
 		messagePanel.add(new JSeparator());
 		messagePanel.add(messageArea);
+		messagePanel.add(nameField);
 		messagePanel.add(new JSeparator());
 
-		acceptButton.addActionListener(e -> {
-
+		saveButton.addActionListener(e -> {
+			response = nameField.getText();
+			
 			Window window = SwingUtilities.getWindowAncestor(this);
-
-			if (window != null) {
-				window.dispose();
-			}
+			
+			if (window != null) window.dispose();
 		});
-
-		buttonPanel.add(acceptButton);
+		
+		buttonPanel.add(saveButton);
+		
 		buttonPanel.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
 
 		add(headerPanel, BorderLayout.NORTH);
@@ -90,58 +91,26 @@ public class ErrorDialog extends JPanel {
 		add(buttonPanel, BorderLayout.SOUTH);
 	}
 
-	@Override
-	public Dimension getPreferredSize() {
-
-		final int minWidth = 400;
-		final int maxWidth = 600;
-
-		Insets insets = this.getInsets();
-
-		FontMetrics metrics = messageArea.getFontMetrics(messageArea.getFont());
-
-		int messageNaturalWidth = 0;
-		String messageText = messageArea.getText();
-
-		for (String line : messageText.split("\n", -1)) {
-			messageNaturalWidth = Math.max(messageNaturalWidth, metrics.stringWidth(line));
-		}
-
-		int naturalWidth = insets.left + insets.right + messageNaturalWidth;
-		
-		int width = Math.max(minWidth, Math.min(naturalWidth, maxWidth));
-
-		int availableTextWidth = width - insets.left - insets.right;
-		
-		messageArea.setSize(availableTextWidth, Integer.MAX_VALUE);
-
-		Dimension headerSize = headerPanel.getPreferredSize();
-		Dimension messageSize = messagePanel.getPreferredSize();
-		Dimension buttonSize = buttonPanel.getPreferredSize();
-
-		int height = insets.top + insets.bottom + headerSize.height + messageSize.height + buttonSize.height;
-
-		return new Dimension(width, height);
-	}
-
-	public static void show(String operation, String title, String message) {
+	public static String display() {
 
 		Window owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
 		
 		JDialog dialog = new JDialog(
 			owner,
-			operation,
+			Translations.INSTANCE.get(OperationKey.SAVE_PROFILE),
 			JDialog.ModalityType.APPLICATION_MODAL
 		);
 
 		dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		dialog.setResizable(false);
 
-		ErrorDialog panel = new ErrorDialog(title, message);
+		ProfileCreationDialog panel = new ProfileCreationDialog();
 
 		dialog.setContentPane(panel);
 		dialog.pack();
 		dialog.setLocationRelativeTo(owner);
 		dialog.setVisible(true);
+		
+		return panel.response;
 	}
 }

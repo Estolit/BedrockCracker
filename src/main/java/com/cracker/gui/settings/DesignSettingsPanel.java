@@ -11,11 +11,8 @@ import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 
 import com.cracker.design.Design;
 import com.cracker.design.DesignStorage;
@@ -24,9 +21,11 @@ import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
+import com.cracker.gui.dialog.DesignCreationDialog;
+import com.cracker.gui.dialog.InfoDialog;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.DesignSettings;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -157,17 +156,7 @@ public class DesignSettingsPanel extends JPanel {
 	}
 	
     private void createDesignClicked() {
-    	
-    	JFrame frame = new JFrame();
-    	
-        frame.setTitle("Design creation");
-        frame.setSize(650, 500);
-        frame.setLocationRelativeTo(SwingUtilities.getWindowAncestor(this));
-        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-        frame.add(new DesignCreationPanel());
-
-        frame.setVisible(true);
+    	DesignCreationDialog.display();
     }
     
     private void deleteDesignClicked() {
@@ -176,14 +165,14 @@ public class DesignSettingsPanel extends JPanel {
 	        
 	        if (designName == null) return;
 	
-	        int response = JOptionPane.showConfirmDialog(
-	        		SwingUtilities.getWindowAncestor(this),
-	                "Delete design \"" + designName + "\"?",
-	                "Confirm Design Deletion",
-	                JOptionPane.YES_NO_OPTION
+	        boolean confirmation = InfoDialog.display(
+	        		Translations.INSTANCE.get(OperationKey.DELETE_DESIGN),
+	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_DELETE_DESIGN),
+	        		Translations.INSTANCE.get(DialogKey.DESIGN_WILL_BE_DELETED, designName),
+	        		InfoDialog.Type.CONFIRMATION
 	        );
 	
-	        if (response != JOptionPane.YES_OPTION) return;
+	        if (!confirmation) return;
 	        
 			DesignStorage.INSTANCE.delete(designName);
 			
@@ -221,7 +210,7 @@ public class DesignSettingsPanel extends JPanel {
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
 	    			OperationKey.PARSE_GUI,
-	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			DialogKey.INVALID_NUMBER_FORMAT,
 	    			e
 	    		);
 	    }
@@ -280,7 +269,7 @@ public class DesignSettingsPanel extends JPanel {
     	presetLabel.setText(Translations.INSTANCE.get(MessageKey.PRESET));
        	//presetLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	presetLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.PRESET));
-    	presetLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PRESET));
+    	presetLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PRESET_TOOLTIP));
     	
     	defaultDelayLabel.setText(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY));
        	//defaultDelayLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));

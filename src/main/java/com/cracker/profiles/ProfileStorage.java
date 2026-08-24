@@ -1,8 +1,10 @@
 package com.cracker.profiles;
 
 import com.cracker.exception.AppException;
-import com.cracker.translation.ErrorKey;
+import com.cracker.gui.dialog.InfoDialog;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 import com.cracker.util.AppFiles;
 import com.cracker.util.JsonFile;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -27,7 +29,7 @@ public class ProfileStorage {
         
         if (!profilesFile.exists()) throw new AppException(
         		OperationKey.LOAD_PROFILE,
-        		ErrorKey.PROFILES_FILE_NOT_FOUND
+        		DialogKey.PROFILES_FILE_NOT_FOUND
         	);
         
         List<Profile> profiles = new ArrayList<Profile>();
@@ -37,7 +39,7 @@ public class ProfileStorage {
         } catch (IOException e) {
         	throw new AppException(
         			OperationKey.LOAD_PROFILE,
-        			ErrorKey.PROFILE_LOAD_IO_ERROR,
+        			DialogKey.PROFILE_LOAD_IO_ERROR,
         			e
         		);
         }
@@ -57,19 +59,23 @@ public class ProfileStorage {
     	
         if (profile == null) throw new AppException(
         		OperationKey.LOAD_PROFILE,
-        		ErrorKey.PROFILE_INVALID_NAME,
+        		DialogKey.PROFILE_INVALID_NAME,
         		name
         	);
         return profile;
     }
 
     public void save(Profile profile) throws AppException {
-    	
-    	if (profiles.get(profile.name()) != null) throw new AppException(
-        		OperationKey.SAVE_PROFILE,
-        		ErrorKey.PROFILE_ALREADY_EXISTS,
-        		profile.name()
-    		);
+
+        if (profiles.get(profile.name()) != null) {
+        	boolean confirmation = InfoDialog.display(
+	        		Translations.INSTANCE.get(OperationKey.SAVE_PROFILE),
+	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_REPLACE_PROFILE),
+	        		Translations.INSTANCE.get(DialogKey.PROFILE_WILL_BE_REPLACED, profile.name()),
+	        		InfoDialog.Type.CONFIRMATION
+        	);
+        	if(!confirmation) return;
+        }
     		
         try {
             profiles.put(profile.name(), profile);
@@ -78,7 +84,7 @@ public class ProfileStorage {
         } catch (IOException e) {
         	throw new AppException(
         			OperationKey.SAVE_PROFILE,
-        			ErrorKey.PROFILE_SAVE_IO_ERROR,
+        			DialogKey.PROFILE_SAVE_IO_ERROR,
         			e
         		);
         }
@@ -92,7 +98,7 @@ public class ProfileStorage {
         } catch (IOException e) {
         	throw new AppException(
         			OperationKey.DELETE_PROFILE,
-        			ErrorKey.PROFILE_DELETE_IO_ERROR,
+        			DialogKey.PROFILE_DELETE_IO_ERROR,
         			e,
         			name
         		);

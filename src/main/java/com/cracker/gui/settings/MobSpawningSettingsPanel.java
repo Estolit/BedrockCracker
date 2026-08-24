@@ -19,7 +19,7 @@ import com.cracker.gui.components.NumberField;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.MobType;
 import com.cracker.settings.MobSpawningSettings;
-import com.cracker.translation.ErrorKey;
+import com.cracker.translation.DialogKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -142,7 +142,7 @@ public class MobSpawningSettingsPanel extends JPanel {
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
 	    			OperationKey.PARSE_GUI,
-	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			DialogKey.INVALID_NUMBER_FORMAT,
 	    			e
 	    		);
 	    }

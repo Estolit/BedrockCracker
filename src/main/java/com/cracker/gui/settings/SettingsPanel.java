@@ -17,9 +17,14 @@ import com.cracker.exception.AppException;
 import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.BottomBar;
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.gui.dialog.InfoDialog;
+import com.cracker.gui.dialog.ProfileCreationDialog;
 import com.cracker.profiles.Profile;
 import com.cracker.profiles.ProfileStorage;
 import com.cracker.settings.Settings;
+import com.cracker.translation.DialogKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
@@ -161,14 +166,7 @@ public class SettingsPanel extends JPanel {
 		try {
 			profileBox.removeActionListener(profileSelection);
 			
-	        String profileName = (String) JOptionPane.showInputDialog(
-	        		SwingUtilities.getWindowAncestor(this),
-	                "Profile name:",
-	                "Save Profile",
-	                JOptionPane.PLAIN_MESSAGE,
-	                null,
-	                null,
-	                profileBox.getSelectedItem());
+	        String profileName = ProfileCreationDialog.display();
 	
 	        if (profileName == null || profileName.isBlank()) return;
 	        
@@ -198,14 +196,14 @@ public class SettingsPanel extends JPanel {
 	
 	        if (profileName == null) return;
 	
-	        int response = JOptionPane.showConfirmDialog(
-	        		SwingUtilities.getWindowAncestor(this),
-	                "Delete profile \"" + profileName + "\"?",
-	                "Confirm Profile Deletion",
-	                JOptionPane.YES_NO_OPTION
+	        boolean confirmation = InfoDialog.display(
+	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE),
+	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_DELETE_PROFILE),
+	        		Translations.INSTANCE.get(DialogKey.PROFILE_WILL_BE_DELETED, profileName),
+	        		InfoDialog.Type.CONFIRMATION
 	        );
 	
-	        if (response != JOptionPane.YES_OPTION) return;
+	        if (!confirmation) return;
 	
 			ProfileStorage.INSTANCE.delete(profileName);
 				
