@@ -17,6 +17,14 @@ public final class Translations {
     public void setTranslationListener(Runnable listener) {
     	translationListener = listener;
     }
+    
+    public String get(String key) {
+        return bundle.getString(key);
+    }
+    
+    public String get(String key, Object... arguments) {
+        return MessageFormat.format(bundle.getString(key), arguments);
+    }
 
     public String get(Enum<?> key) {
         return bundle.getString(key.toString());

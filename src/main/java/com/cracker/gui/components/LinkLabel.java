@@ -12,7 +12,12 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
+
+import com.cracker.exception.AppException;
+import com.cracker.exception.ExceptionHandler;
+import com.cracker.translation.ErrorKey;
+import com.cracker.translation.OperationKey;
+import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class LinkLabel extends JLabel {
@@ -34,11 +39,18 @@ public class LinkLabel extends JLabel {
 	    
 	    setForeground(Color.CYAN.darker());
 	    setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+	    setToolTipText(url);
 
 	    addMouseListener(new MouseAdapter() {
 	      @Override
-	      public void mouseClicked(MouseEvent e) {
-	        openInBrowser(url, "Open Link");
+	      public void mouseClicked(MouseEvent event) {
+	    	try {
+	    	  openInBrowser(Translations.INSTANCE.get(OperationKey.OPEN_URL));
+	    	  
+	    	} catch (AppException e) {
+	    	  ExceptionHandler.handle(e);
+	    	}
+	        
 	      }
 	    });
 	  }
@@ -47,41 +59,57 @@ public class LinkLabel extends JLabel {
 		  this.url = url;
 	  }
 
-	  private void openInBrowser(String url, String title) {
-	    if (!Desktop.isDesktopSupported()) {
-	      showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
-	      return;
+	  private void openInBrowser(String title) throws AppException {
+		Desktop desktop = Desktop.getDesktop();
+		
+	    if (!Desktop.isDesktopSupported() || !desktop.isSupported(Desktop.Action.BROWSE)) {
+	    	ErrorKey errorKey = copyToClipboard() ? ErrorKey.BROWSING_NOT_SUPPORTED : ErrorKey.CLIPBOARD_FAILED;
+	    	
+	    	throw new AppException(
+	    			OperationKey.OPEN_URL,
+	    			errorKey,
+	    			url
+	    		);
 	    }
-	    Desktop desktop = Desktop.getDesktop();
-	    if (!desktop.isSupported(Desktop.Action.BROWSE)) {
-	      showOpenFallback(title, "Desktop browsing is not supported on this system.", url);
-	      return;
-	    }
+	    
+	    URI uri;
+	    
 	    try {
-	      desktop.browse(new URI(url));
-	    } catch (IOException | URISyntaxException | UnsupportedOperationException ex) {
-	      showOpenFallback(title, "Failed to open the link.", url);
+	      uri = new URI(url);
+	      
+	    } catch (URISyntaxException e) {
+	    	ErrorKey errorKey = copyToClipboard() ? ErrorKey.INVALID_URL_SYNTAX : ErrorKey.CLIPBOARD_FAILED;
+	    	
+	    	throw new AppException(
+	    			OperationKey.OPEN_URL,
+	    			errorKey,
+	    			e,
+	    			url
+	    		);
+	    }
+	    
+	    try {
+	    	desktop.browse(uri);
+	    	
+	    } catch (IOException e) {	    	
+	    	ErrorKey errorKey = copyToClipboard() ? ErrorKey.IO_ERROR : ErrorKey.CLIPBOARD_FAILED;
+	    	
+	    	throw new AppException(
+	    			OperationKey.OPEN_URL,
+	    			errorKey,
+	    			e,
+	    			url
+	    		);
 	    }
 	  }
 
-	  private void showOpenFallback(String title, String reason, String url) {
+	  private boolean copyToClipboard() {
 	    try {
-	      Toolkit.getDefaultToolkit()
-	          .getSystemClipboard()
-	          .setContents(new StringSelection(url), null);
-	      JOptionPane.showMessageDialog(
-	          null,
-	          reason + "\nThe URL was copied to your clipboard:\n" + url,
-	          title,
-	          JOptionPane.INFORMATION_MESSAGE
-	      );
-	    } catch (IllegalStateException ex) {
-	      JOptionPane.showMessageDialog(
-	          null,
-	          reason + "\nPlease open this URL manually:\n" + url,
-	          title,
-	          JOptionPane.INFORMATION_MESSAGE
-	      );
+	      Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(url), null);
+
+	    } catch (IllegalStateException e) { //This stacktrace is lost, fix it TODO
+	      return false;
 	    }
+	    return true;
 	  }
 }

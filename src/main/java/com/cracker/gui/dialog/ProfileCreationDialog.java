@@ -5,6 +5,8 @@ import java.awt.FlowLayout;
 import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Window;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -52,6 +54,7 @@ public class ProfileCreationDialog extends JPanel {
 		titleLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE + 4));
 		messageArea.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
 		saveButton.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		nameField.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
 		
 		headerPanel.setOpaque(false);
 		messagePanel.setOpaque(false);
@@ -67,20 +70,21 @@ public class ProfileCreationDialog extends JPanel {
 		messageArea.setWrapStyleWord(true);
 		messageArea.setMargin(new Insets(0, 0, 0, 0));
 		messageArea.setBorder(BorderFactory.createEmptyBorder(GAP, GAP, GAP, GAP));
-
+		
+		nameField.addKeyListener(new KeyAdapter() {
+	        @Override
+	        public void keyPressed(KeyEvent e) {
+	        	if (e.getKeyCode() == KeyEvent.VK_ENTER) save();
+			}
+		});
+		
 		messagePanel.setLayout(new BoxLayout(messagePanel, BoxLayout.Y_AXIS));
 		messagePanel.add(new JSeparator());
 		messagePanel.add(messageArea);
 		messagePanel.add(nameField);
 		messagePanel.add(new JSeparator());
 
-		saveButton.addActionListener(e -> {
-			response = nameField.getText();
-			
-			Window window = SwingUtilities.getWindowAncestor(this);
-			
-			if (window != null) window.dispose();
-		});
+		saveButton.addActionListener(e -> save());
 		
 		buttonPanel.add(saveButton);
 		
@@ -89,6 +93,14 @@ public class ProfileCreationDialog extends JPanel {
 		add(headerPanel, BorderLayout.NORTH);
 		add(messagePanel, BorderLayout.CENTER);
 		add(buttonPanel, BorderLayout.SOUTH);
+	}
+	
+	private void save() {
+		response = nameField.getText();
+		
+		Window window = SwingUtilities.getWindowAncestor(this);
+		
+		if (window != null) window.dispose();
 	}
 
 	public static String display() {

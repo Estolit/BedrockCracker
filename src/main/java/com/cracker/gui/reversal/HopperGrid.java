@@ -19,7 +19,7 @@ import javax.swing.SwingConstants;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.NumberField;
 import com.cracker.manipulation.Reversal;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.OperationKey;
 import com.formdev.flatlaf.FlatClientProperties;
 
@@ -214,7 +214,7 @@ public class HopperGrid extends JPanel {
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
 	    			OperationKey.PARSE_GUI,
-	    			DialogKey.INVALID_NUMBER_FORMAT,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
 	    			e
 	    		);
 	    }

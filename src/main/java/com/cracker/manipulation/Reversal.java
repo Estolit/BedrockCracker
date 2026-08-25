@@ -1,7 +1,7 @@
 package com.cracker.manipulation;
 
 import com.cracker.exception.AppException;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.OperationKey;
 import com.seedfinding.latticg.reversal.DynamicProgram;
 import com.seedfinding.latticg.reversal.calltype.java.JavaCalls;
@@ -39,7 +39,7 @@ public class Reversal {
 
     reversedSeed = dp.reverse().findFirst().orElseThrow(() -> new AppException(
     		OperationKey.REVERSAL,
-    		DialogKey.REVERSAL_FAILURE
+    		ErrorKey.NO_SEED_FOUND
     	));
   }
 }

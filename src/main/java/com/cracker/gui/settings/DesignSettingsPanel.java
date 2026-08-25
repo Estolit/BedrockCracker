@@ -25,7 +25,7 @@ import com.cracker.gui.dialog.DesignCreationDialog;
 import com.cracker.gui.dialog.InfoDialog;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.DesignSettings;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -167,8 +167,8 @@ public class DesignSettingsPanel extends JPanel {
 	
 	        boolean confirmation = InfoDialog.display(
 	        		Translations.INSTANCE.get(OperationKey.DELETE_DESIGN),
-	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_DELETE_DESIGN),
-	        		Translations.INSTANCE.get(DialogKey.DESIGN_WILL_BE_DELETED, designName),
+	        		Translations.INSTANCE.get(OperationKey.DELETE_DESIGN.confirmationKey()),
+	        		Translations.INSTANCE.get(OperationKey.DELETE_DESIGN.confirmationMessageKey(), designName),
 	        		InfoDialog.Type.CONFIRMATION
 	        );
 	
@@ -210,7 +210,7 @@ public class DesignSettingsPanel extends JPanel {
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
 	    			OperationKey.PARSE_GUI,
-	    			DialogKey.INVALID_NUMBER_FORMAT,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
 	    			e
 	    		);
 	    }

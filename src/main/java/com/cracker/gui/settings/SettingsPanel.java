@@ -22,7 +22,6 @@ import com.cracker.gui.dialog.ProfileCreationDialog;
 import com.cracker.profiles.Profile;
 import com.cracker.profiles.ProfileStorage;
 import com.cracker.settings.Settings;
-import com.cracker.translation.DialogKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
 
@@ -198,8 +197,8 @@ public class SettingsPanel extends JPanel {
 	
 	        boolean confirmation = InfoDialog.display(
 	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE),
-	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_DELETE_PROFILE),
-	        		Translations.INSTANCE.get(DialogKey.PROFILE_WILL_BE_DELETED, profileName),
+	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationKey()),
+	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationMessageKey(), profileName),
 	        		InfoDialog.Type.CONFIRMATION
 	        );
 	

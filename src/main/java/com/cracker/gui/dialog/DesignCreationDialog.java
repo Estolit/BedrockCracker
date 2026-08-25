@@ -34,7 +34,7 @@ import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.schematic.Schematic;
 import com.cracker.schematic.Schematic.SchematicData;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -237,7 +237,7 @@ public class DesignCreationDialog extends JPanel {
 	        
 	        if (fileName == null || dirName == null) throw new AppException(
 	        		OperationKey.READ_SCHEMATIC,
-	        		DialogKey.SCHEMATIC_FILE_NOT_FOUND,
+	        		ErrorKey.FILE_NOT_FOUND,
 	        		fileName,
 	        		dirName
 	        	);
@@ -274,8 +274,8 @@ public class DesignCreationDialog extends JPanel {
 			
 		    InfoDialog.display(
 		    		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
-		            Translations.INSTANCE.get(DialogKey.SUCCESS_SAVE_DESIGN),
-		            Translations.INSTANCE.get(DialogKey.DESIGN_SAVED, designName),
+		            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successKey()),
+		            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successMessageKey(), designName),
 		            InfoDialog.Type.SUCCESS
 		    );
 		    

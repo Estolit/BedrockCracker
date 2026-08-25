@@ -24,7 +24,7 @@ import javax.swing.UIManager;
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
 import com.cracker.settings.Settings;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
@@ -295,14 +295,14 @@ public class AppWindow  extends JFrame {
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() < 7) {
             throw new AppException(
             		OperationKey.SIMULATION,
-            		DialogKey.PILLAR_TOO_SHORT
+            		ErrorKey.PILLAR_TOO_SHORT
             	);
         }
         
         if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() > 38) {
             throw new AppException(
             		OperationKey.SIMULATION,
-            		DialogKey.PILLAR_TOO_TALL
+            		ErrorKey.PILLAR_TOO_TALL
             	);
         }
         
@@ -327,8 +327,8 @@ public class AppWindow  extends JFrame {
     	
     	InfoDialog.display(
     			Translations.INSTANCE.get(OperationKey.SIMULATION),
-    			Translations.INSTANCE.get(DialogKey.SUCCESS_SIMULATION),
-    			Translations.INSTANCE.get(DialogKey.SIMULATION_SUCCEDED, items, delayMessage, advancerMessage),
+    			Translations.INSTANCE.get(OperationKey.SIMULATION.successKey()),
+    			Translations.INSTANCE.get(OperationKey.SIMULATION.successMessageKey(), items, delayMessage, advancerMessage),
     			InfoDialog.Type.SUCCESS
     	);
     }

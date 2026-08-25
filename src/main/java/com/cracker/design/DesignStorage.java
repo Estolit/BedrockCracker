@@ -3,7 +3,7 @@ package com.cracker.design;
 import com.cracker.exception.AppException;
 import com.cracker.gui.dialog.InfoDialog;
 import com.cracker.minecraft.MinecraftVersion;
-import com.cracker.translation.DialogKey;
+import com.cracker.translation.ErrorKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
 import com.cracker.util.AppFiles;
@@ -35,14 +35,14 @@ public class DesignStorage {
     		
     	if (!designsDirectory.exists()) throw new AppException(
 				OperationKey.LOAD_DESIGN,
-				DialogKey.DESIGNS_DIRECTORY_NOT_FOUND
+				ErrorKey.DIRECTORY_NOT_FOUND
 			);
 
         File[] files = designsDirectory.listFiles((dir, name) -> name.endsWith(".json"));
 
         if (files == null) throw new AppException(
         		OperationKey.LOAD_DESIGN,
-        		DialogKey.DESIGN_FILE_NOT_FOUND
+        		ErrorKey.FILE_NOT_FOUND
         	);
 
         for (File file : files) {
@@ -53,7 +53,7 @@ public class DesignStorage {
         	} catch (IOException e) {
             	throw new AppException(
             			OperationKey.LOAD_DESIGN,
-            			DialogKey.DESIGN_LOAD_IO_ERROR,
+            			ErrorKey.IO_ERROR,
             			e
             		);
             }
@@ -69,7 +69,7 @@ public class DesignStorage {
         
         if (design == null) throw new AppException(
         		OperationKey.LOAD_DESIGN,
-        		DialogKey.DESIGN_INVALID_NAME,
+        		ErrorKey.NOT_FOUND,
         		name
         	);
         
@@ -94,8 +94,8 @@ public class DesignStorage {
         if (file.exists()) {
         	boolean confirmation = InfoDialog.display(
 	        		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
-	        		Translations.INSTANCE.get(DialogKey.CONFIRMATION_REPLACE_DESIGN),
-	        		Translations.INSTANCE.get(DialogKey.DESIGN_WILL_BE_REPLACED, design.name()),
+	        		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.confirmationKey()),
+	        		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.confirmationMessageKey(), design.name()),
 	        		InfoDialog.Type.CONFIRMATION
         	);
         	if(!confirmation) return;
@@ -107,7 +107,7 @@ public class DesignStorage {
         } catch (IOException e) {
         	throw new AppException(
         			OperationKey.SAVE_DESIGN,
-        			DialogKey.DESIGN_SAVE_IO_ERROR,
+        			ErrorKey.IO_ERROR,
         			e,
         			design.name()
         		);
@@ -125,7 +125,7 @@ public class DesignStorage {
 
         if (file.exists() && !file.delete()) throw new AppException(
         		OperationKey.DELETE_DESIGN,
-        		DialogKey.DESIGN_DELETE_IO_ERROR,
+        		ErrorKey.IO_ERROR,
         		name
         	);
 
