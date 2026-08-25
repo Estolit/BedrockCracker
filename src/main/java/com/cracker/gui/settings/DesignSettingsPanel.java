@@ -184,28 +184,28 @@ public class DesignSettingsPanel extends JPanel {
     public DesignSettings parseSettings() throws AppException {
     	try {
     		String designName;
-    		int instantLineCalls;
     		int defaultDelay;
+    		int instantLineCalls;
     		
     		Design design;
     		if (!availableDesigns.isEmpty()) {
     			
     			designName = (String) designBox.getSelectedItem().toString();
     			design = availableDesigns.get(designName);
-    	    	instantLineCalls = instantLineCallsField.getText().equals("") ? design.instantLineCalls() : Integer.parseInt(instantLineCallsField.getText().trim());
     	    	defaultDelay = defaultDelayField.getText().equals("") ? design.defaultDelay() : Integer.parseInt(defaultDelayField.getText().trim());
+    	    	instantLineCalls = instantLineCallsField.getText().equals("") ? design.instantLineCalls() : Integer.parseInt(instantLineCallsField.getText().trim());
     	    	
     		} else {
     			
     			designName = null;
-    			instantLineCalls = Integer.parseInt(instantLineCallsField.getText().trim()); 
     			defaultDelay = Integer.parseInt(defaultDelayField.getText().trim());
+    			instantLineCalls = Integer.parseInt(instantLineCallsField.getText().trim()); 
     		}
 	    	
 	    	return new DesignSettings(
 	    			designName,
-	    			instantLineCalls,
-	    			defaultDelay);
+	    			defaultDelay,
+	    			instantLineCalls);
 	    
 	    } catch (NumberFormatException e) {
 	    	throw new AppException(
