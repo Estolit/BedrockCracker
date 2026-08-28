@@ -5,7 +5,9 @@ import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import javax.swing.Box;
@@ -19,6 +21,7 @@ import javax.swing.SwingConstants;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.NumberField;
 import com.cracker.manipulation.Reversal;
+import com.cracker.minecraft.BlockPos;
 import com.cracker.translation.ErrorKey;
 import com.cracker.translation.OperationKey;
 import com.formdev.flatlaf.FlatClientProperties;
@@ -34,6 +37,7 @@ public class HopperGrid extends JPanel {
     
     private final NumberField[] hopperFields = new NumberField[Reversal.HOPPERS];
     private final NumberField[] hopperPosXFields = new NumberField[Reversal.HOPPERS];
+    private final NumberField[] hopperPosYFields = new NumberField[Reversal.HOPPERS];
     private final NumberField[] hopperPosZFields = new NumberField[Reversal.HOPPERS];
     
     private final Random testRandom = new Random();
@@ -106,21 +110,26 @@ public class HopperGrid extends JPanel {
     		setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     		
     		NumberField hopperPosXField = new NumberField(2);
+    		NumberField hopperPosYField = new NumberField(2);
     		NumberField hopperPosZField = new NumberField(2);
     		
     		hopperPosXField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
+    		hopperPosYField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
 			hopperPosZField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
     		hopperPosXField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+    		hopperPosYField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     		hopperPosZField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     		
     		hopperPosXFields[index] = hopperPosXField;
+    		hopperPosYFields[index] = hopperPosYField;
     		hopperPosZFields[index] = hopperPosZField;
     		
     		add(hopperPosXField);
-    		add(Box.createHorizontalStrut(6));
+    		add(hopperPosYField);
     		add(hopperPosZField);
     		
     		hopperPosXField.addKeyListener(new HopperKeyAdapter(index, HopperKeyAdapter.FieldType.X));
+    		hopperPosYField.addKeyListener(new HopperKeyAdapter(index, HopperKeyAdapter.FieldType.Y));
     		hopperPosZField.addKeyListener(new HopperKeyAdapter(index, HopperKeyAdapter.FieldType.Z));
     	}
     }
@@ -130,6 +139,7 @@ public class HopperGrid extends JPanel {
     	private enum FieldType {
     		HOPPER,
     		X,
+    		Y,
     		Z
     	}
     	
@@ -146,13 +156,9 @@ public class HopperGrid extends JPanel {
 
             switch (e.getKeyCode()) {
                 case KeyEvent.VK_ENTER, KeyEvent.VK_SPACE -> right();
-                
                 case KeyEvent.VK_LEFT -> left();
-                
                 case KeyEvent.VK_RIGHT -> right();
-                
                 case KeyEvent.VK_UP -> up();
-                
                 case KeyEvent.VK_DOWN -> down();
                 
                 default -> { return; }
@@ -163,9 +169,8 @@ public class HopperGrid extends JPanel {
         private void right() {
         	switch (type) {
         		case HOPPER -> { if (index < Reversal.HOPPERS - 1) hopperFields[index + 1].requestFocus(); }
-        		
-        		case X -> { hopperPosZFields[index].requestFocus(); }
-        		
+        		case X -> { hopperPosYFields[index].requestFocus(); }
+        		case Y -> { hopperPosZFields[index].requestFocus(); }
         		case Z -> { if (index < Reversal.HOPPERS - 1) hopperPosXFields[index + 1].requestFocus(); }
         	}
         }
@@ -173,19 +178,17 @@ public class HopperGrid extends JPanel {
         private void left() {
         	switch (type) {
         		case HOPPER -> { if (index > 0) hopperFields[index - 1].requestFocus(); }
-        		
         		case X -> { if (index > 0) hopperPosZFields[index - 1].requestFocus(); }
-        		
-        		case Z -> { hopperPosXFields[index].requestFocus(); }
+        		case Y -> { hopperPosXFields[index].requestFocus(); }
+        		case Z -> { hopperPosYFields[index].requestFocus(); }
         	}
         }
         
         private void up() {
         	switch (type) {
         		case HOPPER -> { if (index >= GRID_COLUMNS) hopperFields[index - GRID_COLUMNS].requestFocus(); }
-        		
         		case X -> { if (index >= GRID_COLUMNS) hopperPosXFields[index - GRID_COLUMNS].requestFocus(); }
-        		
+        		case Y -> { if (index >= GRID_COLUMNS) hopperPosYFields[index - GRID_COLUMNS].requestFocus(); }
         		case Z -> { if (index >= GRID_COLUMNS) hopperPosZFields[index - GRID_COLUMNS].requestFocus(); }
         	}
         }
@@ -193,21 +196,40 @@ public class HopperGrid extends JPanel {
         private void down() {
         	switch (type) {
 				case HOPPER -> { if (index < Reversal.HOPPERS - GRID_COLUMNS - 1) hopperFields[index + GRID_COLUMNS].requestFocus(); }
-				
 				case X -> { if (index < Reversal.HOPPERS - GRID_COLUMNS - 1) hopperPosXFields[index + GRID_COLUMNS].requestFocus(); }
-				
+				case Y -> { if (index < Reversal.HOPPERS - GRID_COLUMNS - 1) hopperPosYFields[index + GRID_COLUMNS].requestFocus(); }
 				case Z -> { if (index < Reversal.HOPPERS - GRID_COLUMNS - 1) hopperPosZFields[index + GRID_COLUMNS].requestFocus(); }
 			}
         }
 	}
     
-    public List<Integer> parseReadings() throws AppException {
+    public List<Integer> generateReadings() throws AppException {
+    	List<Integer> readings = parseReadings();
+    	
+    	if(!useCoordinates) return readings;
+    	
+    	List<BlockPos> coordinates = parseCoordinates();
+    	
+    	Map<BlockPos, Integer> map = new HashMap<>(128); // Hardcoded table size, based on the number of block entities in the chunk TODO
+    	
+        for (int i = 0; i < Reversal.HOPPERS; i++) {
+            map.put(coordinates.get(i), readings.get(i));
+        }
+        
+        for (BlockPos key : map.keySet()) {
+        	System.out.println(key.x + ", " + key.y + ", " + key.z);
+        }
+
+        return new ArrayList<>(map.values());
+    }
+    
+    private List<Integer> parseReadings() throws AppException {
     	try {
 	        List<Integer> readings = new ArrayList<>();
 	
-	        for (JTextField field : hopperFields) {
-	          readings.add(Integer.valueOf(field.getText().trim()));
-	        }
+		    for (int i = 0; i < Reversal.HOPPERS; i++) {
+				readings.add(Integer.valueOf(hopperFields[i].getText().trim()));
+		    }
 	
 	        return readings;
 	        
@@ -220,12 +242,45 @@ public class HopperGrid extends JPanel {
 	    }
     }
     
+    public List<BlockPos> parseCoordinates() throws AppException {
+    	try {
+    		List<BlockPos> coords = new ArrayList<>();
+	
+		    for (int i = 0; i < Reversal.HOPPERS; i++) {
+				int x = Integer.valueOf(hopperPosXFields[i].getText().trim());
+				int y = Integer.valueOf(hopperPosYFields[i].getText().trim());
+				int z = Integer.valueOf(hopperPosZFields[i].getText().trim());
+				
+				int localX = x & 15;
+				int localZ = z & 15;
+				
+				coords.add(new BlockPos(localX, y, localZ)); // use new BlockPos(x, y, z) instead in 1.8 TODO
+		    }
+	
+	        return coords;
+	        
+	    } catch (NumberFormatException e) {
+	    	throw new AppException(
+	    			OperationKey.PARSE_GUI,
+	    			ErrorKey.INVALID_NUMBER_FORMAT,
+	    			e
+	    		);
+	    }
+    }
+    
+    public void loadCoordinates(List<BlockPos> coordinates) {
+    	
+    	for (int i = 0; i < Reversal.HOPPERS; i++) {
+    		hopperPosXFields[i].setText(Integer.toString(coordinates.get(i).x));
+    		hopperPosYFields[i].setText(Integer.toString(coordinates.get(i).y));
+    		hopperPosZFields[i].setText(Integer.toString(coordinates.get(i).z));
+    	}
+    }
+    
     public void fillRandomly() {
         
 	    for (int i = 0; i < Reversal.HOPPERS; i++) {
     		hopperFields[i].setText(Integer.toString(testRandom.nextInt(16)));
-    		hopperPosXFields[i].setText("236");
-			hopperPosZFields[i].setText("23");
 	    }
     }
     
@@ -234,6 +289,7 @@ public class HopperGrid extends JPanel {
 	    for (int i = 0; i < Reversal.HOPPERS; i++) {
     		hopperFields[i].setText("");
     		hopperPosXFields[i].setText("");
+    		hopperPosYFields[i].setText("");
 			hopperPosZFields[i].setText("");
 	    }
     }
@@ -241,12 +297,15 @@ public class HopperGrid extends JPanel {
     private void refreshPlaceholders() {
     	
     	String placeholderX = useCoordinates ? "X" : "-";
+    	String placeholderY = useCoordinates ? "Y" : "-";
     	String placeholderZ = useCoordinates ? "Z" : "-";
     	
 	    for (int i = 0; i < Reversal.HOPPERS; i++) {
 			hopperPosXFields[i].putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholderX);
+			hopperPosYFields[i].putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholderY);
 			hopperPosZFields[i].putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholderZ);
 			hopperPosXFields[i].setEnabled(useCoordinates);
+			hopperPosYFields[i].setEnabled(useCoordinates);
 			hopperPosZFields[i].setEnabled(useCoordinates);
 	    }
     }

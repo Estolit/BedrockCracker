@@ -1,29 +1,17 @@
 package com.cracker.gui.settings;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.Component;
 import java.awt.GridLayout;
-import java.awt.event.ActionListener;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 
 import com.cracker.exception.AppException;
-import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.BottomBar;
 import com.cracker.gui.components.ScrollPane;
-import com.cracker.gui.dialog.InfoDialog;
-import com.cracker.gui.dialog.ProfileCreationDialog;
-import com.cracker.profiles.Profile;
-import com.cracker.profiles.ProfileStorage;
 import com.cracker.settings.Settings;
-import com.cracker.translation.OperationKey;
-import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
 public class SettingsPanel extends JPanel {
@@ -42,10 +30,6 @@ public class SettingsPanel extends JPanel {
 	private final MobSpawningSettingsPanel mobSpawningSettingsPanel = new MobSpawningSettingsPanel();
 	
 	private final BottomBar bottomBar = new BottomBar();
-	
-	private final JComboBox<String> profileBox= new JComboBox<>();
-	
-	private final ActionListener profileSelection = e -> profileSelected();
 
 	public void setRunListener(Runnable listener) {
 	    bottomBar.setRunListener(listener);
@@ -53,6 +37,10 @@ public class SettingsPanel extends JPanel {
 	
     public void setStatusListener(Consumer<String> listener) {
 	  	bottomBar.setStatusListener(listener);
+    }
+    
+    public void setBottomBarLeftComponent(Component component) {
+        bottomBar.setLeftComponent(component);
     }
     
     /*
@@ -72,7 +60,6 @@ public class SettingsPanel extends JPanel {
     	minecraftSettingsPanel.setVersionListener(designSettingsPanel::setVersion);
     	minecraftSettingsPanel.notifyVersionChange();
     	bottomBar.setClearListener(this::clear);
-    	bottomBar.setLeftComponent(new ProfilePanel());
     	
     	setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
@@ -108,114 +95,12 @@ public class SettingsPanel extends JPanel {
     	    	mobSpawningSettingsPanel.parseSettings());
     }
     
-    private class ProfilePanel extends JPanel {
-    	
-    	private ProfilePanel() {
-    		
-    		setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
-
-            profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
-
-            for (String profile : ProfileStorage.INSTANCE.getProfiles().keySet()) {
-              profileBox.addItem(profile);
-            }
-
-            profileBox.setSelectedIndex(-1);
-
-            JButton saveButton = new JButton("+");
-            JButton deleteButton = new JButton("-");
-
-            profileBox.addActionListener(profileSelection);
-            saveButton.addActionListener(e -> saveProfileClicked());
-            deleteButton.addActionListener(e -> deleteProfileClicked());
-
-            add(profileBox);
-            add(saveButton);
-            add(deleteButton);
-    	}
+    public void loadSettings(Settings settings) {
+    	minecraftSettingsPanel.loadSettings(settings.minecraftSettings());
+    	pillarSettingsPanel.loadSettings(settings.pillarSettings());
+    	designSettingsPanel.loadSettings(settings.designSettings());
+    	mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
     }
-	
-	private void profileSelected() {
-		try {
-	        int response = JOptionPane.showConfirmDialog(
-	            	SwingUtilities.getWindowAncestor(this),
-	                "Loading a profile will replace previously entered values. Proceed?",
-	                "Confirm Profile Loading",
-	                JOptionPane.YES_NO_OPTION
-	            );
-	            if (response != JOptionPane.YES_OPTION) {
-	            	profileBox.setSelectedIndex(-1);
-	                return;
-	            }
-			
-			String profileName = (String) profileBox.getSelectedItem();
-			Settings settings = ProfileStorage.INSTANCE.getProfile(profileName).settings();
-			
-			minecraftSettingsPanel.loadSettings(settings.minecraftSettings());
-			pillarSettingsPanel.loadSettings(settings.pillarSettings());
-			designSettingsPanel.loadSettings(settings.designSettings());
-			mobSpawningSettingsPanel.loadSettings(settings.mobSpawningSettings());
-		
-		} catch (AppException e) {
-			ExceptionHandler.handle(e);
-		}
-	}
-	
-	private void saveProfileClicked() {
-		try {
-			profileBox.removeActionListener(profileSelection);
-			
-	        String profileName = ProfileCreationDialog.display();
-	
-	        if (profileName == null || profileName.isBlank()) return;
-	        
-			Settings settingsData = generateSettings();
-			
-			if (!ProfileStorage.INSTANCE.getProfiles().containsKey(profileName)) {
-				
-				profileBox.addItem(profileName);
-			}
-			
-			ProfileStorage.INSTANCE.save(new Profile(profileName, settingsData));
-			
-			profileBox.setSelectedItem(profileName);
-			
-			profileBox.addActionListener(profileSelection);
-			
-		} catch (AppException e){
-			ExceptionHandler.handle(e);
-		}
-	}
-	
-	private void deleteProfileClicked() {
-		try {
-			profileBox.removeActionListener(profileSelection);
-			
-	        String profileName = (String) profileBox.getSelectedItem();
-	
-	        if (profileName == null) return;
-	
-	        boolean confirmation = InfoDialog.display(
-	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE),
-	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationKey()),
-	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationMessageKey(), profileName),
-	        		InfoDialog.Type.CONFIRMATION
-	        );
-	
-	        if (!confirmation) return;
-	
-			ProfileStorage.INSTANCE.delete(profileName);
-				
-	        profileBox.removeItem(profileName);
-	        
-	        profileBox.setSelectedIndex(-1);
-	        
-	        profileBox.addActionListener(profileSelection);
-	        
-		} catch (AppException e) {
-			ExceptionHandler.handle(e);
-		}
-	}
     
 	private void clear() {
 		
@@ -223,10 +108,6 @@ public class SettingsPanel extends JPanel {
 	    pillarSettingsPanel.clearSettings();
 	    designSettingsPanel.clearSettings();
 	    mobSpawningSettingsPanel.clearSettings();
-	    
-	    profileBox.removeActionListener(profileSelection);
-	    profileBox.setSelectedIndex(-1);
-	    profileBox.addActionListener(profileSelection);
 	}
 	  
 	public void updateTranslations() {

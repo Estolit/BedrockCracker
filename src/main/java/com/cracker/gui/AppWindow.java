@@ -2,8 +2,10 @@ package com.cracker.gui;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontFormatException;
+import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.IOException;
@@ -13,8 +15,11 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
@@ -23,6 +28,9 @@ import javax.swing.UIManager;
 
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
+import com.cracker.minecraft.BlockPos;
+import com.cracker.profiles.Profile;
+import com.cracker.profiles.ProfileStorage;
 import com.cracker.settings.Settings;
 import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
@@ -34,6 +42,7 @@ import com.cracker.exception.AppException;
 import com.cracker.exception.ExceptionHandler;
 import com.cracker.gui.components.TexturedPanel;
 import com.cracker.gui.dialog.InfoDialog;
+import com.cracker.gui.dialog.ProfileCreationDialog;
 import com.cracker.gui.info.InfoPanel;
 import com.cracker.gui.reversal.ReversalPanel;
 import com.cracker.gui.settings.SettingsPanel;
@@ -116,6 +125,8 @@ public class AppWindow  extends JFrame {
         reversalPanel.setStatusListener(this::setStatus);
         reversalPanel.setRunListener(this::runClicked);
         
+        settingsPanel.setBottomBarLeftComponent(new ProfilePanel());
+        
         tabs = new JTabbedPane();
         
         tabs.addTab(null, infoPanel);
@@ -152,6 +163,124 @@ public class AppWindow  extends JFrame {
         toggleDarkMode(true);
     	updateTranslations();
         updateIcons();
+    }
+    
+    private class ProfilePanel extends JPanel {
+    	
+    	private final JComboBox<String> profileBox= new JComboBox<>();
+    	
+    	private final ActionListener profileSelection = e -> profileSelected();
+    	
+    	private ProfilePanel() {
+    		
+    		setLayout(new FlowLayout(FlowLayout.LEFT, 5, 0));
+
+            profileBox.setPrototypeDisplayValue("XXXXXXXXXXX");
+
+            for (String profile : ProfileStorage.INSTANCE.getProfiles().keySet()) {
+              profileBox.addItem(profile);
+            }
+
+            profileBox.setSelectedIndex(-1);
+
+            JButton saveButton = new JButton("+");
+            JButton deleteButton = new JButton("-");
+
+            profileBox.addActionListener(profileSelection);
+            saveButton.addActionListener(e -> saveProfileClicked());
+            deleteButton.addActionListener(e -> deleteProfileClicked());
+
+            add(profileBox);
+            add(saveButton);
+            add(deleteButton);
+    	}
+    	
+    	private void profileSelected() {
+    		try {
+    	        int response = JOptionPane.showConfirmDialog(
+    	            	SwingUtilities.getWindowAncestor(this),
+    	                "Loading a profile will replace previously entered values. Proceed?",
+    	                "Confirm Profile Loading",
+    	                JOptionPane.YES_NO_OPTION
+    	            );
+    	            if (response != JOptionPane.YES_OPTION) {
+    	            	profileBox.setSelectedIndex(-1);
+    	                return;
+    	            }
+    			
+    			String profileName = (String) profileBox.getSelectedItem();
+    			Profile profile = ProfileStorage.INSTANCE.getProfile(profileName);
+    			
+    			Settings settings = profile.settings();
+    			List<BlockPos> hopperCoordinates = profile.hopperCoordinates();
+    			
+    			settingsPanel.loadSettings(settings);
+    			reversalPanel.loadCoordinates(hopperCoordinates);
+    		
+    		} catch (AppException e) {
+    			ExceptionHandler.handle(e);
+    		}
+    	}
+    	
+    	private void saveProfileClicked() {
+    		try {
+    			profileBox.removeActionListener(profileSelection);
+    			
+    	        String profileName = ProfileCreationDialog.display();
+    	
+    	        if (profileName == null || profileName.isBlank()) return;
+    	        
+    			Settings settingsData = settingsPanel.generateSettings();
+    			List<BlockPos> hopperCoordinates = reversalPanel.generateCoordinates();
+    			
+    			if (!ProfileStorage.INSTANCE.getProfiles().containsKey(profileName)) {
+    				
+    				profileBox.addItem(profileName);
+    			}
+    			
+    			ProfileStorage.INSTANCE.save(new Profile(profileName, settingsData, hopperCoordinates));
+    			
+    			profileBox.setSelectedItem(profileName);
+    			
+    			profileBox.addActionListener(profileSelection);
+    			
+    		} catch (AppException e){
+    			ExceptionHandler.handle(e);
+    		}
+    	}
+    	
+    	private void deleteProfileClicked() {
+    		try {
+    			profileBox.removeActionListener(profileSelection);
+    			
+    	        String profileName = (String) profileBox.getSelectedItem();
+    	
+    	        if (profileName == null) return;
+    	
+    	        boolean confirmation = InfoDialog.display(
+    	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE),
+    	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationKey()),
+    	        		Translations.INSTANCE.get(OperationKey.DELETE_PROFILE.confirmationMessageKey(), profileName),
+    	        		InfoDialog.Type.CONFIRMATION
+    	        );
+    		    
+    		    profileBox.removeActionListener(profileSelection);
+    		    profileBox.setSelectedIndex(-1);
+    		    profileBox.addActionListener(profileSelection);
+    	        if (!confirmation) return;
+    	
+    			ProfileStorage.INSTANCE.delete(profileName);
+    				
+    	        profileBox.removeItem(profileName);
+    	        
+    	        profileBox.setSelectedIndex(-1);
+    	        
+    	        profileBox.addActionListener(profileSelection);
+    	        
+    		} catch (AppException e) {
+    			ExceptionHandler.handle(e);
+    		}
+    	}
     }
     
     /*

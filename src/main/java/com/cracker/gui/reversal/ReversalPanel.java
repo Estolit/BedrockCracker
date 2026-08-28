@@ -11,6 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.minecraft.BlockPos;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.BottomBar;
 
@@ -77,7 +78,17 @@ public class ReversalPanel extends JPanel {
 
   public List<Integer> generateReadings() throws AppException {
 
-	  return hopperGrid.parseReadings();
+	  return hopperGrid.generateReadings();
+  }
+  
+  public List<BlockPos> generateCoordinates() throws AppException {
+	  
+	  return hopperGrid.parseCoordinates();
+  }
+  
+  public void loadCoordinates(List<BlockPos> coordinates) {
+  	
+	  hopperGrid.loadCoordinates(coordinates);
   }
   
   private void testClicked() {
