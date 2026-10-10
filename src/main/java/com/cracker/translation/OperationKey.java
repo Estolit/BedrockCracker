@@ -13,7 +13,8 @@ public enum OperationKey {
 	LOAD_DESIGN("operation.loadDesign"),
 	DELETE_DESIGN("operation.deleteDesign"),
 	READ_SCHEMATIC("operation.readSchematic"),
-	OPEN_URL("operation.openUrl");
+	OPEN_URL("operation.openUrl"),
+	CLEAR_FIELDS("operation.clearFields");
 
 	private final String key;
 

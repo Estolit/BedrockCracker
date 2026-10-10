@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 
 import com.cracker.exception.AppException;
@@ -53,6 +54,15 @@ public class LinkLabel extends JLabel {
 	        
 	      }
 	    });
+	  }
+	  
+	  public LinkLabel(String text, String url, String iconPath) {
+		  
+		  this();
+		  
+		  setText(text);
+		  setUrl(url);
+		  setIcon(new ImageIcon(getClass().getResource(iconPath)));
 	  }
 	  
 	  public void setUrl(String url) {

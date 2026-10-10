@@ -9,6 +9,12 @@ public class BlockPos {
   public final int x;
   public final int y;
   public final int z;
+  
+  private static MinecraftVersion version;
+  
+  public static void setVersion(MinecraftVersion v) {
+	version = v;
+  }
 
   public BlockPos(@JsonProperty("x") int x, @JsonProperty("y") int y, @JsonProperty("z") int z) {
     this.x = x;
@@ -18,8 +24,11 @@ public class BlockPos {
 
   @Override
   public int hashCode() {
-    return this.x * 8976890 + this.y * 981131 + this.z; //1.5-1.7
-    //return (this.y + this.z * 31) * 31 + this.x; //1.8
+	return switch(version) {
+	  case V1_8 -> (this.y + this.z * 31) * 31 + this.x;
+	  
+	  default -> this.x * 8976890 + this.y * 981131 + this.z;
+	};
   }
 
   @Override

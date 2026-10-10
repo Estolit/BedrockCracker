@@ -58,7 +58,7 @@ public class AppWindow  extends JFrame {
 	private static final int MIN_FRAME_HEIGHT = 310;
 	
 	private static final int DEFAULT_FRAME_WIDTH = 690;
-	private static final int DEFAULT_FRAME_HEIGHT = 700;
+	private static final int DEFAULT_FRAME_HEIGHT = 710;
 	
 	public static final float BASE_FONT_SIZE = 12f;
 	public static final Font MINECRAFT_FONT = loadFont("/fonts/Minecraftia-Regular-Fixed.ttf");
@@ -197,13 +197,13 @@ public class AppWindow  extends JFrame {
     	
     	private void profileSelected() {
     		try {
-    	        int response = JOptionPane.showConfirmDialog(
-    	            	SwingUtilities.getWindowAncestor(this),
-    	                "Loading a profile will replace previously entered values. Proceed?",
-    	                "Confirm Profile Loading",
-    	                JOptionPane.YES_NO_OPTION
-    	            );
-    	            if (response != JOptionPane.YES_OPTION) {
+    	        boolean confirmation = InfoDialog.display(
+    	        		Translations.INSTANCE.get(OperationKey.LOAD_PROFILE),
+    	        		Translations.INSTANCE.get(OperationKey.LOAD_PROFILE.confirmationKey()),
+    	        		Translations.INSTANCE.get(OperationKey.LOAD_PROFILE.confirmationMessageKey()),
+    	        		InfoDialog.Type.CONFIRMATION
+    	        );
+    	            if (!confirmation) {
     	            	profileBox.setSelectedIndex(-1);
     	                return;
     	            }

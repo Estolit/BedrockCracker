@@ -9,13 +9,13 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
-import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import com.cracker.gui.dialog.InfoDialog;
 import com.cracker.translation.MessageKey;
+import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
 
 @SuppressWarnings("serial")
@@ -106,14 +106,14 @@ public class BottomBar extends JPanel {
   
       clearButton.setIcon(TNT_ANIMATION);
     
-      int response = JOptionPane.showConfirmDialog(
-        SwingUtilities.getWindowAncestor(this),
-        "Are you sure you want to clear all fields in this tab?",
-        "Confirm Clear",
-        JOptionPane.YES_NO_OPTION
-      );
-
-      if (response != JOptionPane.YES_OPTION) {
+	  boolean confirmation = InfoDialog.display(
+	    Translations.INSTANCE.get(OperationKey.CLEAR_FIELDS),
+	    Translations.INSTANCE.get(OperationKey.CLEAR_FIELDS.confirmationKey()),
+	    Translations.INSTANCE.get(OperationKey.CLEAR_FIELDS.confirmationMessageKey()),
+	    InfoDialog.Type.CONFIRMATION
+	  );
+	  
+      if (!confirmation) {
         clearButton.setIcon(TNT_ICON);
         return;
       }

@@ -107,15 +107,15 @@ public class HopperGrid extends JPanel {
     		
     		setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
     		
-    		setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+    		setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
     		
     		NumberField hopperPosXField = new NumberField(2);
     		NumberField hopperPosYField = new NumberField(2);
     		NumberField hopperPosZField = new NumberField(2);
     		
-    		hopperPosXField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
-    		hopperPosYField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
-			hopperPosZField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Label.disabledForeground;");
+    		hopperPosXField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Field.disabledForeground;");
+    		hopperPosYField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Field.disabledForeground;");
+			hopperPosZField.putClientProperty(FlatClientProperties.STYLE, "foreground: $Field.disabledForeground;");
     		hopperPosXField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     		hopperPosYField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
     		hopperPosZField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
@@ -224,6 +224,7 @@ public class HopperGrid extends JPanel {
     }
     
     private List<Integer> parseReadings() throws AppException {
+    	
     	try {
 	        List<Integer> readings = new ArrayList<>();
 	
@@ -243,6 +244,9 @@ public class HopperGrid extends JPanel {
     }
     
     public List<BlockPos> parseCoordinates() throws AppException {
+    	
+    	if (!useCoordinates) return List.of();
+    	
     	try {
     		List<BlockPos> coords = new ArrayList<>();
 	
@@ -269,6 +273,8 @@ public class HopperGrid extends JPanel {
     }
     
     public void loadCoordinates(List<BlockPos> coordinates) {
+    	
+    	if (coordinates.size() != Reversal.HOPPERS) return;
     	
     	for (int i = 0; i < Reversal.HOPPERS; i++) {
     		hopperPosXFields[i].setText(Integer.toString(coordinates.get(i).x));

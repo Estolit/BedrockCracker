@@ -13,7 +13,16 @@ public enum MessageKey {
 	REPOSITORY("gui.tab.info.repository"),
 	DARK_MODE("gui.tab.info.darkMode"),
 	DEV_MODE("gui.tab.info.devMode"),
+	BY("gui.tab.info.by"),
+	
+	CHANGELOG("gui.tab.info.changelog"),
+	CHANGES("gui.tab.info.changelog.changes"),
+	
 	CREDITS("gui.tab.info.credits"),
+	RESEARCH("gui.tab.info.credits.research"),
+	TRANSLATIONS("gui.tab.info.credits.translations"),
+	SETUPS("gui.tab.info.credits.setups"),
+	LIBRARIES("gui.tab.info.credits.libraries"),
 
 	MINECRAFT("gui.tab.settings.minecraft"),
 	VERSION_RANGE("gui.tab.settings.versionRange"),
