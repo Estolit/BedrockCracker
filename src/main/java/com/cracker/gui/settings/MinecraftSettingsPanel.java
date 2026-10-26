@@ -101,7 +101,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	        	
 	        	notifyVersionChange();
 
-	            if (versionBox.getSelectedItem() == MinecraftVersion.V1_8) {
+	            if (((MinecraftVersion) versionBox.getSelectedItem()).hasIncreasedRenderDistance()) {
 	            	
 	                renderDistanceSlider.setMaximum(32);
 	                

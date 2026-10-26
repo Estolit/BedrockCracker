@@ -18,6 +18,7 @@ public class Minecraft {
     public static final int RADIUS_VARIATION = 4;
     public static final int BASE_PILLAR_HEIGHT = 6;
     
+    public static final int OLD_TICKING_RANGE = 7;
     public static final int CHECK_LIGHT_CUBE_SIDE_LENGTH = 11;
     public static final int THUNDER_CHANCE = 100000;
     public static final int ICE_AND_SNOW_CHANCE = 16;
@@ -29,6 +30,7 @@ public class Minecraft {
 			MinecraftVersion.V1_6,
 			MinecraftVersion.V1_7_ONE,
 			MinecraftVersion.V1_7_TWO,
+			MinecraftVersion.V1_7_THREE,
 			MinecraftVersion.V1_8
 		); // TODO Relocate this list
 }

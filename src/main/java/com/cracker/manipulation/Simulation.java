@@ -292,7 +292,7 @@ public class Simulation {
                 	
                     y = random.nextInt(Minecraft.CHUNK_SIDE_LENGTH - 1);
                     
-                } else if (version == MinecraftVersion.V1_8) {
+                } else if (version.hasAdvancedHeightmap()) {
 
                     int height = chunkData.heightmap()[x][z];
                                            
@@ -347,8 +347,10 @@ public class Simulation {
         random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
         random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
         random.nextInt(Minecraft.CHECK_LIGHT_CUBE_SIDE_LENGTH);
+        
+        int tickingRange = version.hasDynamicTickingRange() ? renderDistance : Minecraft.OLD_TICKING_RANGE;
 
-	    for (int i = 0; i < (1 + renderDistance * 2) * (1 + renderDistance * 2) ; i++) {
+	    for (int i = 0; i < (1 + tickingRange * 2) * (1 + tickingRange * 2) ; i++) {
 	    	
 	        random.nextInt(Minecraft.THUNDER_CHANCE);
 	        
@@ -399,7 +401,7 @@ public class Simulation {
 
     private void simulatePopulation() {
     	
-        if (version == MinecraftVersion.V1_8) {
+        if (version.hasNewOres()) {
 
 	        oreGen(Ore.NEW_DIRT);
 	        oreGen(Ore.NEW_GRAVEL);

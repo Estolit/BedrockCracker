@@ -33,7 +33,7 @@ import com.formdev.flatlaf.FlatClientProperties;
 @SuppressWarnings("serial")
 public class InfoPanel extends JPanel {
 	
-  private static final String TUTORIAL_LINK = "https://shattereddisk.github.io/rickroll/rickroll.mp4";
+  private static final String TUTORIAL_LINK = "https://litev4.github.io/rickroll/rickroll.mp4";
   private static final String REPOSITORY_LINK = "https://github.com/Estolit/BedrockCracker";
   
   private static final ImageIcon LOGO = new ImageIcon(InfoPanel.class.getResource("/images/logo.png"));
