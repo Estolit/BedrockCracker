@@ -102,14 +102,14 @@ public class MinecraftSettingsPanel extends JPanel {
 	        	notifyVersionChange();
 
 	            if (((MinecraftVersion) versionBox.getSelectedItem()).hasIncreasedRenderDistance()) {
-	            	
 	                renderDistanceSlider.setMaximum(32);
 	                
-	            } else {
-	            	
+	            } else {	            	
 	                renderDistanceSlider.setMaximum(16);
 	                if (renderDistanceSlider.getValue() > 16) renderDistanceSlider.setValue(16);
-	            }  
+	            }
+	            
+	            renderDistanceSlider.setEnabled(((MinecraftVersion) versionBox.getSelectedItem()).hasDynamicTickingRange());
 	            
 	            // (Removed) Code down here was meant to disable other tabs until the version had been selected. Maybe we should reconsider adding this when we work out a different method of reversing the seed pre1.5
 	            
@@ -174,6 +174,8 @@ public class MinecraftSettingsPanel extends JPanel {
 	        renderDistanceSlider.setPaintLabels(true);
 	        renderDistanceSlider.setAlignmentX(JSlider.CENTER_ALIGNMENT);
 	        renderDistanceSlider.setMaximumSize(new Dimension(200, 60));
+	        
+	        renderDistanceSlider.setEnabled(((MinecraftVersion) versionBox.getSelectedItem()).hasDynamicTickingRange());
 	        
 	        renderDistanceSlider.addChangeListener(e -> {
 	        	
