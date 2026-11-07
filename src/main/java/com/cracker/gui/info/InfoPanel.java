@@ -314,12 +314,15 @@ public class InfoPanel extends JPanel {
 	  
 	  JPanel estolitTranslatorPanel = new JPanel(new BorderLayout());
 	  JPanel kittycat7JTranslatorPanel = new JPanel(new BorderLayout());
+	  JPanel elCommandMCTranslatorPanel = new JPanel(new BorderLayout());
 	  
 	  estolitTranslatorPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  kittycat7JTranslatorPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
+	  elCommandMCTranslatorPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  
 	  LinkLabel estolitTranslatorLabel = new LinkLabel("@Estolit", "https://github.com/Estolit", "/images/chibi-Estolit.png");
 	  LinkLabel kittycat7JTranslatorLabel = new LinkLabel("@Kittycat7J", "https://github.com/Kittycat7J", "/images/chibi-Kittycat7J.png");
+	  LinkLabel elCommandMCTranslatorLabel = new LinkLabel("@Command", "https://www.youtube.com/@sayCommand", "/images/chibi-ElCommandMC.png");
 	  
 	  estolitTranslatorPanel.add(estolitTranslatorLabel, BorderLayout.WEST);
 	  estolitTranslatorPanel.add(new JLabel(new ImageIcon(getClass().getResource("/images/spain_flag.png"))), BorderLayout.CENTER);
@@ -328,8 +331,14 @@ public class InfoPanel extends JPanel {
 	  kittycat7JTranslatorPanel.add(kittycat7JTranslatorLabel, BorderLayout.WEST);
 	  kittycat7JTranslatorPanel.add(new JLabel(new ImageIcon(getClass().getResource("/images/uk_flag.png"))), BorderLayout.EAST);
 	  
+	  elCommandMCTranslatorPanel.add(elCommandMCTranslatorLabel, BorderLayout.WEST);
+	  elCommandMCTranslatorPanel.add(new JLabel(new ImageIcon(getClass().getResource("/images/romania_flag.png"))), BorderLayout.EAST);
+	  
+	  elCommandMCTranslatorLabel.setPreferredSize(new Dimension(MAX_TEXT_WIDTH, MAX_LABEL_HEIGHT));
+	  
 	  translationCredits.add(estolitTranslatorPanel);
 	  translationCredits.add(kittycat7JTranslatorPanel);
+	  translationCredits.add(elCommandMCTranslatorPanel);
 	  
 	  // setup credits
 	  
