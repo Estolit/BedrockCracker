@@ -44,7 +44,7 @@ public final class DesignBuilder {
         		int worldPosX = (chunkPosX + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
         		int worldPosZ = (chunkPosZ + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
         		
-        		int[][] chunkHeightmap = compatibleVersions.contains(MinecraftVersion.V1_8) ? new int[16][16] : null;
+        		int[][] chunkHeightmap = compatibleVersions.contains(MinecraftVersion.v1_8_to_1_8_9) ? new int[16][16] : null;
 				HashSet<Vec3i> nonAirBlocks = new HashSet<Vec3i>();
 				HashSet<Vec3i> solidBlocks = new HashSet<Vec3i>();
         		
@@ -61,7 +61,7 @@ public final class DesignBuilder {
         		        	
         		        	if (id == 0) continue;
         		        	
-        		        	if (!compatibleVersions.contains(MinecraftVersion.V1_8)) {
+        		        	if (!compatibleVersions.contains(MinecraftVersion.v1_8_to_1_8_9)) {
 
         		        		y = dy;
         		        		break;
@@ -80,7 +80,7 @@ public final class DesignBuilder {
         				
         				for (int dy = 0; dy <= y; dy++) {
         					
-        		        	if (compatibleVersions.contains(MinecraftVersion.V1_8)) {
+        		        	if (compatibleVersions.contains(MinecraftVersion.v1_8_to_1_8_9)) {
         		        		
         		        		if (SOLID_BLOCKS.contains(schematicData.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
         		        		

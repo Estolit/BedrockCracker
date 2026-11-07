@@ -6,6 +6,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 @JsonFormat(shape = JsonFormat.Shape.ARRAY)
 public class BlockPos {
 
+  @FunctionalInterface
+  public interface Hasher {
+    int hash(int x, int y, int z);
+  }
+
   public final int x;
   public final int y;
   public final int z;
@@ -24,11 +29,7 @@ public class BlockPos {
 
   @Override
   public int hashCode() {
-	return switch(version) {
-	  case V1_8 -> (this.y + this.z * 31) * 31 + this.x;
-	  
-	  default -> this.x * 8976890 + this.y * 981131 + this.z;
-	};
+	return version.hash(x, y, z);
   }
 
   @Override

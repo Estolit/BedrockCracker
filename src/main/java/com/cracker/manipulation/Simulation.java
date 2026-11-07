@@ -401,31 +401,12 @@ public class Simulation {
 
     private void simulatePopulation() {
     	
-        if (version.hasNewOres()) {
-
-	        oreGen(Ore.NEW_DIRT);
-	        oreGen(Ore.NEW_GRAVEL);
-	        oreGen(Ore.GRANITE);
-	        oreGen(Ore.DIORITE);		
-	        oreGen(Ore.ANDESITE);
-	    	oreGen(Ore.COAL);
-	    	oreGen(Ore.IRON);
-	    	oreGen(Ore.GOLD);
-	    	oreGen(Ore.REDSTONE);
-	    	oreGen(Ore.DIAMOND);
-	    	lapisGen(Ore.LAPIS);
-	    	
-        } else {
-        	
-	        oreGen(Ore.OLD_DIRT);
-	        oreGen(Ore.OLD_GRAVEL);
-	    	oreGen(Ore.COAL);
-	    	oreGen(Ore.IRON);
-	    	oreGen(Ore.GOLD);
-	    	oreGen(Ore.REDSTONE);
-	    	oreGen(Ore.DIAMOND);
-	    	lapisGen(Ore.LAPIS);
-        }
+    	for (Ore ore : version.oreList()) {
+    		
+    		if (ore.type() == Ore.Type.DEFAULT) oreGen(ore);
+    		
+    		if (ore.type() == Ore.Type.LAPIS) lapisGen(ore);
+    	}
     }
     
     private void oreGen(Ore ore) {

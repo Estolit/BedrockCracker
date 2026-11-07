@@ -26,11 +26,11 @@ public class Minecraft {
     public static final int VEIN_VERTICAL_OFFSET_RANGE = 3;
     
 	public static final List<MinecraftVersion> AVAILABLE_VERSION_LIST = List.of(
-			MinecraftVersion.V1_5,
-			MinecraftVersion.V1_6,
-			MinecraftVersion.V1_7_ONE,
-			MinecraftVersion.V1_7_TWO,
-			MinecraftVersion.V1_7_THREE,
-			MinecraftVersion.V1_8
+			MinecraftVersion.v1_5_1_to_1_5_2,
+			MinecraftVersion.v1_6_1_to_1_6_4,
+			MinecraftVersion.v1_7_2,
+			MinecraftVersion.v1_7_4,
+			MinecraftVersion.v1_7_5_to_1_7_5,
+			MinecraftVersion.v1_8_to_1_8_9
 		); // TODO Relocate this list
 }
