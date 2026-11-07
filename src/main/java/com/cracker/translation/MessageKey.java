@@ -55,6 +55,7 @@ public enum MessageKey {
 	HOPPER_READINGS("gui.tab.reversal.hopperReadings"),
 	HOPPER_READINGS_TOOLTIP("gui.tab.reversal.hopperReadings.tooltip"),
 	USE_COORDINATES("gui.tab.reversal.useCoordinates"),
+	TILE_ENTITIES("gui.tab.reversal.tileEntities"),
 
 	RUN("gui.button.run"),
 	CLEAR("gui.button.clear"),

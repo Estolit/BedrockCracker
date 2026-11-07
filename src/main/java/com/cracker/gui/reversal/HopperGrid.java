@@ -5,9 +5,7 @@ import java.awt.GridLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 import javax.swing.Box;
@@ -47,6 +45,10 @@ public class HopperGrid extends JPanel {
     public void setUseCoordinates(boolean useCoordinates) {
     	this.useCoordinates = useCoordinates;
     	refreshPlaceholders();
+    }
+    
+    public boolean useCoordinates() {
+    	return  useCoordinates;
     }
 	
 	public HopperGrid() {
@@ -203,27 +205,7 @@ public class HopperGrid extends JPanel {
         }
 	}
     
-    public List<Integer> generateReadings() throws AppException {
-    	List<Integer> readings = parseReadings();
-    	
-    	if(!useCoordinates) return readings;
-    	
-    	List<BlockPos> coordinates = parseCoordinates();
-    	
-    	Map<BlockPos, Integer> map = new HashMap<>(128); // Hardcoded table size, based on the number of block entities in the chunk TODO
-    	
-        for (int i = 0; i < Reversal.HOPPERS; i++) {
-            map.put(coordinates.get(i), readings.get(i));
-        }
-        
-        for (BlockPos key : map.keySet()) {
-        	System.out.println(key.x + ", " + key.y + ", " + key.z);
-        }
-
-        return new ArrayList<>(map.values());
-    }
-    
-    private List<Integer> parseReadings() throws AppException {
+    public List<Integer> parseReadings() throws AppException {
     	
     	try {
 	        List<Integer> readings = new ArrayList<>();
@@ -251,16 +233,13 @@ public class HopperGrid extends JPanel {
     		List<BlockPos> coords = new ArrayList<>();
 	
 		    for (int i = 0; i < Reversal.HOPPERS; i++) {
-				int x = Integer.valueOf(hopperPosXFields[i].getText().trim());
-				int y = Integer.valueOf(hopperPosYFields[i].getText().trim());
-				int z = Integer.valueOf(hopperPosZFields[i].getText().trim());
+		    	
+		    	int x = hopperPosXFields[i].getText().trim().equals("-0") ? -16 : Integer.parseInt(hopperPosXFields[i].getText().trim());
+				int y = Integer.parseInt(hopperPosYFields[i].getText().trim());
+				int z = hopperPosZFields[i].getText().trim().equals("-0") ? -16 : Integer.parseInt(hopperPosZFields[i].getText().trim());
 				
-				int localX = x & 15;
-				int localZ = z & 15;
-				
-				coords.add(new BlockPos(localX, y, localZ)); // use new BlockPos(x, y, z) instead in 1.8 TODO
+				coords.add(new BlockPos(x, y, z));
 		    }
-	
 	        return coords;
 	        
 	    } catch (NumberFormatException e) {
@@ -315,5 +294,4 @@ public class HopperGrid extends JPanel {
 			hopperPosZFields[i].setEnabled(useCoordinates);
 	    }
     }
-	
 }

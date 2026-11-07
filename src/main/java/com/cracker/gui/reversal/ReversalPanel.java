@@ -1,7 +1,10 @@
 package com.cracker.gui.reversal;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -11,7 +14,9 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import com.cracker.gui.components.ScrollPane;
+import com.cracker.manipulation.Reversal;
 import com.cracker.minecraft.BlockPos;
+import com.cracker.minecraft.Minecraft;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.BottomBar;
 
@@ -48,14 +53,14 @@ public class ReversalPanel extends JPanel {
   public ReversalPanel() {
 
     setLayout(new BorderLayout());
-    setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+    setBorder(BorderFactory.createEmptyBorder(0, PADDING, PADDING, PADDING));
     
 	bottomBar.setClearListener(hopperGrid::clear);
 	bottomBar.setLeftComponent(new TestPanel());
 	hopperHeader.setUseCoordsListener(hopperGrid::setUseCoordinates);
 	
   	JPanel hopperReversalPanel = new JPanel(new BorderLayout());
-  	hopperReversalPanel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
+  	hopperReversalPanel.setBorder(BorderFactory.createEmptyBorder(0, PADDING, PADDING, PADDING));
 	hopperReversalPanel.add(hopperHeader, BorderLayout.NORTH);
 	hopperReversalPanel.add(hopperGrid, BorderLayout.CENTER);
 
@@ -77,8 +82,37 @@ public class ReversalPanel extends JPanel {
   }
 
   public List<Integer> generateReadings() throws AppException {
-
-	  return hopperGrid.generateReadings();
+	  List<Integer> readings = hopperGrid.parseReadings();
+	  	
+	  if(!hopperGrid.useCoordinates()) return readings;
+	  	
+	  List<BlockPos> coordinates = new ArrayList<>();
+	  for (BlockPos pos : hopperGrid.parseCoordinates()) {
+	  	  int x = (pos.x < 0) ? pos.x - 1 : pos.x;
+	  	  int z = (pos.z < 0) ? pos.z - 1 : pos.z;
+				
+		  int localX = x & (Minecraft.CHUNK_SIDE_LENGTH - 1);
+		  int localZ = z & (Minecraft.CHUNK_SIDE_LENGTH - 1);
+				
+		  coordinates.add(new BlockPos(localX, pos.y, localZ));
+	  }
+	  	
+	  int tripleCount = (hopperHeader.getTileEntities() + 2) / 3;
+	
+	  int nextPowerOf2 = tripleCount <= 1 ? 1 : Integer.highestOneBit(tripleCount - 1) << 1;
+	
+	  int capacity = Math.max(16, nextPowerOf2 << 2);
+	  	
+      Map<BlockPos, Integer> map = new HashMap<>(capacity);
+	  	
+      for (int i = 0; i < Reversal.HOPPERS; i++) {
+          map.put(coordinates.get(i), readings.get(i));
+      }
+	      
+	  System.out.println(map.values());
+	  System.out.println(capacity);
+	
+	  return new ArrayList<>(map.values());
   }
   
   public List<BlockPos> generateCoordinates() throws AppException {
