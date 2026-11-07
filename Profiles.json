@@ -2,7 +2,7 @@
   "name" : "MobSpawningTesting",
   "settings" : {
     "minecraftSettings" : {
-      "version" : "V1_7_ONE",
+      "version" : "v1_7_4",
       "playerNumber" : 1,
       "renderDistance" : 2
     },
@@ -36,7 +36,7 @@
   "name" : "KobraTesting",
   "settings" : {
     "minecraftSettings" : {
-      "version" : "V1_7_ONE",
+      "version" : "v1_7_4",
       "playerNumber" : 1,
       "renderDistance" : 2
     },
