@@ -15,10 +15,12 @@ public class BlockPos {
   public final int y;
   public final int z;
   
-  private static MinecraftVersion version;
+  private MinecraftVersion version;
+  private boolean customHash = false;
   
-  public static void setVersion(MinecraftVersion v) {
-	version = v;
+  public void setVersion(MinecraftVersion version) {
+	this.version = version;
+	this.customHash = true;
   }
 
   public BlockPos(@JsonProperty("x") int x, @JsonProperty("y") int y, @JsonProperty("z") int z) {
@@ -29,15 +31,15 @@ public class BlockPos {
 
   @Override
   public int hashCode() {
-	return version.hash(x, y, z);
+	return customHash ? version.hash(x, y, z) : java.util.Objects.hash(x, y, z);
   }
 
   @Override
   public boolean equals(Object object) {
     	
     if (object instanceof BlockPos) {
-      BlockPos vec3i = (BlockPos)object;
-      return vec3i.x == this.x && vec3i.y == this.y && vec3i.z == this.z;
+      BlockPos blockPos = (BlockPos)object;
+      return blockPos.x == this.x && blockPos.y == this.y && blockPos.z == this.z;
     }
     return false;
   }

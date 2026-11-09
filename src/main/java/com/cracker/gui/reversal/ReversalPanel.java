@@ -17,6 +17,7 @@ import com.cracker.gui.components.ScrollPane;
 import com.cracker.manipulation.Reversal;
 import com.cracker.minecraft.BlockPos;
 import com.cracker.minecraft.Minecraft;
+import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.BottomBar;
 
@@ -31,8 +32,14 @@ public class ReversalPanel extends JPanel {
   private final BottomBar bottomBar = new BottomBar();
 
   private final JButton testButton = new JButton("?");
+  
+  private static MinecraftVersion version;
+  
+  public static void setVersion(MinecraftVersion v) {
+	version = v;
+  }
 
-  public void setDevMode(boolean enabled) {
+  public void setDevMode(Boolean enabled) {
     testButton.setVisible(enabled);
   }
 
@@ -93,8 +100,11 @@ public class ReversalPanel extends JPanel {
 				
 		  int localX = x & (Minecraft.CHUNK_SIDE_LENGTH - 1);
 		  int localZ = z & (Minecraft.CHUNK_SIDE_LENGTH - 1);
-				
-		  coordinates.add(new BlockPos(localX, pos.y, localZ));
+		  
+		  BlockPos position = version == MinecraftVersion.v1_8_to_1_8_9 ? new BlockPos(pos.x, pos.y, pos.z) : new BlockPos(localX, pos.y, localZ);
+		  position.setVersion(version);
+		  
+		  coordinates.add(position);
 	  }
 	  	
 	  int tripleCount = (hopperHeader.getTileEntities() + 2) / 3;
