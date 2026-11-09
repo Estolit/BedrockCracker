@@ -1,5 +1,6 @@
 package com.cracker.manipulation;
 
+import com.cracker.minecraft.BlockPos;
 import com.cracker.minecraft.ChunkData;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.design.Design;
@@ -7,7 +8,6 @@ import com.cracker.exception.AppException;
 import com.cracker.settings.Settings;
 import com.cracker.translation.ErrorKey;
 import com.cracker.translation.OperationKey;
-import com.cracker.util.Vec3i;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.minecraft.MobType;
@@ -48,7 +48,7 @@ public class Simulation {
     private final boolean mobSpawning;
     private final Map<MobType,Boolean> switches;
     private final ChunkPos controlChunkPos;
-    private final Vec3i bedrockPos;
+    private final BlockPos bedrockPos;
     private final int instantLineCalls;
     private final int renderDistance;
     private final int playerNumber;
@@ -105,8 +105,8 @@ public class Simulation {
     
 	private PopulationGoal obtainPopulationGoal() {
 		
-		int posX = (bedrockPos.x() < 0) ? bedrockPos.x() - 1 : bedrockPos.x();
-		int posZ = (bedrockPos.z() < 0) ? bedrockPos.z() - 1 : bedrockPos.z();
+		int posX = (bedrockPos.x < 0) ? bedrockPos.x - 1 : bedrockPos.x;
+		int posZ = (bedrockPos.z < 0) ? bedrockPos.z - 1 : bedrockPos.z;
 		
 		int chunkPosX = posX & (Minecraft.CHUNK_SIDE_LENGTH - 1);
 		int chunkPosZ = posZ & (Minecraft.CHUNK_SIDE_LENGTH - 1);
@@ -114,7 +114,7 @@ public class Simulation {
 		int populationPosX = (chunkPosX + Minecraft.POPULATION_AREA_OFFSET) & (Minecraft.CHUNK_SIDE_LENGTH - 1);
 		int populationPosZ = (chunkPosZ + Minecraft.POPULATION_AREA_OFFSET) & (Minecraft.CHUNK_SIDE_LENGTH - 1);
 		
-    	int extraHeight = (bedrockPos.y() - 1) - endstoneHeight - Minecraft.BASE_PILLAR_HEIGHT;
+    	int extraHeight = (bedrockPos.y - 1) - endstoneHeight - Minecraft.BASE_PILLAR_HEIGHT;
     	
     	int pillarRadius = (pillarWidth - 1) / 2 - 1;
     	
@@ -302,13 +302,13 @@ public class Simulation {
 
                     y = random.nextInt(bound);
                     
-                    if (chunkData != null && chunkData.solidBlocks().contains(new Vec3i(x, y, z))) continue;
+                    if (chunkData != null && chunkData.solidBlocks().contains(new BlockPos(x, y, z))) continue;
 
                 } else {
                 	
                     y = random.nextInt(chunkData.sectionTop());
                     
-                    if (chunkData != null && chunkData.nonAirBlocks().contains(new Vec3i(x, y, z))) continue;
+                    if (chunkData != null && chunkData.nonAirBlocks().contains(new BlockPos(x, y, z))) continue;
                 }
                 
                 if (type == MobType.WATER) continue;

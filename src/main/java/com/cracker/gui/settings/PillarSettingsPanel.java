@@ -22,7 +22,7 @@ import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
-import com.cracker.util.Vec3i;
+import com.cracker.minecraft.BlockPos;
 import com.formdev.flatlaf.FlatClientProperties;
 
 @SuppressWarnings("serial")
@@ -129,7 +129,7 @@ public class PillarSettingsPanel extends JPanel {
 	
 	public PillarSettings parseSettings() throws AppException {
 		try {
-			Vec3i bedrockPos = new Vec3i(
+			BlockPos bedrockPos = new BlockPos(
 					bedrockXField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockXField.getText().trim()),
 					Integer.parseInt(bedrockYField.getText().trim()),
 					bedrockZField.getText().trim().equals("-0") ? -16 : Integer.parseInt(bedrockZField.getText().trim()));
@@ -160,9 +160,9 @@ public class PillarSettingsPanel extends JPanel {
 		endstoneHeightField.setText(String.valueOf(pillarSettings.endstoneHeight()));
 		widthEnabledCheck.setSelected(pillarSettings.forceWidth());
 		widthBox.setSelectedItem(pillarSettings.pillarWidth());
-		bedrockXField.setText(String.valueOf(pillarSettings.bedrockPos().x()));
-		bedrockYField.setText(String.valueOf(pillarSettings.bedrockPos().y()));
-		bedrockZField.setText(String.valueOf(pillarSettings.bedrockPos().z()));
+		bedrockXField.setText(String.valueOf(pillarSettings.bedrockPos().x));
+		bedrockYField.setText(String.valueOf(pillarSettings.bedrockPos().y));
+		bedrockZField.setText(String.valueOf(pillarSettings.bedrockPos().z));
 	}
 	
 	public void clearSettings() {

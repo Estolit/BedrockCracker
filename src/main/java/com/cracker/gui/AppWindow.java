@@ -420,14 +420,14 @@ public class AppWindow  extends JFrame {
     
     private void checkRestrictions(Settings settings) throws AppException {
     	
-        if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() < 7) {
+        if (settings.pillarSettings().bedrockPos().y - settings.pillarSettings().endstoneHeight() < 7) {
             throw new AppException(
             		OperationKey.SIMULATION,
             		ErrorKey.PILLAR_TOO_SHORT
             	);
         }
         
-        if (settings.pillarSettings().bedrockPos().y() - settings.pillarSettings().endstoneHeight() > 38) {
+        if (settings.pillarSettings().bedrockPos().y - settings.pillarSettings().endstoneHeight() > 38) {
             throw new AppException(
             		OperationKey.SIMULATION,
             		ErrorKey.PILLAR_TOO_TALL

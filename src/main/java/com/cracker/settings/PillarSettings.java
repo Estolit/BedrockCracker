@@ -1,10 +1,10 @@
 package com.cracker.settings;
 
-import com.cracker.util.Vec3i;
+import com.cracker.minecraft.BlockPos;
 
 public record PillarSettings(
 
-    Vec3i bedrockPos,
+    BlockPos bedrockPos,
 
     boolean forceWidth,
 

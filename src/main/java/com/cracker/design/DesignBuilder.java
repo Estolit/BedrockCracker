@@ -1,6 +1,6 @@
 package com.cracker.design;
 
-import com.cracker.util.Vec3i;
+import com.cracker.minecraft.BlockPos;
 import com.cracker.minecraft.ChunkData;
 import com.cracker.minecraft.ChunkPos;
 import com.cracker.minecraft.Minecraft;
@@ -45,8 +45,8 @@ public final class DesignBuilder {
         		int worldPosZ = (chunkPosZ + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
         		
         		int[][] chunkHeightmap = compatibleVersions.contains(MinecraftVersion.v1_8_to_1_8_9) ? new int[16][16] : null;
-				HashSet<Vec3i> nonAirBlocks = new HashSet<Vec3i>();
-				HashSet<Vec3i> solidBlocks = new HashSet<Vec3i>();
+				HashSet<BlockPos> nonAirBlocks = new HashSet<BlockPos>();
+				HashSet<BlockPos> solidBlocks = new HashSet<BlockPos>();
         		
         		for (int dx = 0; dx < Minecraft.CHUNK_SIDE_LENGTH; dx++) {
         			for (int dz = 0; dz < Minecraft.CHUNK_SIDE_LENGTH; dz++) {
@@ -82,11 +82,11 @@ public final class DesignBuilder {
         					
         		        	if (compatibleVersions.contains(MinecraftVersion.v1_8_to_1_8_9)) {
         		        		
-        		        		if (SOLID_BLOCKS.contains(schematicData.getBlockId(x, dy, z))) solidBlocks.add(new Vec3i(dx, dy, dz));
+        		        		if (SOLID_BLOCKS.contains(schematicData.getBlockId(x, dy, z))) solidBlocks.add(new BlockPos(dx, dy, dz));
         		        		
         		        	} else {
         		        		
-            					if (schematicData.getBlockId(x, dy, z) != 0) nonAirBlocks.add(new Vec3i(dx, dy, dz));
+            					if (schematicData.getBlockId(x, dy, z) != 0) nonAirBlocks.add(new BlockPos(dx, dy, dz));
         		        	}
         				}
         			}
