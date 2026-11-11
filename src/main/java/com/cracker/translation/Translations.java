@@ -38,4 +38,8 @@ public final class Translations {
         bundle = ResourceBundle.getBundle(BASE_NAME, locale);
         translationListener.run();
     }
+    
+    public Locale getLocale() {
+    	return bundle.getLocale();
+    }
 }

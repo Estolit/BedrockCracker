@@ -135,6 +135,13 @@ public class InfoPanel extends JPanel {
 	private PreferencesPanel() {
 
 	  setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	  
+	  for (Language lang : Language.values()) {
+		  if (lang.locale().getLanguage().equals(Translations.INSTANCE.getLocale().getLanguage())) {
+			  languageBox.setSelectedItem(lang);
+			  break;
+		  }
+	  }
 
 	  languageBox.setMaximumSize(new Dimension(120, 30));
 	  languageBox.addActionListener(e -> {
