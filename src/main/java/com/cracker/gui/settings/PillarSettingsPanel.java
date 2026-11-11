@@ -181,16 +181,16 @@ public class PillarSettingsPanel extends JPanel {
     	endstoneHeightLabel.setText(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT));
     	//endstoneHeightLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	endstoneHeightLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT));
-    	endstoneHeightLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT_TOOLTIP));
+    	endstoneHeightLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.ENDSTONE_HEIGHT.tooltipKey()));
     	
     	pillarWidthLabel.setText(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH));
     	//pillarWidthLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	pillarWidthLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH));
-    	pillarWidthLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH_TOOLTIP));
+    	pillarWidthLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PILLAR_WIDTH.tooltipKey()));
     	
     	bedrockPosLabel.setText(Translations.INSTANCE.get(MessageKey.BEDROCK_POS));
     	//bedrockPosLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	bedrockPosLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.BEDROCK_POS));
-    	bedrockPosLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.BEDROCK_POS_TOOLTIP));
+    	bedrockPosLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.BEDROCK_POS.tooltipKey()));
 	}
 }

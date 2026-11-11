@@ -109,7 +109,7 @@ public class HopperHeader extends JPanel {
 	    hopperInfoLabel.setText(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS));
 	    hopperInfoLabel.setToolTipIcon(null);
 	    hopperInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS));
-	    hopperInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS_TOOLTIP));
+	    hopperInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS.tooltipKey()));
 	    
 	    useCoordsCheck.setText(Translations.INSTANCE.get(MessageKey.USE_COORDINATES));
 	    tileEntitiesLabel.setText(Translations.INSTANCE.get(MessageKey.TILE_ENTITIES));

@@ -269,16 +269,16 @@ public class DesignSettingsPanel extends JPanel {
     	presetLabel.setText(Translations.INSTANCE.get(MessageKey.PRESET));
        	//presetLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	presetLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.PRESET));
-    	presetLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PRESET_TOOLTIP));
+    	presetLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.PRESET.tooltipKey()));
     	
     	defaultDelayLabel.setText(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY));
        	//defaultDelayLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	defaultDelayLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY));
-    	defaultDelayLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY_TOOLTIP));
+    	defaultDelayLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY.tooltipKey()));
     	
     	instantLineCallsLabel.setText(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS));
        	//instantLineCallsLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	instantLineCallsLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS));
-    	instantLineCallsLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS_TOOLTIP));
+    	instantLineCallsLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS.tooltipKey()));
     }
 }

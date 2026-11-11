@@ -227,17 +227,17 @@ public class MinecraftSettingsPanel extends JPanel {
     	versionRangeLabel.setText(Translations.INSTANCE.get(MessageKey.VERSION_RANGE));
     	//versionRangeLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	versionRangeLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.VERSION_RANGE));
-    	versionRangeLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.VERSION_RANGE_TOOLTIP));
+    	versionRangeLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.VERSION_RANGE.tooltipKey()));
     	
     	multiplayerLabel.setText(Translations.INSTANCE.get(MessageKey.MULTIPLAYER));
     	//multiplayerLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	multiplayerLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.MULTIPLAYER));
-    	multiplayerLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MULTIPLAYER_TOOLTIP));
+    	multiplayerLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MULTIPLAYER.tooltipKey()));
         playerNumberField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, Translations.INSTANCE.get(MessageKey.MULTIPLAYER_PLACEHOLDER));
     	
     	renderDistanceLabel.setText(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE, renderDistanceSlider.getValue()));
     	//renderDistanceLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	renderDistanceLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE));
-    	renderDistanceLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE_TOOLTIP));
+    	renderDistanceLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.RENDER_DISTANCE.tooltipKey()));
     }
 }

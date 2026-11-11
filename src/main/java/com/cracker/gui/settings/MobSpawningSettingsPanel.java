@@ -193,12 +193,12 @@ public class MobSpawningSettingsPanel extends JPanel {
     	mobSwitchesLabel.setText(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES));
     	//mobSwitchesLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	mobSwitchesLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES));
-    	mobSwitchesLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES_TOOLTIP));
+    	mobSwitchesLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.MOB_SWITCHES.tooltipKey()));
     	
     	controlChunkLabel.setText(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK));
     	//controlChunkLabel.setToolTipIcon(new ImageIcon(getClass().getResource("/images/tile_dark.png")));
     	controlChunkLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK));
-    	controlChunkLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK_TOOLTIP));
+    	controlChunkLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.CONTROL_CHUNK.tooltipKey()));
     	
         mobSwitchChecks[0].setText(Translations.INSTANCE.get(MessageKey.HOSTILE));
         mobSwitchChecks[1].setText(Translations.INSTANCE.get(MessageKey.PASSIVE));
