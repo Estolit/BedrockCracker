@@ -59,6 +59,9 @@ public class AppWindow  extends JFrame {
 	private static final int DEFAULT_FRAME_WIDTH = 690;
 	private static final int DEFAULT_FRAME_HEIGHT = 710;
 	
+	private static final int MAX_CONTENT_WIDTH = 700;
+	private static final int MAX_CONTENT_HEIGHT = 960;
+	
 	public static final float BASE_FONT_SIZE = 12f;
 	public static final Font MINECRAFT_FONT = loadFont("/fonts/Minecraftia-Regular-Fixed.ttf");
 	public static final Font MINECRAFT_FONT_BOLD = loadFont("/fonts/MinecraftBold-nMK1.otf");
@@ -142,7 +145,7 @@ public class AppWindow  extends JFrame {
         mainPanel.add(statusLabel, BorderLayout.SOUTH);
         
         mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        mainPanel.setMaximumSize(new Dimension(1000, 1000));
+        mainPanel.setMaximumSize(new Dimension(MAX_CONTENT_WIDTH, MAX_CONTENT_HEIGHT));
         
     	backgroundPanel = new TexturedPanel();
     	backgroundPanel.setLayout(new BoxLayout(backgroundPanel, BoxLayout.Y_AXIS));

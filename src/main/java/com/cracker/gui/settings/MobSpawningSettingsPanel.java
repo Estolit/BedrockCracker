@@ -34,7 +34,7 @@ public class MobSpawningSettingsPanel extends JPanel {
 	private static final int GAP_X = 10;
 	private static final int GAP_Y = 10;
 	
-	private static final int PADDING = 25;
+	private static final int PADDING = 10;
 	
 	private static final ImageIcon MOB_SPAWNING_ICON = new ImageIcon(MobSpawningSettingsPanel.class.getResource("/images/egg_icon.png"));
 	

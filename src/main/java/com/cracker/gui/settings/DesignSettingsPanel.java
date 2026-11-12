@@ -40,7 +40,7 @@ public class DesignSettingsPanel extends JPanel {
 	private static final int GAP_X = 10;
 	private static final int GAP_Y = 10;
 	
-	private static final int PADDING = 25;
+	private static final int PADDING = 10;
 	
 	private static final ImageIcon DESIGN_ICON = new ImageIcon(DesignSettingsPanel.class.getResource("/images/piston_icon.png"));
 	

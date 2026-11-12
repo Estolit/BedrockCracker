@@ -38,7 +38,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	private static final int GAP_X = 10;
 	private static final int GAP_Y = 10;
 	
-	private static final int PADDING = 25;
+	private static final int PADDING = 10;
 	
 	private static final ImageIcon MINECRAFT_ICON = new ImageIcon(MinecraftSettingsPanel.class.getResource("/images/grass_icon.png"));
 	
