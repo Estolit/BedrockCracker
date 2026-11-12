@@ -2,6 +2,7 @@ package com.cracker.gui.components;
 
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 
@@ -53,6 +54,10 @@ public class InfoLabel extends JPanel implements BetterToolTip {
     
     public void setText(String text) {
     	label.setText(text);
+    }
+    
+    public void setFont(Font font) {
+    	if (label != null) label.setFont(font);
     }
 
     @Override

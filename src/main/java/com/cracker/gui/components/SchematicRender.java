@@ -30,9 +30,7 @@ public class SchematicRender extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        double scale = Math.min(
-                getWidth() / (double) AREA_SIDE_LENGTH,
-                getHeight() / (double) AREA_SIDE_LENGTH);
+        double scale = Math.min((getWidth() - 1) / (double) AREA_SIDE_LENGTH, (getHeight() - 1) / (double) AREA_SIDE_LENGTH);
 
         g2.translate((getWidth() - AREA_SIDE_LENGTH * scale) / 2.0, (getHeight() - AREA_SIDE_LENGTH * scale) / 2.0);
 

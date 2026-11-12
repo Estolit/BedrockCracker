@@ -3,7 +3,6 @@ package com.cracker.gui.dialog;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FileDialog;
-import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -20,7 +19,6 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.JTextField;
@@ -38,20 +36,26 @@ import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
 import com.cracker.translation.OperationKey;
 import com.cracker.translation.Translations;
-import com.cracker.gui.components.ScrollPane;
 import com.cracker.gui.components.NumberField;
 import com.cracker.gui.components.SchematicRender;
-import com.cracker.gui.components.CenteredLabel;
+import com.cracker.gui.AppWindow;
+import com.cracker.gui.components.InfoLabel;
 
 @SuppressWarnings("serial")
 public class DesignCreationDialog extends JPanel {
 	
-	private JButton generateButton;
+	private final InfoLabel nameLabel = new InfoLabel();
+	private final InfoLabel compatibilityLabel = new InfoLabel();
+	private final InfoLabel defaultDelayLabel = new InfoLabel();
+	private final InfoLabel instantLineCallsLabel = new InfoLabel();
 	
 	private JTextField nameField;
 	private EnumMap<MinecraftVersion, JCheckBox> versionChecks;
 	private JTextField defaultDelayField;
 	private JTextField instantLineField;
+	
+	private JButton saveButton = new JButton();
+	private JButton schematicButton = new JButton();
 	
 	private final SchematicRender schematicViewer = new SchematicRender();
 	private SchematicData schematicData;
@@ -66,17 +70,13 @@ public class DesignCreationDialog extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
     	
     	JPanel designGrid = new JPanel(new GridBagLayout());
-    	JPanel metadataPanel = metadataPanel();
     	
-    	schematicViewer.setMinimumSize(new Dimension(280, 280));
-    	schematicViewer.setPreferredSize(new Dimension(280, 280));
-    	schematicViewer.setBorder(getBorder());
-    	
-    	metadataPanel.setPreferredSize(new Dimension(200,100));
+    	schematicViewer.setMinimumSize(new Dimension(350, 350));
+    	schematicViewer.setPreferredSize(new Dimension(350, 350));
 
     	GridBagConstraints gbc = new GridBagConstraints();
     	gbc.gridy = 0;
-    	gbc.insets = new Insets(0, 5, 0, 5);
+    	gbc.insets = new Insets(0, PADDING, 0, PADDING);
     	
     	gbc.gridx = 0;
     	gbc.weightx = 1.0;
@@ -88,107 +88,97 @@ public class DesignCreationDialog extends JPanel {
     	gbc.weightx = 0.0;
     	gbc.weighty = 1.0;
     	gbc.fill = GridBagConstraints.BOTH;
-    	designGrid.add(metadataPanel, gbc);
+    	designGrid.add(new MetadataPanel(), gbc);
     	
-        add(new ScrollPane(designGrid));
+        add(designGrid);
         add(new ButtonPanel(), BorderLayout.SOUTH);
 	}
 	
-	private JPanel metadataPanel() {
+	private class MetadataPanel extends JPanel {
 		
-    	JPanel metadataPanel = new JPanel(new GridBagLayout());
-    	GridBagConstraints gbc = new GridBagConstraints();
-
-    	gbc.gridx = 0;
-    	gbc.gridy = 0;
-    	gbc.anchor = GridBagConstraints.NORTHWEST;
-    	gbc.fill = GridBagConstraints.HORIZONTAL;
-    	gbc.weightx = 1.0;
-    	gbc.insets = new Insets(0, 0, 8, 0);
-    	
-    	addNameEntry(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addCompatibilityPanel(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addDefaultDelayEntry(metadataPanel, gbc);
-    	gbc.gridy++;
-    	addInstantLineEntry(metadataPanel, gbc);
-    	
-    	return metadataPanel;
-	}
-	
-	private void addNameEntry(JPanel panel, GridBagConstraints gbc) {
+		private MetadataPanel() {
 		
-    	JPanel namePanel = new JPanel();
-    	namePanel.setLayout(new BoxLayout(namePanel, BoxLayout.Y_AXIS));
-    	
-    	namePanel.add(new CenteredLabel("Design name"));
-    	namePanel.add(Box.createVerticalStrut(3));
-        nameField = new JTextField(5);
-        Dimension pref = nameField.getPreferredSize();
-        nameField.setMaximumSize(new Dimension(pref.width*3, pref.height*4));
-        namePanel.add(nameField);
-        namePanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(namePanel, gbc);
-	}
-	
-    private void addCompatibilityPanel(JPanel panel, GridBagConstraints gbc) {
-    	
-        JPanel compatibilityPanel = new JPanel();
-        compatibilityPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
-        compatibilityPanel.setLayout(new BoxLayout(compatibilityPanel, BoxLayout.Y_AXIS));
-
-        JLabel compatibilityLabel = new JLabel("Compatible versions");
-        compatibilityPanel.add(compatibilityLabel);
-        
-        compatibilityPanel.add(Box.createVerticalStrut(5));
-        
-        versionChecks = new EnumMap<>(MinecraftVersion.class);
-        
-		for (MinecraftVersion version : Minecraft.AVAILABLE_VERSION_LIST) {
-			
-			JCheckBox versionCheck = new JCheckBox(version.toString());
-			versionCheck.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
-			compatibilityPanel.add(versionCheck);
-		    versionChecks.put(version, versionCheck);
+			setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(new NameEntryPanel());
+	    	add(new CompatibilityEntryPanel());
+	    	add(new DefaultDelayEntryPanel());
+	    	add(new InstantLineCallsEntryPanel());
+	    	
+	    	updateTranslations();
 		}
-        
-        compatibilityPanel.add(Box.createVerticalStrut(5));
-        
-        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        wrapper.add(compatibilityPanel);
-
-        panel.add(wrapper, gbc);
-
-    }
+	}
 	
-    private void addDefaultDelayEntry(JPanel panel, GridBagConstraints gbc) {
-    	
-    	JPanel defaultDelayPanel = new JPanel();
-    	defaultDelayPanel.setLayout(new BoxLayout(defaultDelayPanel, BoxLayout.Y_AXIS));
-    	
-    	defaultDelayPanel.add(new CenteredLabel(Translations.INSTANCE.get(MessageKey.DEFAULT_DELAY)));
-    	defaultDelayPanel.add(Box.createVerticalStrut(3));
-        defaultDelayField = new NumberField(5);
-        defaultDelayPanel.add(defaultDelayField);
-        defaultDelayPanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(defaultDelayPanel, gbc);
-    }
-	
-	private void addInstantLineEntry(JPanel panel, GridBagConstraints gbc) {
+	private class NameEntryPanel extends JPanel {
 		
-    	JPanel instantLinePanel = new JPanel();
-    	instantLinePanel.setLayout(new BoxLayout(instantLinePanel, BoxLayout.Y_AXIS));
-    	
-    	instantLinePanel.add(new CenteredLabel(Translations.INSTANCE.get(MessageKey.INSTANT_LINE_CALLS)));
-    	instantLinePanel.add(Box.createVerticalStrut(3));
-        instantLineField = new NumberField(5);
-        instantLinePanel.add(instantLineField);
-        instantLinePanel.add(Box.createVerticalStrut(3));
-        
-        panel.add(instantLinePanel, gbc);
+		private NameEntryPanel() {
+		
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(nameLabel);
+	    	add(Box.createVerticalStrut(3));
+	        nameField = new JTextField(5);
+	        Dimension pref = nameField.getPreferredSize();
+	        nameField.setMaximumSize(new Dimension(pref.width*3, pref.height*4));
+	        add(nameField);
+	        add(Box.createVerticalStrut(3));
+		}
+	}
+	
+	private class CompatibilityEntryPanel extends JPanel {
+		
+	    private CompatibilityEntryPanel() {
+	    	
+	        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	        
+	        add(compatibilityLabel);
+	        add(Box.createVerticalStrut(5));
+	        
+	        JPanel versionsPanel = new JPanel();
+	        versionsPanel.setLayout(new BoxLayout(versionsPanel, BoxLayout.Y_AXIS));
+	        versionsPanel.setAlignmentX(JPanel.CENTER_ALIGNMENT);
+	        
+	        versionChecks = new EnumMap<>(MinecraftVersion.class);
+	        
+			for (MinecraftVersion version : Minecraft.AVAILABLE_VERSION_LIST) {
+				
+				JCheckBox versionCheck = new JCheckBox(version.toString());
+				versionsPanel.add(versionCheck);
+			    versionChecks.put(version, versionCheck);
+			}
+			
+			add(versionsPanel);
+	        
+	        add(Box.createVerticalStrut(5));
+	    }
+    }
+	
+	private class DefaultDelayEntryPanel extends JPanel {
+	
+	    private DefaultDelayEntryPanel() {
+	    	
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(defaultDelayLabel);
+	    	add(Box.createVerticalStrut(3));
+	        defaultDelayField = new NumberField(5);
+	        add(defaultDelayField);
+	        add(Box.createVerticalStrut(3));
+	    }
+    }
+	
+	private class InstantLineCallsEntryPanel extends JPanel {
+
+		private InstantLineCallsEntryPanel() {
+			
+	    	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	    	
+	    	add(instantLineCallsLabel);
+	    	add(Box.createVerticalStrut(3));
+	        instantLineField = new NumberField(5);
+	        add(instantLineField);
+	        add(Box.createVerticalStrut(3));
+		}
 	}
 	
 	private class ButtonPanel extends JPanel {
@@ -201,18 +191,16 @@ public class DesignCreationDialog extends JPanel {
             
             JPanel buttonPanel = new JPanel();
             
-            JButton schematicButton = new JButton(Translations.INSTANCE.get(MessageKey.SCHEMATIC));
-            schematicButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup.");
+            schematicButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup."); //TODO
             
             schematicButton.addActionListener(e -> loadSchematic());
             
-            generateButton = new JButton(Translations.INSTANCE.get(MessageKey.SAVE));
-            generateButton.setEnabled(false);
+            saveButton.setEnabled(false);
             
-            generateButton.addActionListener(e -> generateJson());
+            saveButton.addActionListener(e -> generateJson());
             
             buttonPanel.add(schematicButton);
-            buttonPanel.add(generateButton);
+            buttonPanel.add(saveButton);
             
             bottomPanel.add(buttonPanel, BorderLayout.EAST);
             
@@ -246,10 +234,10 @@ public class DesignCreationDialog extends JPanel {
             
         	schematicData = Schematic.load(schematicFile);
 			schematicViewer.loadSchematic(schematicData);
-			generateButton.setEnabled(true);
+			saveButton.setEnabled(true);
 				
         } catch (AppException e) {
-        	generateButton.setEnabled(false);
+        	saveButton.setEnabled(false);
         	ExceptionHandler.handle(e);
         }
     }
@@ -303,5 +291,37 @@ public class DesignCreationDialog extends JPanel {
 		dialog.pack();
 		dialog.setLocationRelativeTo(owner);
 		dialog.setVisible(true);
+	}
+	
+	public void updateTranslations() {
+		
+		nameLabel.setText(Translations.INSTANCE.get(MessageKey.DESIGN_NAME));
+		nameLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.DESIGN_NAME));
+		nameLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.DESIGN_NAME.tooltipKey()));
+		
+		compatibilityLabel.setText(Translations.INSTANCE.get(MessageKey.COMPATIBLE_VERSIONS));
+		compatibilityLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.COMPATIBLE_VERSIONS));
+		compatibilityLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.COMPATIBLE_VERSIONS.tooltipKey()));
+		
+		defaultDelayLabel.setText(Translations.INSTANCE.get(MessageKey.REFERENTIAL_DEFAULT_DELAY));
+		defaultDelayLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.REFERENTIAL_DEFAULT_DELAY));
+		defaultDelayLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.REFERENTIAL_DEFAULT_DELAY.tooltipKey()));
+		
+		instantLineCallsLabel.setText(Translations.INSTANCE.get(MessageKey.REFERENTIAL_INSTANT_LINE_CALLS));
+		instantLineCallsLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.REFERENTIAL_INSTANT_LINE_CALLS));
+		instantLineCallsLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.REFERENTIAL_INSTANT_LINE_CALLS.tooltipKey()));
+		
+		saveButton.setText(Translations.INSTANCE.get(MessageKey.SAVE));
+		schematicButton.setText(Translations.INSTANCE.get(MessageKey.SCHEMATIC));
+		
+		nameLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		compatibilityLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		defaultDelayLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		instantLineCallsLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		
+		for (var versionCheckEntry : versionChecks.entrySet()) versionCheckEntry.getValue().setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		
+		saveButton.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
+		schematicButton.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE));
 	}
 }

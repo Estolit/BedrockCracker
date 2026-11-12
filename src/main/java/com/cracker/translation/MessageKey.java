@@ -26,34 +26,22 @@ public enum MessageKey {
 
 	MINECRAFT("gui.tab.settings.minecraft"),
 	VERSION_RANGE("gui.tab.settings.versionRange"),
-	VERSION_RANGE_TOOLTIP("gui.tab.settings.versionRange.tooltip"),
 	MULTIPLAYER("gui.tab.settings.multiplayer"),
-	MULTIPLAYER_TOOLTIP("gui.tab.settings.multiplayer.tooltip"),
 	MULTIPLAYER_PLACEHOLDER("gui.tab.settings.multiplayer.placeholder"),
 	RENDER_DISTANCE("gui.tab.settings.renderDistance"),
-	RENDER_DISTANCE_TOOLTIP("gui.tab.settings.renderDistance.tooltip"),
 	PILLAR("gui.tab.settings.pillar"),
 	ENDSTONE_HEIGHT("gui.tab.settings.endstoneHeight"),
-	ENDSTONE_HEIGHT_TOOLTIP("gui.tab.settings.endstoneHeight.tooltip"),
 	PILLAR_WIDTH("gui.tab.settings.pillarWidth"),
-	PILLAR_WIDTH_TOOLTIP("gui.tab.settings.pillarWidth.tooltip"),
 	BEDROCK_POS("gui.tab.settings.bedrockPos"),
-	BEDROCK_POS_TOOLTIP("gui.tab.settings.bedrockPos.tooltip"),
 	DESIGN("gui.tab.settings.design"),
 	PRESET("gui.tab.settings.preset"),
-	PRESET_TOOLTIP("gui.tab.settings.preset.tooltip"),
 	DEFAULT_DELAY("gui.tab.settings.defaultDelay"),
-	DEFAULT_DELAY_TOOLTIP("gui.tab.settings.defaultDelay.tooltip"),
 	INSTANT_LINE_CALLS("gui.tab.settings.instantLineCalls"),
-	INSTANT_LINE_CALLS_TOOLTIP("gui.tab.settings.instantLineCalls.tooltip"),
 	MOB_SPAWNING("gui.tab.settings.mobSpawning"),
 	MOB_SWITCHES("gui.tab.settings.mobSwitches"),
-	MOB_SWITCHES_TOOLTIP("gui.tab.settings.mobSwitches.tooltip"),
 	CONTROL_CHUNK("gui.tab.settings.controlChunk"),
-	CONTROL_CHUNK_TOOLTIP("gui.tab.settings.controlChunk.tooltip"),
 
 	HOPPER_READINGS("gui.tab.reversal.hopperReadings"),
-	HOPPER_READINGS_TOOLTIP("gui.tab.reversal.hopperReadings.tooltip"),
 	USE_COORDINATES("gui.tab.reversal.useCoordinates"),
 	TILE_ENTITIES("gui.tab.reversal.tileEntities"),
 
@@ -67,7 +55,12 @@ public enum MessageKey {
 	HOSTILE("gui.mob.hostile"),
 	PASSIVE("gui.mob.passive"),
 	AMBIENT("gui.mob.ambient"),
-	WATER("gui.mob.water");
+	WATER("gui.mob.water"),
+	
+	DESIGN_NAME("operation.saveDesign.dialog.name"),
+	COMPATIBLE_VERSIONS("operation.saveDesign.dialog.compatibility"),
+	REFERENTIAL_DEFAULT_DELAY("operation.saveDesign.dialog.defaultDelay"),
+	REFERENTIAL_INSTANT_LINE_CALLS("operation.saveDesign.dialog.instantLineCalls");
 
 	private final String key;
 
@@ -77,6 +70,10 @@ public enum MessageKey {
 
 	public String key() {
 	  return key;
+	}
+	
+	public String tooltipKey() {
+		return key + ".tooltip";
 	}
 
 	@Override
