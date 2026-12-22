@@ -41,7 +41,7 @@ public class Simulation {
     	return targetSeed;
     }
     
-    private final HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>();
+    private final HashMap<ChunkPos, Boolean> mobSpawningChunks = new HashMap<ChunkPos, Boolean>(512);
 
     private final MinecraftVersion version;
     private final boolean forceWidth;
