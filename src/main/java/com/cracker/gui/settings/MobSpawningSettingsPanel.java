@@ -187,6 +187,11 @@ public class MobSpawningSettingsPanel extends JPanel {
         controlChunkZField.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, !mobSpawning ? "-" : "Z");
 	}
 	
+	public void setDevMode(Boolean dev) {
+		mobSwitchChecks[1].setEnabled(dev);
+		if (!dev) mobSwitchChecks[1].setSelected(true);
+	}
+	
 	public void updateTranslations() {
     	titledBorder.setTitle(Translations.INSTANCE.get(MessageKey.MOB_SPAWNING));
     	

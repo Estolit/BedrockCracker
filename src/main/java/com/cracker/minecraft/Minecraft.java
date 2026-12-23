@@ -30,7 +30,7 @@ public class Minecraft {
 			MinecraftVersion.v1_6_1_to_1_6_4,
 			MinecraftVersion.v1_7_2,
 			MinecraftVersion.v1_7_4,
-			MinecraftVersion.v1_7_5_to_1_7_5,
-			MinecraftVersion.v1_8_to_1_8_9
+			MinecraftVersion.v1_7_5_to_1_7_5
+			//MinecraftVersion.v1_8_to_1_8_9
 		); // TODO Relocate this list
 }

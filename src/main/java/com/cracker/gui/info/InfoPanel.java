@@ -148,10 +148,11 @@ public class InfoPanel extends JPanel {
 	    Translations.INSTANCE.setLocale(((Language) languageBox.getSelectedItem()).locale());
 	  });
 	  
-	  darkMode.setSelected(true);
 	  darkMode.addActionListener(e -> darkModeListener.accept(darkMode.isSelected()));
+	  darkMode.setSelected(true);
 	  
 	  devMode.addActionListener(e -> devModeListener.accept(devMode.isSelected()));
+	  devMode.setSelected(false);
 	  
 	  languageBox.setAlignmentX(JComboBox.RIGHT_ALIGNMENT);
 	  darkMode.setAlignmentX(LeverCheckBox.RIGHT_ALIGNMENT);
