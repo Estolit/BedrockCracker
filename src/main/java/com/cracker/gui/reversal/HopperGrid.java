@@ -127,7 +127,9 @@ public class HopperGrid extends JPanel {
     		hopperPosZFields[index] = hopperPosZField;
     		
     		add(hopperPosXField);
+    		add(Box.createHorizontalStrut(5));
     		add(hopperPosYField);
+    		add(Box.createHorizontalStrut(5));
     		add(hopperPosZField);
     		
     		hopperPosXField.addKeyListener(new HopperKeyAdapter(index, HopperKeyAdapter.FieldType.X));
