@@ -117,6 +117,13 @@ public class DesignStorage {
         designs.put(design.name(), design);
 
         designListener.run();
+        
+	    InfoDialog.display(
+	    		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
+	            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successKey()),
+	            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successMessageKey(), design.name()),
+	            InfoDialog.Type.SUCCESS
+	    );
     }
 
     public void delete(String name) throws AppException {

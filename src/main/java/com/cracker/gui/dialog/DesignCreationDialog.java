@@ -259,13 +259,6 @@ public class DesignCreationDialog extends JPanel {
 			Design design = designBuilder.build(designName, compatibleVersions, defaultDelay, instantLineCalls, schematicData);
 			
 			DesignStorage.INSTANCE.save(design);
-			
-		    InfoDialog.display(
-		    		Translations.INSTANCE.get(OperationKey.SAVE_DESIGN),
-		            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successKey()),
-		            Translations.INSTANCE.get(OperationKey.SAVE_DESIGN.successMessageKey(), designName),
-		            InfoDialog.Type.SUCCESS
-		    );
 		    
 		} catch (AppException e) {
 			ExceptionHandler.handle(e);

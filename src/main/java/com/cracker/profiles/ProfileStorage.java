@@ -88,6 +88,13 @@ public class ProfileStorage {
         			e
         		);
         }
+        
+    	InfoDialog.display(
+    			Translations.INSTANCE.get(OperationKey.SAVE_PROFILE),
+    			Translations.INSTANCE.get(OperationKey.SAVE_PROFILE.successKey()),
+    			Translations.INSTANCE.get(OperationKey.SAVE_PROFILE.successMessageKey(), profile.name()),
+    			InfoDialog.Type.SUCCESS
+    	);
     }
 
     public void delete(String name) throws AppException {
