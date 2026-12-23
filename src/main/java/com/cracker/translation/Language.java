@@ -6,7 +6,7 @@ public enum Language {
 
     ENGLISH("English", Locale.of("en")),
     GERMAN("Deutsch", Locale.of("de")),
-	ROMANI("Romani", Locale.of("ro")),
+	ROMANI("Română", Locale.of("ro")),
     SPANISH("Español", Locale.of("es"));
 
     private final String displayName;
