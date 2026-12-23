@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 
 import com.cracker.minecraft.Minecraft;
 import com.cracker.schematic.Schematic.SchematicData;
+import com.cracker.util.MapColors;
 
 @SuppressWarnings("serial")
 public class SchematicRender extends JPanel {
@@ -92,31 +93,42 @@ public class SchematicRender extends JPanel {
                 int maxY = -1;
 
                 int worldPosX = (chunkPosX + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
-
                 int worldPosZ = (chunkPosZ + Minecraft.MAX_SPAWNING_CHUNK_DISTANCE) * Minecraft.CHUNK_SIDE_LENGTH;
+                
+                int[][] heightmap = new int[Minecraft.CHUNK_SIDE_LENGTH][Minecraft.CHUNK_SIDE_LENGTH];
 
+                for (int dx = 0; dx < Minecraft.CHUNK_SIDE_LENGTH; dx++) {
+                    for (int dz = 0; dz < Minecraft.CHUNK_SIDE_LENGTH; dz++) {
+                    	
+                        int x = worldPosX + dx;
+                        int z = worldPosZ + dz;
+                        
+                    	heightmap[dx][dz] = getHeightAt(x, z);
+                        
+                        maxY = Math.max(maxY, heightmap[dx][dz]);
+                    }
+                }
+                
+                if (maxY >= 0) paintChunk(g, worldPosX, maxY, worldPosZ);
+                
                 for (int dx = 0; dx < Minecraft.CHUNK_SIDE_LENGTH; dx++) {
                     for (int dz = 0; dz < Minecraft.CHUNK_SIDE_LENGTH; dz++) {
 
                         int x = worldPosX + dx;
                         int z = worldPosZ + dz;
-
-                        int y = getHeightAt(x, z);
+                        int y = heightmap[dx][dz];
 
                         if (y < 0) continue;
 
-                        maxY = Math.max(maxY, y);
-
                         int blockID = schematic.getBlockId(x, y, z);
+                        int blockData = schematic.getBlockData(x, y, z);
 
                         if (blockID == 0) continue;
 
-                        g.setColor(getColorForBlock(blockID));
+                        g.setColor(MapColors.getColor(blockID, blockData));
                         g.fillRect(x, z, 1, 1);
                     }
                 }
-
-                if (maxY >= 0) paintChunk(g, worldPosX, maxY, worldPosZ);
             }
         }
     }
@@ -129,15 +141,6 @@ public class SchematicRender extends JPanel {
         }
 
         return -1;
-    }
-
-    private Color getColorForBlock(int id) {
-
-        int r = (id * 73) % 256;
-        int g = (id * 151) % 256;
-        int b = (id * 199) % 256;
-
-        return new Color(r, g, b);
     }
 
     private Color getColorForHeight(int sectionTop) {
