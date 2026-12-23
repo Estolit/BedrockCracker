@@ -109,6 +109,10 @@ public class SettingsPanel extends JPanel {
 	    designSettingsPanel.clearSettings();
 	    mobSpawningSettingsPanel.clearSettings();
 	}
+	
+	public void setDevMode(Boolean dev) {
+		mobSpawningSettingsPanel.setDevMode(dev);
+	}
 	  
 	public void updateTranslations() {
 		minecraftSettingsPanel.updateTranslations();

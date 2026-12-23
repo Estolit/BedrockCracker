@@ -19,7 +19,6 @@ import com.cracker.exception.AppException;
 import com.cracker.gui.components.IconTitledBorder;
 import com.cracker.gui.components.InfoLabel;
 import com.cracker.gui.components.NumberField;
-import com.cracker.gui.reversal.ReversalPanel;
 import com.cracker.minecraft.Minecraft;
 import com.cracker.minecraft.MinecraftVersion;
 import com.cracker.settings.MinecraftSettings;
@@ -60,7 +59,6 @@ public class MinecraftSettingsPanel extends JPanel {
 	
 	public void notifyVersionChange() {
 		versionListener.accept((MinecraftVersion) versionBox.getSelectedItem());
-		ReversalPanel.setVersion((MinecraftVersion) versionBox.getSelectedItem());
 	}
 	
 	public MinecraftSettingsPanel() {

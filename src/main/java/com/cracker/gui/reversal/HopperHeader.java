@@ -86,6 +86,10 @@ public class HopperHeader extends JPanel {
     	}
     }
     
+    public boolean getUseCoordinates() {
+    	return useCoordsCheck.isSelected();
+    }
+    
     public int getTileEntities() throws AppException {
     	try {
         	return Integer.parseInt(tileEntitiesField.getText().trim());
@@ -97,6 +101,13 @@ public class HopperHeader extends JPanel {
 	    			e
 	    		);
 	    }
+    }
+    
+    public void loadSettings(Boolean useCoordinates, Integer tileEntities) {
+    	useCoordsCheck.setSelected(useCoordinates);
+    	useCoordsListener.accept(useCoordinates);
+    	refreshPlaceholders();
+    	tileEntitiesField.setText(Integer.toString(tileEntities));
     }
     
     private void refreshPlaceholders() {

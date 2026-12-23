@@ -1,10 +1,7 @@
 package com.cracker.gui.reversal;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
@@ -14,10 +11,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import com.cracker.gui.components.ScrollPane;
-import com.cracker.manipulation.Reversal;
-import com.cracker.minecraft.BlockPos;
-import com.cracker.minecraft.Minecraft;
-import com.cracker.minecraft.MinecraftVersion;
+import com.cracker.settings.ReversalSettings;
 import com.cracker.exception.AppException;
 import com.cracker.gui.components.BottomBar;
 
@@ -32,15 +26,9 @@ public class ReversalPanel extends JPanel {
   private final BottomBar bottomBar = new BottomBar();
 
   private final JButton testButton = new JButton("?");
-  
-  private static MinecraftVersion version;
-  
-  public static void setVersion(MinecraftVersion v) {
-	version = v;
-  }
 
-  public void setDevMode(Boolean enabled) {
-    testButton.setVisible(enabled);
+  public void setDevMode(Boolean dev) {
+    testButton.setVisible(dev);
   }
 
   public void setRunListener(Runnable listener) {
@@ -89,50 +77,21 @@ public class ReversalPanel extends JPanel {
   }
 
   public List<Integer> generateReadings() throws AppException {
-	  List<Integer> readings = hopperGrid.parseReadings();
-	  	
-	  if(!hopperGrid.useCoordinates()) return readings;
-	  	
-	  List<BlockPos> coordinates = new ArrayList<>();
-	  for (BlockPos pos : hopperGrid.parseCoordinates()) {
-	  	  int x = (pos.x < 0) ? pos.x - 1 : pos.x;
-	  	  int z = (pos.z < 0) ? pos.z - 1 : pos.z;
-				
-		  int localX = x & (Minecraft.CHUNK_SIDE_LENGTH - 1);
-		  int localZ = z & (Minecraft.CHUNK_SIDE_LENGTH - 1);
-		  
-		  BlockPos position = version == MinecraftVersion.v1_8_to_1_8_9 ? new BlockPos(pos.x, pos.y, pos.z) : new BlockPos(localX, pos.y, localZ);
-		  position.setVersion(version);
-		  
-		  coordinates.add(position);
-	  }
-	  	
-	  int tripleCount = (hopperHeader.getTileEntities() + 2) / 3;
-	
-	  int nextPowerOf2 = tripleCount <= 1 ? 1 : Integer.highestOneBit(tripleCount - 1) << 1;
-	
-	  int capacity = Math.max(16, nextPowerOf2 << 2);
-	  	
-      Map<BlockPos, Integer> map = new HashMap<>(capacity);
-	  	
-      for (int i = 0; i < Reversal.HOPPERS; i++) {
-          map.put(coordinates.get(i), readings.get(i));
-      }
-	      
-	  System.out.println(map.values());
-	  System.out.println(capacity);
-	
-	  return new ArrayList<>(map.values());
+	  return hopperGrid.parseReadings();
   }
   
-  public List<BlockPos> generateCoordinates() throws AppException {
+  public ReversalSettings generateSettings() throws AppException {
 	  
-	  return hopperGrid.parseCoordinates();
+	  return new ReversalSettings(
+			  hopperHeader.getUseCoordinates(),
+			  hopperHeader.getTileEntities(),
+			  hopperGrid.parseCoordinates());
   }
   
-  public void loadCoordinates(List<BlockPos> coordinates) {
-  	
-	  hopperGrid.loadCoordinates(coordinates);
+  public void loadSettings(ReversalSettings settings) {
+
+	  hopperHeader.loadSettings(settings.useCoordinates(), settings.tileEntities());
+	  hopperGrid.loadCoordinates(settings.hopperCoordinates());
   }
   
   private void testClicked() {

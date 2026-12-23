@@ -27,9 +27,9 @@ import javax.swing.UIManager;
 
 import com.cracker.manipulation.Reversal;
 import com.cracker.manipulation.Simulation;
-import com.cracker.minecraft.BlockPos;
 import com.cracker.profiles.Profile;
 import com.cracker.profiles.ProfileStorage;
+import com.cracker.settings.ReversalSettings;
 import com.cracker.settings.Settings;
 import com.cracker.translation.ErrorKey;
 import com.cracker.translation.MessageKey;
@@ -121,7 +121,7 @@ public class AppWindow  extends JFrame {
     	
     	Translations.INSTANCE.setTranslationListener(this::updateTranslations);
         infoPanel.setDarkModeListener(this::toggleDarkMode);
-        infoPanel.setDevModeListener(reversalPanel::setDevMode);
+        infoPanel.setDevModeListener(this::setDevMode);
         settingsPanel.setRunListener(this::runClicked);
         settingsPanel.setStatusListener(this::setStatus);
         reversalPanel.setStatusListener(this::setStatus);
@@ -163,6 +163,7 @@ public class AppWindow  extends JFrame {
         });
         
         toggleDarkMode(true);
+        setDevMode(false);
     	updateTranslations();
         updateIcons();
     }
@@ -214,10 +215,10 @@ public class AppWindow  extends JFrame {
     			Profile profile = ProfileStorage.INSTANCE.getProfile(profileName);
     			
     			Settings settings = profile.settings();
-    			List<BlockPos> hopperCoordinates = profile.hopperCoordinates();
+    			ReversalSettings reversalSettings = profile.reversalSettings();
     			
     			settingsPanel.loadSettings(settings);
-    			reversalPanel.loadCoordinates(hopperCoordinates);
+    			reversalPanel.loadSettings(reversalSettings);
     		
     		} catch (AppException e) {
     			ExceptionHandler.handle(e);
@@ -233,14 +234,14 @@ public class AppWindow  extends JFrame {
     	        if (profileName == null || profileName.isBlank()) return;
     	        
     			Settings settingsData = settingsPanel.generateSettings();
-    			List<BlockPos> hopperCoordinates = reversalPanel.generateCoordinates();
+    			ReversalSettings reversalSettings = reversalPanel.generateSettings();
     			
     			if (!ProfileStorage.INSTANCE.getProfiles().containsKey(profileName)) {
     				
     				profileBox.addItem(profileName);
     			}
     			
-    			ProfileStorage.INSTANCE.save(new Profile(profileName, settingsData, hopperCoordinates));
+    			ProfileStorage.INSTANCE.save(new Profile(profileName, settingsData, reversalSettings));
     			
     			profileBox.setSelectedItem(profileName);
     			
@@ -292,7 +293,7 @@ public class AppWindow  extends JFrame {
      * It selects either FlatDarkLaf or FlatLightLaft, and paints the background panel either with a dark bedrock texture or a light one.
      */
     
-    public void toggleDarkMode(boolean dark) {
+    private void toggleDarkMode(Boolean dark) {
     	
         try {
         	
@@ -307,6 +308,11 @@ public class AppWindow  extends JFrame {
         	
             e.printStackTrace();
         }
+    }
+    
+    private void setDevMode(Boolean dev) {
+    	settingsPanel.setDevMode(dev);
+    	reversalPanel.setDevMode(dev);
     }
     
     public void updateTranslations() {
@@ -391,11 +397,13 @@ public class AppWindow  extends JFrame {
     public void runClicked() {
 	    try {
         	Settings settings = settingsPanel.generateSettings();
+        	ReversalSettings reversalSettings = reversalPanel.generateSettings();
+        	
 	        List<Integer> readings = reversalPanel.generateReadings();
 	        
             checkRestrictions(settings);
 	        
-	        Reversal reversal = new Reversal(readings);
+	        Reversal reversal = new Reversal(reversalSettings, readings, settings.minecraftSettings().version());
 	        reversal.reverseSeed();
 	        
 	        Design design = DesignStorage.INSTANCE.getDesign(settings.designSettings().designName());
