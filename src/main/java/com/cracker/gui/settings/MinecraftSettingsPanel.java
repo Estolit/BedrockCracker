@@ -48,7 +48,7 @@ public class MinecraftSettingsPanel extends JPanel {
 	
 	private final JComboBox<MinecraftVersion> versionBox = new JComboBox<MinecraftVersion>();
 	private final JCheckBox multiplayerCheck = new JCheckBox();
-	private final JTextField playerNumberField = new NumberField(5);
+	private final JTextField playerNumberField = new NumberField(7);
 	private final JSlider renderDistanceSlider = new JSlider(1, 16, 16);
 	
 	private Consumer<MinecraftVersion> versionListener;

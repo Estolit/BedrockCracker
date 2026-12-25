@@ -101,6 +101,7 @@ public class InfoLabel extends JPanel implements BetterToolTip {
 
         private InfoIcon() {
             super(new ImageIcon(InfoLabel.class.getResource("/images/info_icon.png")));
+            enableClickToolTip(this);
         }
 
         private void updateToolTip() {

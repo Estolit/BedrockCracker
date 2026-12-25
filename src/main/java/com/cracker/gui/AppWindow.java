@@ -55,10 +55,7 @@ public class AppWindow  extends JFrame {
 	
 	private static final int MIN_FRAME_WIDTH = 390;
 	private static final int MIN_FRAME_HEIGHT = 310;
-	
-	private static final int DEFAULT_FRAME_WIDTH = 690;
-	private static final int DEFAULT_FRAME_HEIGHT = 710;
-	
+		
 	private static final int MAX_CONTENT_WIDTH = 700;
 	private static final int MAX_CONTENT_HEIGHT = 960;
 	

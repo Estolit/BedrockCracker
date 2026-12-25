@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
@@ -12,6 +14,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JToolTip;
+import javax.swing.ToolTipManager;
 
 import com.cracker.gui.AppWindow;
 
@@ -29,8 +32,59 @@ public interface BetterToolTip {
 
     void setToolTipDescription(String description);
 
+    /**
+     * Call this in your implementing JComponent's constructor so tapping
+     * on mobile/CheerpJ triggers the custom JToolTip immediately.
+     */
+    
+    default void enableClickToolTip(JComponent component) {
+        component.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (component.getToolTipText() == null) {
+                    return;
+                }
+
+                // Defer until after Swing's default mousePressed cancels existing tooltips
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    ToolTipManager manager = ToolTipManager.sharedInstance();
+                    int originalDelay = manager.getInitialDelay();
+
+                    manager.setInitialDelay(0);
+
+                    // 1. Tell ToolTipManager the pointer entered the component (crucial for touch)
+                    manager.mouseEntered(new MouseEvent(
+                        component,
+                        MouseEvent.MOUSE_ENTERED,
+                        System.currentTimeMillis(),
+                        0,
+                        e.getX(),
+                        e.getY(),
+                        0,
+                        false
+                    ));
+
+                    // 2. Trigger the tooltip immediately
+                    manager.mouseMoved(new MouseEvent(
+                        component,
+                        MouseEvent.MOUSE_MOVED,
+                        System.currentTimeMillis(),
+                        0,
+                        e.getX(),
+                        e.getY(),
+                        0,
+                        false
+                    ));
+
+                    manager.setInitialDelay(originalDelay);
+                });
+            }
+        });
+    }
+
+
     @SuppressWarnings("serial")
-	default JToolTip createImageToolTip(JComponent component) {
+    default JToolTip createImageToolTip(JComponent component) {
 
         JLabel iconLabel = new JLabel(getToolTipIcon());
         JLabel titleLabel = new JLabel(getToolTipTitle());
@@ -63,40 +117,40 @@ public interface BetterToolTip {
 
         JToolTip toolTip = new JToolTip() {
 
-        	@Override
-        	public Dimension getPreferredSize() {
+            @Override
+            public Dimension getPreferredSize() {
 
-        	    final int minWidth = 0;
-        	    final int maxWidth = 600;
+                final int minWidth = 0;
+                final int maxWidth = 600;
 
-        	    Insets insets = contentPanel.getInsets();
+                Insets insets = contentPanel.getInsets();
 
-        	    int iconWidth = iconLabel.getPreferredSize().width + 15;
+                int iconWidth = iconLabel.getPreferredSize().width + 15;
 
-        	    FontMetrics metrics = descriptionArea.getFontMetrics(descriptionArea.getFont());
+                FontMetrics metrics = descriptionArea.getFontMetrics(descriptionArea.getFont());
 
-        	    int descriptionNaturalWidth = 0;
+                int descriptionNaturalWidth = 0;
 
-        	    String descriptionText = descriptionArea.getText();
+                String descriptionText = descriptionArea.getText();
 
-        	    for (String line : descriptionText.split("\n", -1)) {
-        	        descriptionNaturalWidth = Math.max(descriptionNaturalWidth, metrics.stringWidth(line));
-        	    }
-        	    
-        	    int titleWidth = titleLabel.getPreferredSize().width;
-        	    int textNaturalWidth = Math.max(descriptionNaturalWidth, titleWidth);
-        	    int naturalWidth = insets.left + insets.right + iconWidth + textNaturalWidth;
-        	    int width = Math.max(minWidth, Math.min(naturalWidth, maxWidth));
-        	    int availableTextWidth = width - insets.left - insets.right - iconWidth;
+                for (String line : descriptionText.split("\n", -1)) {
+                    descriptionNaturalWidth = Math.max(descriptionNaturalWidth, metrics.stringWidth(line));
+                }
+                
+                int titleWidth = titleLabel.getPreferredSize().width;
+                int textNaturalWidth = Math.max(descriptionNaturalWidth, titleWidth);
+                int naturalWidth = insets.left + insets.right + iconWidth + textNaturalWidth;
+                int width = Math.max(minWidth, Math.min(naturalWidth, maxWidth));
+                int availableTextWidth = width - insets.left - insets.right - iconWidth;
 
-        	    descriptionArea.setSize(availableTextWidth, Integer.MAX_VALUE);
+                descriptionArea.setSize(availableTextWidth, Integer.MAX_VALUE);
 
-        	    Dimension textPanelSize = textPanel.getPreferredSize();
-        	    int iconHeight = iconLabel.getPreferredSize().height;
-        	    int height = insets.top + insets.bottom + Math.max(textPanelSize.height, iconHeight);
+                Dimension textPanelSize = textPanel.getPreferredSize();
+                int iconHeight = iconLabel.getPreferredSize().height;
+                int height = insets.top + insets.bottom + Math.max(textPanelSize.height, iconHeight);
 
-        	    return new Dimension(width, height);
-        	}
+                return new Dimension(width, height);
+            }
         };
 
         toolTip.setLayout(new BorderLayout());

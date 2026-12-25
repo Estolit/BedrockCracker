@@ -90,8 +90,7 @@ public class PillarSettingsPanel extends JPanel {
 	        
 	        add(pillarWidthLabel);
 	        add(Box.createVerticalStrut(5));
-	        add(widthRow);
-	        add(Box.createVerticalStrut(12)); //What the hell is this TODO
+	        add(widthRow);	
 		}
 		
 		private void initWidthBox() { //TODO
