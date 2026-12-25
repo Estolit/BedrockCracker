@@ -103,17 +103,30 @@ public class DesignSettingsPanel extends JPanel {
 		}
 		
 		private void initDesignBox() {
-	    	
-	        designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
-	        designBox.setMaximumSize(new Dimension(115, 50));
-	        designBox.setPrototypeDisplayValue("XXXXXXX");
-	        
-	        refreshDesigns();
-	        
-	        designBox.addActionListener(e -> {
-	        	refreshPlaceholders();
-	        });
+			designBox.setAlignmentX(JComboBox.CENTER_ALIGNMENT);
+			designBox.setMaximumSize(new Dimension(115, 50));
+			designBox.setPrototypeDisplayValue("XXXXXXX");
+
+			refreshDesigns();
+
+			designBox.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+				@Override
+				public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
+					try {
+						DesignStorage.INSTANCE.init();
+					} catch (AppException ex) {
+						ExceptionHandler.handle(ex);
+					}
+				}
+				@Override public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) {}
+				@Override public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) {}
+			});
+
+			designBox.addActionListener(e -> {
+				refreshPlaceholders();
+			});
 		}
+
 		
 		private void initButtons() {
 			
@@ -228,24 +241,29 @@ public class DesignSettingsPanel extends JPanel {
 	    defaultDelayField.setText("");
 	    instantLineCallsField.setText("");
     }
-    
+
 	public void refreshDesigns() {
-		
+		Object prev = designBox.getSelectedItem();
+
 		availableDesigns.clear();
-        designBox.removeAllItems();
-        
-        List<Design> compatibleDesigns = DesignStorage.INSTANCE.getCompatible(currentVersion);
-        
-        for (Design design : compatibleDesigns) {
-        	
-        	availableDesigns.put(design.name(), design);
-        	designBox.addItem(design.name());
-        }
-        
-        designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
-        
-        refreshPlaceholders();
+		designBox.removeAllItems();
+		
+		List<Design> compatibleDesigns = DesignStorage.INSTANCE.getCompatible(currentVersion);
+		
+		for (Design design : compatibleDesigns) {
+			availableDesigns.put(design.name(), design);
+			designBox.addItem(design.name());
+		}
+		
+		if (prev != null && availableDesigns.containsKey(prev)) {
+			designBox.setSelectedItem(prev);
+		} else {
+			designBox.setSelectedIndex(designBox.getItemCount() > 0 ? 0 : -1);
+		}
+		
+		refreshPlaceholders();
 	}
+
 	
 	private void refreshPlaceholders() {
     	if (availableDesigns.isEmpty()) {
