@@ -1,12 +1,44 @@
-/new/
+# Maven build output
 /target/
-/**/*.rs.bkp
-Cargo.lock
-*.log
-.DS_Store
+
+# Other common build output directories
+/build/
+/out/
+/bin/
+
+# IntelliJ IDEA
 .idea/
-.vscode/
 *.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Visual Studio Code
+.vscode/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/.nb-gradle/
+
+# Compiled Java classes
 *.class
-*.jar
-venv/
+
+# Logs, temporary files, and JVM crash reports
+*.log
+*.tmp
+*.bak
+hs_err_pid*
+replay_pid*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local environment files (keep an example template)
+.env
+.env.*
+!.env.example

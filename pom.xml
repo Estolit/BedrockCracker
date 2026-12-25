@@ -6,11 +6,10 @@
 
   <groupId>com.cracker</groupId>
   <artifactId>cracker</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
 
-  <name>cracker</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
+  <name>BedrockCracker</name>
+  <url>https://github.com/Estolit/BedrockCracker</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
