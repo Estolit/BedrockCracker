@@ -46,9 +46,9 @@ public class ProfileCreationDialog extends JPanel {
 		setLayout(new BorderLayout());
 		setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING, PADDING, PADDING));
 
-		titleLabel.setText("Enter a name for the profile");
+		titleLabel.setText(Translations.INSTANCE.get(MessageKey.PROFILE_NAME));
 		//titleLabel.setIcon();
-		messageArea.setText("A profile will be saved ... bla bla bla");
+		messageArea.setText(Translations.INSTANCE.get(MessageKey.PROFILE_EXPLANATION));
 		saveButton.setText(Translations.INSTANCE.get(MessageKey.SAVE));
 
 		titleLabel.setFont(AppWindow.MINECRAFT_FONT.deriveFont(AppWindow.BASE_FONT_SIZE + 4));

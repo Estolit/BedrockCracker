@@ -191,7 +191,7 @@ public class DesignCreationDialog extends JPanel {
             
             JPanel buttonPanel = new JPanel();
             
-            schematicButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup."); //TODO
+            //schematicButton.setToolTipText("If you have selected a custom design, please provide a 15x15 chunk .schematic file of your setup."); //TODO
             
             schematicButton.addActionListener(e -> loadSchematic());
             

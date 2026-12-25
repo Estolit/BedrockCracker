@@ -62,6 +62,9 @@ public enum MessageKey {
 	REFERENTIAL_DEFAULT_DELAY("operation.saveDesign.dialog.defaultDelay"),
 	REFERENTIAL_INSTANT_LINE_CALLS("operation.saveDesign.dialog.instantLineCalls"),
 	
+	PROFILE_NAME("operation.saveProfile.dialog.name"),
+	PROFILE_EXPLANATION("operation.saveProfile.dialog.explanation"),
+	
 	RESEARCH_MONKEYS("credit.research.monkeys"),
 	RESEARCH_PINEAPPLECAKE("credit.research.pineAppleCake"),
 	
