@@ -17,7 +17,7 @@ public final class AppFiles {
    * If the directory is not a file, then the program is running directly from an IDE.
    */
 
-  public static File getAppDirectory() throws AppException {
+  public static File getAppDirectory() throws AppException { if (new File("/files").exists()) return new File("/files");
     try {
       File location = new File(AppFiles.class.getProtectionDomain().getCodeSource().getLocation().toURI());
 

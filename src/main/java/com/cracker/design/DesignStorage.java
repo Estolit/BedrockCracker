@@ -45,6 +45,7 @@ public class DesignStorage {
         		ErrorKey.FILE_NOT_FOUND
         	);
 
+        designs.clear(); 
         for (File file : files) {
         	try {
             Design design = JsonFile.read(file, Design.class);
@@ -58,6 +59,7 @@ public class DesignStorage {
             		);
             }
         }
+        if (designListener != null) designListener.run();
     }
 
     public Map<String, Design> getDesigns() {
