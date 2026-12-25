@@ -58,6 +58,17 @@ public class InfoPanel extends JPanel {
   private final JLabel creditsLabel = new JLabel();
   private final JLabel softwareByLabel = new JLabel();
   
+  private final InfoLabel monkeysResearcherInfoLabel = new InfoLabel();
+  private final InfoLabel pineAppleCakeResearcherInfoLabel = new InfoLabel();
+  private final InfoLabel myrenResearcherInfoLabel = new InfoLabel();
+  private final InfoLabel estolitDesignerInfoLabel = new InfoLabel();
+  private final InfoLabel mxi10DesignerInfoLabel = new InfoLabel();
+  private final InfoLabel kittycat7JDesignerInfoLabel = new InfoLabel();
+  private final InfoLabel monkeysDesignerInfoLabel = new InfoLabel();
+  private final InfoLabel lattiCGInfoLabel = new InfoLabel();
+  private final InfoLabel jacksonInfoLabel = new InfoLabel();
+  private final InfoLabel flatlafInfoLabel = new InfoLabel();
+  
   private final LeverCheckBox darkMode = new LeverCheckBox();
   private final LeverCheckBox devMode = new LeverCheckBox();
   private final JComboBox<Language> languageBox = new JComboBox<Language>(Language.values());
@@ -295,10 +306,6 @@ public class InfoPanel extends JPanel {
 	  pineAppleCakeResearcherPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  myrenResearcherPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  
-	  InfoLabel monkeysResearcherInfoLabel = new InfoLabel();
-	  InfoLabel pineAppleCakeResearcherInfoLabel = new InfoLabel();
-	  InfoLabel myrenResearcherInfoLabel = new InfoLabel();
-	  
 	  LinkLabel monkeysResearcherLabel = new LinkLabel("Monkeys", "https://discord.gg/3hCX7rrWTq", "/images/monkeys_icon.png");
 	  LinkLabel pineAppleCakeResearcherLabel = new LinkLabel("@PineAppleCake", "https://github.com/Pineapplecake", "/images/chibi-Pine_Apple_Cake.png");
 	  LinkLabel myrenResearcherLabel = new LinkLabel("@Myren", "https://www.youtube.com/@myreneario7216", "/images/chibi-Myren.png");
@@ -316,7 +323,7 @@ public class InfoPanel extends JPanel {
 	  
 	  researchCredits.add(monkeysResearcherPanel);
 	  researchCredits.add(pineAppleCakeResearcherPanel);
-	  researchCredits.add(myrenResearcherPanel);
+	  //researchCredits.add(myrenResearcherPanel);
 	  
 	  // translation credits
 	  
@@ -360,11 +367,6 @@ public class InfoPanel extends JPanel {
 	  kittycat7JDesignerPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  monkeysDesignerPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  
-	  InfoLabel estolitDesignerInfoLabel = new InfoLabel();
-	  InfoLabel mxi10DesignerInfoLabel = new InfoLabel();
-	  InfoLabel kittycat7JDesignerInfoLabel = new InfoLabel();
-	  InfoLabel monkeysDesignerInfoLabel = new InfoLabel();
-	  
 	  LinkLabel estolitDesignerLabel = new LinkLabel("@Estolit", "https://github.com/Estolit", "/images/chibi-Estolit.png");
 	  LinkLabel mxi10DesignerLabel = new LinkLabel("@Mxi10", "https://www.youtube.com/@thecraftingfederation2425", "/images/chibi-Mxi10.png");
 	  LinkLabel kittycat7JDesignerLabel = new LinkLabel("@Kittycat7J", "https://github.com/Kittycat7J", "/images/chibi-Kittycat7J.png");
@@ -384,7 +386,7 @@ public class InfoPanel extends JPanel {
 	  
 	  setupCredits.add(estolitDesignerPanel);
 	  setupCredits.add(mxi10DesignerPanel);
-	  setupCredits.add(kittycat7JDesignerPanel);
+	  //setupCredits.add(kittycat7JDesignerPanel);
 	  setupCredits.add(monkeysDesignerPanel);
 	  
 	  // libraries credits
@@ -396,10 +398,6 @@ public class InfoPanel extends JPanel {
 	  lattiCGPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  jacksonPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
 	  flatlafPanel.setPreferredSize(new Dimension(MAX_LABEL_WIDTH, MAX_LABEL_HEIGHT));
-	  
-	  InfoLabel lattiCGInfoLabel = new InfoLabel();
-	  InfoLabel jacksonInfoLabel = new InfoLabel();
-	  InfoLabel flatlafInfoLabel = new InfoLabel();
 	  
 	  LinkLabel lattiCGLabel = new LinkLabel("LattiCG", "https://github.com/mjtb49/LattiCG", "/images/chibi-SicksonFSJoe.png");
 	  LinkLabel jacksonLabel = new LinkLabel("Jackson", "https://github.com/FasterXML/jackson", "/images/fasterxml_icon.png");
@@ -473,6 +471,27 @@ public class InfoPanel extends JPanel {
   	
     changelogLabel.setText(Translations.INSTANCE.get(MessageKey.CHANGELOG));
     changelogAreaLabel.setText(Translations.INSTANCE.get(MessageKey.CHANGES));
+    
+    monkeysResearcherInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.RESEARCH_MONKEYS));
+    monkeysResearcherInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.RESEARCH_MONKEYS.tooltipKey()));
+    pineAppleCakeResearcherInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.RESEARCH_PINEAPPLECAKE));
+    pineAppleCakeResearcherInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.RESEARCH_PINEAPPLECAKE.tooltipKey()));
+    myrenResearcherInfoLabel.setToolTipTitle(null);
+    myrenResearcherInfoLabel.setToolTipDescription(null);
+    estolitDesignerInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.SETUP_ESTOLIT));
+    estolitDesignerInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.SETUP_ESTOLIT.tooltipKey()));
+    mxi10DesignerInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.SETUP_MXI10));
+    mxi10DesignerInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.SETUP_MXI10.tooltipKey()));
+    kittycat7JDesignerInfoLabel.setToolTipTitle(null);
+    kittycat7JDesignerInfoLabel.setToolTipDescription(null);
+    monkeysDesignerInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.SETUP_MONKEYS));
+    monkeysDesignerInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.SETUP_MONKEYS.tooltipKey()));
+    lattiCGInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.LIBRARY_LATTICG));
+    lattiCGInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.LIBRARY_LATTICG.tooltipKey()));
+    jacksonInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.LIBRARY_JACKSON));
+    jacksonInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.LIBRARY_JACKSON.tooltipKey()));
+    flatlafInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.LIBRARY_FLATLAF));
+    flatlafInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.LIBRARY_FLATLAF.tooltipKey()));
   	
     researchCreditsBorder.setTitle(Translations.INSTANCE.get(MessageKey.RESEARCH));
     translationCreditsBorder.setTitle(Translations.INSTANCE.get(MessageKey.TRANSLATIONS));

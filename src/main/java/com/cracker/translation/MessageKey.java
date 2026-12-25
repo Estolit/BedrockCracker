@@ -60,7 +60,18 @@ public enum MessageKey {
 	DESIGN_NAME("operation.saveDesign.dialog.name"),
 	COMPATIBLE_VERSIONS("operation.saveDesign.dialog.compatibility"),
 	REFERENTIAL_DEFAULT_DELAY("operation.saveDesign.dialog.defaultDelay"),
-	REFERENTIAL_INSTANT_LINE_CALLS("operation.saveDesign.dialog.instantLineCalls");
+	REFERENTIAL_INSTANT_LINE_CALLS("operation.saveDesign.dialog.instantLineCalls"),
+	
+	RESEARCH_MONKEYS("credit.research.monkeys"),
+	RESEARCH_PINEAPPLECAKE("credit.research.pineAppleCake"),
+	
+	SETUP_ESTOLIT("credit.setup.estolit"),
+	SETUP_MXI10("credit.setup.mxi10"),
+	SETUP_MONKEYS("credit.setup.monkeys"),
+	
+	LIBRARY_LATTICG("credit.library.lattiCG"),
+	LIBRARY_JACKSON("credit.library.jackson"),
+	LIBRARY_FLATLAF("credit.library.flatLaf");
 
 	private final String key;
 

@@ -123,6 +123,13 @@ public class HopperHeader extends JPanel {
 	    hopperInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.HOPPER_READINGS.tooltipKey()));
 	    
 	    useCoordsCheck.setText(Translations.INSTANCE.get(MessageKey.USE_COORDINATES));
+	    useCoordsInfoLabel.setToolTipIcon(null);
+	    useCoordsInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.USE_COORDINATES));
+	    useCoordsInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.USE_COORDINATES.tooltipKey()));
+	    
 	    tileEntitiesLabel.setText(Translations.INSTANCE.get(MessageKey.TILE_ENTITIES));
+	    tileEntitiesInfoLabel.setToolTipIcon(null);
+	    tileEntitiesInfoLabel.setToolTipTitle(Translations.INSTANCE.get(MessageKey.TILE_ENTITIES));
+	    tileEntitiesInfoLabel.setToolTipDescription(Translations.INSTANCE.get(MessageKey.TILE_ENTITIES.tooltipKey()));
     }
 }
