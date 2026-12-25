@@ -69,7 +69,7 @@ The current supported range is **Minecraft Java Edition 1.5–1.7**. The goal is
 3. Follow any release-specific instructions. If the release provides a runnable JAR, launch it with:
 
    ```bash
-   java -jar BedrockCracker.X.X.X.jar
+   java -jar BedrockCracker-X.X.X.jar
    ```
 
    Replace `X.X.X` with the BedrockCrackerr version (Shown in the name of the downloaded file).
