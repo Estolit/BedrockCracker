@@ -109,7 +109,7 @@ public class AppWindow  extends JFrame {
     	setIconImage((new ImageIcon(AppWindow.class.getResource("/images/bedrock_icon.png")).getImage()));
     	setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     	
-        setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
+        setSize(java.awt.Toolkit.getDefaultToolkit().getScreenSize()); setExtendedState(JFrame.MAXIMIZED_BOTH);
         setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         setLocationRelativeTo(null);
         
