@@ -2,133 +2,101 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>Bedrock Cracker</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <script src="https://cjrtnc.leaningtech.com/5.1/loader.js"></script>
     <style>
-      html, body, #cheerpjContainer { margin: 0; padding: 0; width: 100vw; height: 100vh; background: #1e1e1e; overflow: hidden; font-family: system-ui, sans-serif; }
-      #uploadBar {
-        position: fixed; bottom: 28px; right: 12px; z-index: 99999;
-        background: rgba(24, 24, 27, 0.92); border: 1px solid #3f3f46; border-radius: 8px;
-        padding: 5px 10px; display: flex; align-items: center; gap: 8px;
-        color: #e4e4e7; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-      }
-      #uploadBtn {
-        background: #2563eb; color: white; border: none; border-radius: 5px;
-        padding: 4px 10px; cursor: pointer; font-weight: 600; font-size: 12px;
-      }
-      #uploadBtn:hover { background: #1d4ed8; }
+      html, body, #cheerpjContainer { margin: 0; padding: 0; width: 100%; height: 100%; background: #1e1e1e; overflow: hidden; }
+      #cheerpjContainer canvas { image-rendering: pixelated; }
+      #uploadFab { position: fixed; bottom: 26px; right: 8px; z-index: 99999; background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 4px 8px; font: 600 11px system-ui; cursor: pointer; }
     </style>
   </head>
   <body>
     <div id="cheerpjContainer"></div>
-    <div id="uploadBar">
-      <span id="uploadStatus">Booting...</span>
-      <button id="uploadBtn" onclick="document.getElementById('fileInput').click()">+ Upload Design</button>
-      <input type="file" id="fileInput" accept=".json" multiple style="display:none" />
-    </div>
+    <button id="uploadFab" type="button" title="Upload Design JSON" onclick="document.getElementById('fileInput').click()">+ Design</button>
+    <input type="file" id="fileInput" accept=".json" multiple hidden />
 
     <script>
-      window.addEventListener("load", async function () {
+      (async function () {
         const STORAGE_KEY = "bedrock_cracker_designs_v1";
-        const statusEl = document.getElementById("uploadStatus");
+        const fab = document.getElementById("uploadFab");
 
-        await cheerpjInit({ version: 21 });
+        await cheerpjInit({
+          version: 21,
+          javaProperties: [
+            "sun.java2d.uiScale=1",
+            "flatlaf.uiScale=1"
+          ]
+        });
 
-        // Lightweight JDK-only library handle (no duplicate app.jar classloader!)
-        const jdkLib = await cheerpjRunLibrary("");
-        const Files = await jdkLib.java.nio.file.Files;
-        const Paths = await jdkLib.java.nio.file.Paths;
-        const StandardCopyOption = await jdkLib.java.nio.file.StandardCopyOption;
-        const StandardCharsets = await jdkLib.java.nio.charset.StandardCharsets;
-        const FileObj = await jdkLib.java.io.File;
+        const jdk = await cheerpjRunLibrary("");
+        const Files = await jdk.java.nio.file.Files;
+        const Paths = await jdk.java.nio.file.Paths;
+        const StandardCopyOption = await jdk.java.nio.file.StandardCopyOption;
 
-        async function writeBytesToFiles(uint8Arr, targetPath) {
-          const tmpName = "tmp_" + Math.random().toString(36).slice(2);
-          cheerpOSAddStringFile("/str/" + tmpName, uint8Arr);
-          const dst = await Paths.get(targetPath);
+        async function writeVfsFile(bytes, destPath) {
+          const tmp = "/str/f_" + Math.random().toString(36).slice(2);
+          cheerpOSAddStringFile(tmp, bytes);
+          const dst = await Paths.get(destPath);
           const parent = await dst.getParent();
           if (parent) await Files.createDirectories(parent);
-          await Files.copy(await Paths.get("/str/" + tmpName), dst, [StandardCopyOption.REPLACE_EXISTING]);
+          await Files.copy(await Paths.get(tmp), dst, [StandardCopyOption.REPLACE_EXISTING]);
         }
 
         await Files.createDirectories(await Paths.get("/files/designs"));
 
-        // 1. Copy Profiles.json -> /files/Profiles.json if missing
         try {
-          const profRes = await fetch("/Profiles.json");
-          if (profRes.ok && !(await Files.exists(await Paths.get("/files/Profiles.json")))) {
-            await writeBytesToFiles(new Uint8Array(await profRes.arrayBuffer()), "/files/Profiles.json");
+          if (!(await Files.exists(await Paths.get("/files/Profiles.json")))) {
+            const res = await fetch("/Profiles.json");
+            if (res.ok) await writeVfsFile(new Uint8Array(await res.arrayBuffer()), "/files/Profiles.json");
           }
-        } catch (e) {}
+        } catch (_) {}
 
-        // 2. Seed built-in designs + localStorage backup -> /files/designs/
-        const savedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const savedDesigns = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         try {
-          const manRes = await fetch("/designs-manifest.json");
-          if (manRes.ok) {
-            const designFiles = await manRes.json();
-            for (const f of designFiles) {
-              const fileName = f.split("/").pop();
-              if (!savedMap[fileName]) {
-                const dRes = await fetch("/" + f);
-                if (dRes.ok) {
-                  savedMap[fileName] = await dRes.text();
-                }
+          const res = await fetch("/designs-manifest.json");
+          if (res.ok) {
+            for (const relPath of await res.json()) {
+              const name = relPath.split("/").pop();
+              if (!savedDesigns[name]) {
+                const fileRes = await fetch("/" + relPath);
+                if (fileRes.ok) savedDesigns[name] = await fileRes.text();
               }
             }
           }
-        } catch (e) {}
+        } catch (_) {}
 
-        for (const [fileName, jsonStr] of Object.entries(savedMap)) {
-          await writeBytesToFiles(new TextEncoder().encode(jsonStr), "/files/designs/" + fileName);
+        const encoder = new TextEncoder();
+        for (const [name, content] of Object.entries(savedDesigns)) {
+          await writeVfsFile(encoder.encode(content), "/files/designs/" + name);
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMap));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedDesigns));
 
-        // 3. Pass sized container to cheerpjCreateDisplay(-1, -1, el) so CheerpJ natively resizes X11 + Swing on window resize
-        const container = document.getElementById("cheerpjContainer");
-        cheerpjCreateDisplay(-1, -1, container);
-
-        statusEl.textContent = "Ready";
+        cheerpjCreateDisplay(-1, -1, document.getElementById("cheerpjContainer"));
         cheerpjRunJar("/app/app.jar");
 
-        // 4. Periodic two-way sync: /files/designs/*.json -> localStorage
-        async function backupDesignsToLocalStorage() {
-          try {
-            const dir = await new FileObj("/files/designs");
-            const list = await dir.listFiles();
-            if (!list) return;
-            const snapshot = {};
-            for (let i = 0; i < list.length; i++) {
-              const name = await list[i].getName();
-              if (name.endsWith(".json")) {
-                const p = await Paths.get("/files/designs/" + name);
-                snapshot[name] = await Files.readString(p, StandardCharsets.UTF_8);
-              }
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-          } catch (e) {}
-        }
-        setInterval(backupDesignsToLocalStorage, 4000);
-
-        // 5. Live file upload -> /files/designs/ + localStorage (open Design dropdown in Settings to see it!)
         document.getElementById("fileInput").addEventListener("change", async (e) => {
           const files = Array.from(e.target.files || []);
           if (!files.length) return;
           try {
+            const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
             for (const file of files) {
-              const buf = new Uint8Array(await file.arrayBuffer());
-              await writeBytesToFiles(buf, "/files/designs/" + file.name);
+              const text = await file.text();
+              await writeVfsFile(encoder.encode(text), "/files/designs/" + file.name);
+              current[file.name] = text;
             }
-            await backupDesignsToLocalStorage();
-            statusEl.textContent = "Uploaded: " + files.map(f => f.name).join(", ");
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+            fab.textContent = "✓ Added";
+            setTimeout(() => { fab.textContent = "+ Design"; }, 2000);
           } catch (err) {
             console.error("Upload error:", err);
-            statusEl.textContent = "Upload failed";
+            fab.textContent = "! Error";
+            setTimeout(() => { fab.textContent = "+ Design"; }, 2000);
           }
           e.target.value = "";
         });
-      });
+      })();
     </script>
   </body>
 </html>

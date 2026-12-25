@@ -109,7 +109,7 @@ public class AppWindow  extends JFrame {
     	setIconImage((new ImageIcon(AppWindow.class.getResource("/images/bedrock_icon.png")).getImage()));
     	setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     	
-        setSize(java.awt.Toolkit.getDefaultToolkit().getScreenSize()); setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         setLocationRelativeTo(null);
         
@@ -165,7 +165,7 @@ public class AppWindow  extends JFrame {
         toggleDarkMode(true);
         setDevMode(false);
     	updateTranslations();
-        updateIcons();
+        updateIcons(); updateFontSizes();
     }
     
     private class ProfilePanel extends JPanel {
