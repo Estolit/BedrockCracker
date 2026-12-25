@@ -51,7 +51,7 @@ import com.formdev.flatlaf.FlatLightLaf;
 @SuppressWarnings("serial")
 public class AppWindow  extends JFrame {
 	
-	private static final String FRAME_NAME = "BedrockCracker"; // TODO (Maybe change the name)
+	private static final String FRAME_NAME = "BedrockCracker";
 	
 	private static final int MIN_FRAME_WIDTH = 390;
 	private static final int MIN_FRAME_HEIGHT = 310;
