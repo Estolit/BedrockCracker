@@ -7,8 +7,16 @@ on:
         description: 'Release version tag (e.g., v1.1.0)'
         required: true
         default: 'v1.0.1'
+      notes:
+        description: 'Release description (optional; use \n for line breaks)'
+        required: false
+        default: ''
       prerelease:
         description: 'Mark as pre-release?'
+        type: boolean
+        default: false
+      draft:
+        description: 'Save as draft (opens large Markdown editor in Releases before publishing)?'
         type: boolean
         default: false
 
@@ -20,10 +28,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21 & Maven
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -32,22 +40,30 @@ jobs:
       - name: Build JAR with Maven
         run: mvn clean package -DskipTests
 
-      - name: Package JAR & Source ZIP
+      - name: Package JAR
         run: |
           mkdir -p release-assets
-          # Grab the shaded/main JAR (excluding original-*.jar)
           JAR_FILE=$(ls -S target/*.jar | grep -v 'original-' | head -n 1)
           cp "$JAR_FILE" "release-assets/BedrockCracker-${{ inputs.tag }}.jar"
-          # Archive clean tracked source code from git
-          git archive --format=zip --output="release-assets/BedrockCracker-${{ inputs.tag }}-src.zip" HEAD
+
+      - name: Format Release Notes
+        id: format_notes
+        env:
+          RAW_NOTES: ${{ inputs.notes }}
+        run: |
+          {
+            echo "body<<EOF"
+            printf "%b\n" "$RAW_NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           name: "Bedrock Cracker ${{ inputs.tag }}"
+          body: ${{ steps.format_notes.outputs.body }}
+          draft: ${{ inputs.draft }}
           prerelease: ${{ inputs.prerelease }}
           generate_release_notes: true
-          files: |
-            release-assets/*.jar
-            release-assets/*.zip
+          files: release-assets/*.jar
