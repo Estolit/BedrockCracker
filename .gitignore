@@ -44,3 +44,4 @@ Thumbs.db
 !.env.example
 dist/
 dependency-reduced-pom.xml
+.wrangler/

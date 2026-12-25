@@ -1,10 +1,21 @@
 {
   "name": "bedrock-cracker",
   "compatibility_date": "2026-12-25",
+  "routes": [
+    {
+      "pattern": "bedrock.kittycat7j.com",
+      "custom_domain": true
+    }
+  ],
   "build": {
-    "command": "mvn clean package -DskipTests && rm -rf dist && mkdir -p dist && cp $(ls -S target/*.jar | grep -v 'original-' | head -n 1) dist/app.jar && cp index.html dist/index.html && (cp -r designs Profiles.json dist/ 2>/dev/null || true) && python3 -c 'import os, json; files = [os.path.join(dp, f).replace("\\", "/") for dp, _, fn in os.walk("designs") for f in fn] if os.path.isdir("designs") else []; open("dist/designs-manifest.json", "w").write(json.dumps(files))'"
+    "command": "mvn clean package -DskipTests && rm -rf dist && mkdir -p dist && cp $(ls -S target/*.jar | grep -v 'original-' | head -n 1) dist/app.jar && cp index.html dist/index.html && cp src/main/resources/images/bedrock_icon.png dist/favicon.png && (cp -r designs Profiles.json dist/ 2>/dev/null || true) && python3 -c 'import os, json; files = [os.path.join(dp, f).replace(chr(92), chr(47)) for dp, _, fn in os.walk(\"designs\") for f in fn] if os.path.isdir(\"designs\") else []; open(\"dist/designs-manifest.json\", \"w\").write(json.dumps(files))'"
   },
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/app.jar"
+    ]
+  },
+  "main": "worker.js"
 }
