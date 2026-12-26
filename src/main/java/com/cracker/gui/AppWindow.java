@@ -112,14 +112,14 @@ public class AppWindow  extends JFrame {
         setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         setLocationRelativeTo(null);
         
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
-        
         addWindowStateListener(e -> {
             if (e.getOldState() == JFrame.MAXIMIZED_BOTH && e.getNewState() != JFrame.MAXIMIZED_BOTH) {
                 setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
                 setLocationRelativeTo(null);
             }
         });
+        
+        SwingUtilities.invokeLater(() -> setExtendedState(JFrame.MAXIMIZED_BOTH));
         
         FlatLightLaf.setup();
         FlatDarkLaf.setup();
