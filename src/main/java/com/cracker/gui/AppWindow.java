@@ -53,6 +53,9 @@ public class AppWindow  extends JFrame {
 	
 	private static final String FRAME_NAME = "BedrockCracker";
 	
+	private static final int DEFAULT_FRAME_WIDTH = 690;
+	private static final int DEFAULT_FRAME_HEIGHT = 710;
+	
 	private static final int MIN_FRAME_WIDTH = 390;
 	private static final int MIN_FRAME_HEIGHT = 310;
 		
@@ -106,9 +109,17 @@ public class AppWindow  extends JFrame {
     	setIconImage((new ImageIcon(AppWindow.class.getResource("/images/bedrock_icon.png")).getImage()));
     	setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     	
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setMinimumSize(new Dimension(MIN_FRAME_WIDTH, MIN_FRAME_HEIGHT));
         setLocationRelativeTo(null);
+        
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        
+        addWindowStateListener(e -> {
+            if (e.getOldState() == JFrame.MAXIMIZED_BOTH && e.getNewState() != JFrame.MAXIMIZED_BOTH) {
+                setSize(DEFAULT_FRAME_WIDTH, DEFAULT_FRAME_HEIGHT);
+                setLocationRelativeTo(null);
+            }
+        });
         
         FlatLightLaf.setup();
         FlatDarkLaf.setup();
