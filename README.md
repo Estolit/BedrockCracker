@@ -32,7 +32,7 @@ It provides two ways of simulating the mob spawning algorithm, either by complet
   <tr>
     <td align="center" width="50%">
       <img src="docs/images/settings-view.png" alt="Overall view of the settings tab" width="100%">
-      <br><em><strong>Customizable settings.</strong> Configure the parameters as you like, to suit every world and every location inside it.</em>
+      <br><em><strong>Customizable settings.</strong> Configure every parameter in every possible way, to suit every world and every location inside it.</em>
     </td>
     <td align="center" width="50%">
       <img src="docs/images/load-profile.png" alt="Loading a profile" width="100%">
@@ -72,7 +72,7 @@ The current supported range is **Minecraft Java Edition 1.5–1.7**. The goal is
    java -jar BedrockCracker-X.X.X.jar
    ```
 
-   Replace `X.X.X` with the BedrockCrackerr version (Shown in the name of the downloaded file).
+   Replace `X.X.X` with the BedrockCracker version (Shown in the name of the downloaded file).
 
 ### Build from source
 
