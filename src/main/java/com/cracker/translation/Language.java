@@ -5,7 +5,7 @@ import java.util.Locale;
 public enum Language {
 
     ENGLISH("English", Locale.of("en")),
-	ROMANI("Română", Locale.of("ro")),
+	ROMANIAN("Română", Locale.of("ro")),
     SPANISH("Español", Locale.of("es"));
 
     private final String displayName;

@@ -3,14 +3,17 @@ package com.cracker.translation;
 import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.ResourceBundle.Control;
 
 public final class Translations {
 	
-	public static final Translations INSTANCE = new Translations();
-	
     private static final String BASE_NAME = "translations.lang";
     
-    private ResourceBundle bundle = ResourceBundle.getBundle(BASE_NAME, Locale.getDefault());
+    private static final Control BUNDLE_CONTROL = Control.getNoFallbackControl(Control.FORMAT_DEFAULT);
+    
+    private ResourceBundle bundle = ResourceBundle.getBundle(BASE_NAME, getInitialLocale(), BUNDLE_CONTROL);
+    
+	public static final Translations INSTANCE = new Translations();
     
     private Runnable translationListener = () -> {};
 
@@ -41,5 +44,14 @@ public final class Translations {
     
     public Locale getLocale() {
     	return bundle.getLocale();
+    }
+    
+    private Locale getInitialLocale() {
+        Locale systemLocale = Locale.getDefault();
+
+        for (Language language : Language.values()) {
+            if (language.locale().getLanguage().equals(systemLocale.getLanguage())) return language.locale();
+        }
+        return Language.ENGLISH.locale();
     }
 }
