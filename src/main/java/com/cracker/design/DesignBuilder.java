@@ -12,10 +12,12 @@ import java.util.HashSet;
 import java.util.List;
 
 public final class DesignBuilder {
-    
-    private static final List<Integer> SOLID_BLOCKS = List.of(); //TODO
-    private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(); //TODO
-    
+    private static final List<Integer> SOLID_BLOCKS = List.of(1, 2, 3, 7, 12, 13, 14, 15, 16, 17, 19, 21, 22, 23, 25, 35, 41, 42, 43, 44, 47, 48, 49, 52, 56, 57, 58, 61, 62, 73, 74, 82, 84, 87, 88, 91, 97, 99, 100, 110, 121, 125, 126, 129, 133, 137, 152, 153, 158, 159, 162, 168, 170, 172, 173, 181, 182);
+private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(0, 6, 8, 9, 10, 11, 18, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 50, 51, 52, 53, 54, 55, 59, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 75, 76, 77, 78, 79, 81, 83, 85, 90, 92, 93, 94, 95, 96, 101, 102, 104, 105, 106, 107, 108, 109, 111, 113, 114, 115, 116, 117, 118, 119, 120, 122, 127, 128, 130, 131, 132, 134, 135, 136, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 154, 156, 157, 160, 161, 163, 164, 165, 166, 167, 171, 175, 178, 180, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197);
+    //private static final List<Integer> SOLID_BLOCKS = List.of(); //TODO
+    //private static final List<Integer> NON_HEIGHT_RAISING_BLOCKS = List.of(); //TODO
+    // lol edited ^ this on my phone so sorry for terrible indentation
+
     /*
      * JSON file generation from SchematicData.
      * 
